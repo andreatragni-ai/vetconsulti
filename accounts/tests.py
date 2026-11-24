@@ -535,3 +535,26 @@ def test_invito_in_clinica_senza_dati_chiede_la_fatturazione(client):
     d = Clinica.objects.get(pk=c.pk).dati_fatturazione_predefiniti
     assert d is not None and d.richiedente is None and d.intestatario == 'Clinica Blu'
     assert Richiedente.objects.get(user__username='collega').puo_richiedere
+
+
+# ── Password dimenticata: l'email dice per CHI e' ───────────────────────────
+
+def test_l_email_di_reimpostazione_dice_lo_username_gia_nell_oggetto(client, db):
+    """Due volte (14 e 19/11/2026) Andre ha reimpostato la password
+    dell'account sbagliato: con un indirizzo condiviso da piu' account
+    arrivano piu' email uguali, e lo username stava solo dentro il testo.
+    Ora sta nell'oggetto: lo si vede dalla casella senza aprire niente."""
+    from django.contrib.auth.models import User
+    from django.core import mail
+    from django.urls import reverse
+
+    User.objects.create_user('tandre', 'condiviso@x.it', 'pw')
+    User.objects.create_user('prova.clinica', 'condiviso@x.it', 'pw')
+    mail.outbox.clear()
+    risposta = client.post(reverse('accounts:password_reset'), {'email': 'condiviso@x.it'})
+    assert risposta.status_code == 302
+    oggetti = sorted(m.subject for m in mail.outbox)
+    assert oggetti == ['VetWay Consulti: reimposta la password di prova.clinica',
+                       'VetWay Consulti: reimposta la password di tandre']
+    for m in mail.outbox:
+        assert m.subject.rsplit(' ', 1)[-1] in m.body     # e anche nel testo, come prima

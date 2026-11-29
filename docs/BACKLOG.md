@@ -26,6 +26,24 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   quattro file si trascina a mano. Le righe «Altro» devono poter essere
   quante servono, quindi `ProiezioneCaricata` deve accettare una riga senza
   proiezione di catalogo: **e' l'unica migrazione**.
+  **Il «+» delle proiezioni (29/11/2026, Andre durante la prova della
+  demo)**: un componente solo, usato dai due lati. Apre l'elenco delle
+  proiezioni del catalogo che ancora non ci sono (nome e definizione, a
+  gruppi per finestra) piu' «Altro» con una casella di testo.
+  - *Dal collega che chiede*, nel passo 3: aggiunge le proiezioni che
+    secondo lui reggono il quesito, oltre alle tre di base. Piu' ne mette,
+    piu' il caso e' completo — e la pagina lo dice (es. «3 di base + 4
+    aggiunte»), senza che le aggiunte diventino mai un blocco.
+  - *Dall'esperto*, nella colonna delle miniature della refertazione:
+    «+ Chiedi un'altra proiezione» — spunta dal catalogo cio' che gli
+    manca, e la riserva/integrazione porta dentro **le righe**, non solo
+    una frase. Il collega si ritrova esattamente quelle righe da riempire
+    nel passo 3, e l'esperto ritrova i file al loro posto nella colonna.
+    L'esperto non carica mai file sul caso di un altro: il materiale resta
+    di chi ha fatto l'esame. La casella di testo libero resta per le note.
+  - Conseguenza sul modello: `Integrazione` deve poter elencare proiezioni
+    (oggi ha solo `testo`), e `ProiezioneCaricata` deve accettare righe
+    senza proiezione di catalogo per le «Altro» (gia' previsto sopra).
   Ordine: **(1) FATTO il 15/11**: catalogo a 3 obbligatorie + avviso in cima; (2) **la prova con
   una clip vera sulla staging**, che ora e' il percorso critico: tre file su
   quattro sono filmati; (3) la pagina di caricamento nuova; (4) rinomina in

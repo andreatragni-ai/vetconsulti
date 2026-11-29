@@ -132,14 +132,14 @@ def avvisa_presa_rilasciata(richiesta, ore=None):
 
 def avvisa_referto_pronto(richiesta, versione=None):
     return _invia(TipoInvio.REFERTO_PRONTO, richiesta.richiedente.user.email,
-                  f'[VetWay Consulti] Referto pronto: {_caso(richiesta)}',
+                  f'[VetWay Consulti] Consulto pronto: {_caso(richiesta)}',
                   'notifiche/referto_pronto.txt', {'richiedente': richiesta.richiedente, 'versione': versione},
                   richiesta, allegati=_pdf_allegato(versione))
 
 
 def avvisa_referto_rettificato(richiesta, versione):
     return _invia(TipoInvio.REFERTO_RETTIFICATO, richiesta.richiedente.user.email,
-                  f'[VetWay Consulti] Referto rettificato: {_caso(richiesta)}, versione {versione.numero}',
+                  f'[VetWay Consulti] Consulto rettificato: {_caso(richiesta)}, versione {versione.numero}',
                   'notifiche/referto_rettificato.txt', {'richiedente': richiesta.richiedente, 'versione': versione},
                   richiesta, allegati=_pdf_allegato(versione))
 
@@ -154,7 +154,7 @@ def avvisa_caso_declinato(richiesta, refertatore=None):
 
 def avvisa_non_refertabile(richiesta):
     return _invia(TipoInvio.NON_REFERTABILE, richiesta.richiedente.user.email,
-                  f'[VetWay Consulti] {_caso(richiesta)} non refertabile',
+                  f'[VetWay Consulti] {_caso(richiesta)}: consulto non possibile',
                   'notifiche/non_refertabile.txt', {'richiedente': richiesta.richiedente}, richiesta)
 
 

@@ -142,7 +142,7 @@ def test_criterio_di_fatto_f2(client, settings):
         assert richiesta.stato == StatoRichiesta.INVIATA
         pagina = _t(risposta)
         nome = richiesta.refertatore.user.get_full_name()
-        assert f'{nome} ricevera\' una email con il caso' in pagina and 'quando il referto e\' pronto' in pagina
+        assert f'{nome} ricevera\' una email con il caso' in pagina and 'quando il consulto e\' pronto' in pagina
 
     # ECG: un PDF nella zona del tracciato.
     ecg = passi_1_2('Rocky', 'ECG', rferrari)

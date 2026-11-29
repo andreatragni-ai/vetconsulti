@@ -68,7 +68,7 @@ def firmato(refertatore_loggato, caso_in_carico, pdf_finto):
 def test_pagina_decisione_su_caso_inviato(refertatore_loggato, caso_inviato):
     pagina = refertatore_loggato.get(reverse('referti:refertazione', args=[caso_inviato.pk])).content.decode()
     assert 'Prendi in carico' in pagina and 'Declina con un motivo' in pagina
-    assert 'Non referto gatti.' in pagina                                    # frasi rapide
+    assert 'Non mi occupo di gatti.' in pagina                                    # frasi rapide
     allegato = caso_inviato.allegati.get()
     assert f'{reverse("scarica_allegato", args=[allegato.pk])}?inline=1' in pagina   # visore
     assert 'id="form-referto"' not in pagina
@@ -99,14 +99,14 @@ def test_pagina_editor_su_caso_in_carico(refertatore_loggato, caso_in_carico):
     assert 'id="form-referto"' in pagina and 'hx-trigger="submit, salva-auto"' in pagina
     assert 'Rischio anestesiologico' in pagina and 'Non valutabile su questo tracciato' in pagina
     # La firma passa dalla modale del pacchetto, su una rotta separata.
-    assert 'data-elimina-intestazione="Firma del referto"' in pagina
+    assert 'data-elimina-intestazione="Firma del consulto"' in pagina
     assert 'data-elimina-tono="primary"' in pagina
     assert f'data-elimina-href="{reverse("referti:firma", args=[caso_in_carico.pk])}"' in pagina
     # La modale e' inclusa da base.html DOPO lo script della pagina: il JS che
     # salva prima di firmare deve ascoltare sul documento (bug trovato a mano).
     assert "document.addEventListener('submit'" in pagina
     assert pagina.index("document.addEventListener('submit'") < pagina.index('id="modalConfermaElimina"')
-    assert 'Il caso non e&#x27; refertabile' in pagina or "Il caso non e' refertabile" in pagina
+    assert 'non si puo&#x27; dare un consulto' in pagina or "non si puo' dare un consulto" in pagina
 
 
 def test_allegato_inline_per_il_visore(refertatore_loggato, caso_inviato):
@@ -175,7 +175,7 @@ def test_firma_chiude_registra_e_manda_il_pdf(refertatore_loggato, caso_in_caric
     # Email al richiedente con il PDF allegato, registrata.
     assert len(mail.outbox) == 1
     email = mail.outbox[0]
-    assert email.to == ['vet@x.it'] and 'Referto pronto' in email.subject
+    assert email.to == ['vet@x.it'] and 'Consulto pronto' in email.subject
     assert email.attachments == [(f'{caso_in_carico.codice}_v1.pdf', PDF_FINTO, 'application/pdf')]
     assert f'/consulti/{caso_in_carico.pk}/' in email.body
     invio = InvioEmail.objects.get(tipo=TipoInvio.REFERTO_PRONTO)
@@ -252,7 +252,7 @@ def test_il_richiedente_vede_solo_le_versioni_firmate(client, refertatore_loggat
     pagina = client.get(reverse('consulti:dettaglio', args=[firmato.pk])).content.decode()
     assert 'ECG nella norma.' in pagina and 'BOZZA SEGRETA' not in pagina
     assert 'Rischio anestesiologico' in pagina and 'Basso' in pagina
-    assert 'ha firmato il referto (versione 1)' in pagina                      # racconto dell'audit
+    assert 'ha firmato il consulto (versione 1)' in pagina                      # racconto dell'audit
     assert 'Scarica il PDF' in pagina
     # Il PDF firmato si scarica; la bozza (anteprima) no.
     referto = firmato.referto

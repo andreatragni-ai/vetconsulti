@@ -4,7 +4,7 @@ Gentile {{ richiedente.user.get_full_name }},
 
 Motivo della rettifica: {{ versione.motivo_rettifica }}
 
-{% if con_allegato %}Il PDF della versione {{ versione.numero }} e' in allegato. {% endif %}Sulla pagina del caso trovi il referto aggiornato e, per confronto, le versioni precedenti con i loro PDF:
+{% if con_allegato %}Il PDF della versione {{ versione.numero }} e' in allegato. {% endif %}Sulla pagina del caso trovi il consulto aggiornato e, per confronto, le versioni precedenti con i loro PDF:
 
   {{ link }}
 

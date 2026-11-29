@@ -9,10 +9,10 @@ from consulti.models import Richiesta
 
 class TipoInvio(models.TextChoices):
     CASO_ARRIVATO = 'CASO_ARRIVATO', 'Nuovo caso per il refertatore'
-    REFERTO_PRONTO = 'REFERTO_PRONTO', 'Referto pronto per il richiedente'
-    REFERTO_RETTIFICATO = 'REFERTO_RETTIFICATO', 'Referto rettificato per il richiedente'
+    REFERTO_PRONTO = 'REFERTO_PRONTO', 'Consulto pronto per il richiedente'
+    REFERTO_RETTIFICATO = 'REFERTO_RETTIFICATO', 'Consulto rettificato per il richiedente'
     CASO_DECLINATO = 'CASO_DECLINATO', 'Caso declinato: il richiedente deve sceglierne un altro'
-    NON_REFERTABILE = 'NON_REFERTABILE', 'Caso non refertabile per il richiedente'
+    NON_REFERTABILE = 'NON_REFERTABILE', 'Consulto non possibile (al richiedente)'
     SOLLECITO = 'SOLLECITO', 'Sollecito al refertatore a meta\' tempo'
     RILASCIO = 'RILASCIO', 'Presa in carico rilasciata per inattivita\''
     CASO_TOLTO = 'CASO_TOLTO', 'Caso affidato a un altro esperto (al precedente)'

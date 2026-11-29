@@ -10,7 +10,7 @@
     <span class="pill-stato{% if richiesta.tono_stato %} pill-stato--{{ richiesta.tono_stato }}{% endif %} ms-1">{{ richiesta.get_stato_display }}</span>
     {% if richiesta.in_ritardo %}<span class="caso-in-ritardo ms-1">in ritardo</span>{% endif %}
   </div>
-  <a class="btn-testata-ghost" href="{% url 'consulti:dettaglio' richiesta.pk %}"><i class="bi bi-folder2-open"></i> File e referto</a>
+  <a class="btn-testata-ghost" href="{% url 'consulti:dettaglio' richiesta.pk %}"><i class="bi bi-folder2-open"></i> File e consulto</a>
 </div>
 
 <div class="row">
@@ -63,7 +63,7 @@
 
       <details class="azioni-secondarie">
         <summary>Annulla il caso</summary>
-        <form method="post" action="{% url 'gestione:annulla' richiesta.pk %}" data-conferma="Annullare {{ richiesta.codice }}? Il caso si chiude senza referto e senza addebito.">{% csrf_token %}
+        <form method="post" action="{% url 'gestione:annulla' richiesta.pk %}" data-conferma="Annullare {{ richiesta.codice }}? Il caso si chiude senza consulto e senza addebito.">{% csrf_token %}
           <label class="form-label" for="motivo-annulla">Motivo <span class="text-danger">*</span></label>
           <textarea class="form-control mb-2" id="motivo-annulla" name="motivo" rows="2" maxlength="500" required placeholder="Es. il richiedente ha telefonato: il paziente e' deceduto."></textarea>
           <div class="form-text mb-2">Lo riceve per email chi ha chiesto{% if richiesta.refertatore and richiesta.stato != 'DECLINATA' %}, e anche {{ richiesta.refertatore }}{% endif %}.</div>

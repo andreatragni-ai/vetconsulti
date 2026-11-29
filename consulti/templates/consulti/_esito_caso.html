@@ -18,7 +18,7 @@ ha chiesto altro materiale: finche' e' aperta il caricamento e' riaperto).
       <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-check2 me-1"></i>Ho caricato le integrazioni</button>
     </form>
   </div>
-  <p class="form-text mt-2 mb-0">Se l'esame non si puo' rifare, scrivi o telefona all'esperto: decidera' se refertare cio' che c'e' o dichiarare il caso non refertabile.</p>
+  <p class="form-text mt-2 mb-0">Se l'esame non si puo' rifare, scrivi o telefona all'esperto: decidera' se dare il consulto su cio' che c'e' o chiudere il caso senza consulto.</p>
   {% endif %}
 </div></div>
 {% endif %}
@@ -42,18 +42,18 @@ ha chiesto altro materiale: finche' e' aperta il caricamento e' riaperto).
   </div></div>
 
 {% elif richiesta.stato == 'NON_REFERTABILE' %}
-  <div class="ovic-card"><div class="card-header-ovic">Caso non refertabile</div><div class="card-body-ovic">
-    <p class="mb-2"><strong>{{ richiesta.refertatore }}</strong> non e' in grado di refertare il caso con il materiale inviato. Il consulto non viene addebitato.</p>
+  <div class="ovic-card"><div class="card-header-ovic">Consulto non possibile</div><div class="card-body-ovic">
+    <p class="mb-2"><strong>{{ richiesta.refertatore }}</strong> non puo' dare un consulto con il materiale inviato. Non ti viene addebitato nulla.</p>
     {% include "_dato.html" with label="Motivo" val=richiesta.motivo_rifiuto multiline=True %}
     {% if e_richiedente %}<a class="btn-testata-ghost" href="{% url 'consulti:nuova' %}"><i class="bi bi-plus-circle"></i>Apri una nuova richiesta</a>{% endif %}
   </div></div>
 
 {% elif richiesta.stato == 'PRESA_IN_CARICO' %}
-  <div class="alert alert-info py-2"><i class="bi bi-hourglass-split me-1"></i><strong>{{ richiesta.refertatore }}</strong> ha preso in carico il caso il {{ richiesta.presa_in_carico_il|date:"d/m/Y" }} alle {{ richiesta.presa_in_carico_il|date:"H:i" }}: riceverai un'email quando il referto e' firmato.{% if scadenza %} Risposta attesa entro il {{ scadenza|date:"d/m" }} alle {{ scadenza|date:"H:i" }}{% if richiesta.urgenza %} (urgente: {{ ore_risposta }} ore){% endif %}.{% endif %}</div>
+  <div class="alert alert-info py-2"><i class="bi bi-hourglass-split me-1"></i><strong>{{ richiesta.refertatore }}</strong> ha preso in carico il caso il {{ richiesta.presa_in_carico_il|date:"d/m/Y" }} alle {{ richiesta.presa_in_carico_il|date:"H:i" }}: riceverai un'email quando il consulto e' firmato.{% if scadenza %} Risposta attesa entro il {{ scadenza|date:"d/m" }} alle {{ scadenza|date:"H:i" }}{% if richiesta.urgenza %} (urgente: {{ ore_risposta }} ore){% endif %}.{% endif %}</div>
 
 {% elif richiesta.stato == 'INVIATA' %}
   <div class="alert alert-info py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-    <span><i class="bi bi-send-check me-1"></i>Inviato a <strong>{{ richiesta.refertatore }}</strong> il {{ richiesta.inviata_il|date:"d/m/Y" }} alle {{ richiesta.inviata_il|date:"H:i" }}. {% if e_richiedente %}{{ richiesta.refertatore.user.get_full_name|default:richiesta.refertatore.nome_completo }} ricevera' una email con il caso. Ti avviseremo quando il referto e' pronto.{% else %}In attesa che lo prenda in carico.{% endif %}{% if scadenza %} Risposta attesa entro il {{ scadenza|date:"d/m" }} alle {{ scadenza|date:"H:i" }}{% if richiesta.urgenza %} (urgente: {{ ore_risposta }} ore){% endif %}.{% endif %}</span>
+    <span><i class="bi bi-send-check me-1"></i>Inviato a <strong>{{ richiesta.refertatore }}</strong> il {{ richiesta.inviata_il|date:"d/m/Y" }} alle {{ richiesta.inviata_il|date:"H:i" }}. {% if e_richiedente %}{{ richiesta.refertatore.user.get_full_name|default:richiesta.refertatore.nome_completo }} ricevera' una email con il caso. Ti avviseremo quando il consulto e' pronto.{% else %}In attesa che lo prenda in carico.{% endif %}{% if scadenza %} Risposta attesa entro il {{ scadenza|date:"d/m" }} alle {{ scadenza|date:"H:i" }}{% if richiesta.urgenza %} (urgente: {{ ore_risposta }} ore){% endif %}.{% endif %}</span>
     {% if puo_annullare %}
     <button type="button" class="btn btn-outline-danger btn-sm"
             data-bs-toggle="modal" data-bs-target="#modalConfermaElimina"

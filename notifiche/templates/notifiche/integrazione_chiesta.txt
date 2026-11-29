@@ -8,6 +8,6 @@ Puoi caricare i file che mancano sulla pagina del caso, senza rifare la richiest
 
   {{ link }}
 
-Se l'esame non si puo' rifare, rispondi a questa email o telefona: l'esperto decidera' se refertare cio' che c'e' o dichiarare il caso non refertabile.
+Se l'esame non si puo' rifare, rispondi a questa email o telefona: l'esperto decidera' se dare il consulto su cio' che c'e' o chiudere il caso senza consulto.
 
 VetWay Consulti

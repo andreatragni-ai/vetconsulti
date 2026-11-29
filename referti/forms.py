@@ -15,13 +15,15 @@ class RefertoForm(forms.ModelForm):
         model = Referto
         fields = ['descrizione', 'conclusioni', 'raccomandazioni', 'motivo_rettifica']
         labels = {
-            'descrizione': 'Descrizione',
-            'conclusioni': 'Conclusioni',
-            'raccomandazioni': 'Raccomandazioni',
+            # Deciso con Andre il 15 e il 29/11/2026: l'esperto non referta, da' un
+            # consulto; il referto dell'esame resta del collega che lo ha eseguito.
+            'descrizione': 'Cosa si vede',
+            'conclusioni': 'Giudizio',
+            'raccomandazioni': 'Suggerimenti (terapia, ulteriori indagini)',
             'motivo_rettifica': 'Motivo della rettifica',
         }
         help_texts = {
-            'conclusioni': 'Obbligatorie per firmare.',
+            'conclusioni': 'Obbligatorio per firmare.',
             'motivo_rettifica': 'Obbligatorio per emettere la rettifica: lo legge chi ha chiesto.',
         }
         widgets = {

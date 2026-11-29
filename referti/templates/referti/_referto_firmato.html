@@ -6,7 +6,7 @@ classificazione_ultima [(etichetta, valore)].
 Mostra SOLO versioni firmate: la copia di lavoro non passa mai di qui.
 {% endcomment %}
 <div class="ovic-card referto-firmato"><div class="card-header-ovic d-flex justify-content-between align-items-center">
-  <span>Referto{% if ultima.e_rettifica %} — versione {{ ultima.numero }}{% endif %}</span>
+  <span>Consulto cardiologico{% if ultima.e_rettifica %} — versione {{ ultima.numero }}{% endif %}</span>
 </div><div class="card-body-ovic">
   {% if ultima.e_rettifica %}
     <div class="rettifica-nota"><i class="bi bi-arrow-repeat me-1"></i><strong>Rettifica</strong> del {{ ultima.firmato_il|date:"d/m/Y H:i" }}: sostituisce le versioni precedenti.<br>Motivo: {{ ultima.motivo_rettifica }}</div>

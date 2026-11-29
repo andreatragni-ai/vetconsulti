@@ -284,7 +284,7 @@ def test_righe_vuote_avvisano_ma_non_bloccano(loggato, esame_caricato, catalogo)
     loggato.post(reverse('consulti:smistamento_conferma', args=[esame_caricato.pk]))
     pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[esame_caricato.pk])))
     assert 'disabled aria-describedby="perche-fermo"' not in pagina
-    assert 'la refertazione potrebbe non essere possibile' in pagina
+    assert 'il consulto potrebbe non essere possibile' in pagina
 
     # Senza spunta non parte...
     loggato.post(reverse('consulti:invia', args=[esame_caricato.pk]))

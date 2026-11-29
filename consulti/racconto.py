@@ -43,22 +43,22 @@ def _frase(evento, refertatori):
         'RILASCIATA': f'presa in carico rilasciata{motivo}',
         'DECLINATA': f'ha declinato il caso{motivo}',
         'RIASSEGNATA': f'ha girato il caso a {ref()}',
-        'NON_REFERTABILE': f'ha segnato il caso come non refertabile{motivo}',
+        'NON_REFERTABILE': f'ha chiuso il caso senza consulto{motivo}',
         'ANNULLATA': 'ha annullato la richiesta',
         # Il motivo di uno spostamento («e' malato», «non risponde») e' della
         # gestione: chi ha chiesto vede solo a chi e' passato il caso. Lo staff
         # lo legge nella scheda del caso in Gestione, dall'audit.
         'SPOSTATA_DA_GESTIONE': f'la gestione ha affidato il caso a {ref()}',
         'ANNULLATA_DA_GESTIONE': f'la gestione ha annullato il caso{motivo}',
-        'REFERTATA': 'caso refertato',
-        'REFERTO_FIRMATO': f'ha firmato il referto (versione {d.get("versione", 1)})',
+        'REFERTATA': 'consulto emesso',
+        'REFERTO_FIRMATO': f'ha firmato il consulto (versione {d.get("versione", 1)})',
         'REFERTO_RETTIFICATO': f'ha emesso la rettifica, versione {d.get("versione", "?")}{motivo}',
         'PRESTAZIONE_REGISTRATA': f'prestazione registrata (€ {d.get("totale", "?")})',
         'SOLLECITO': 'promemoria inviato all\'esperto a meta\' del tempo di risposta',
         'ACCESSO_STAFF': f'ha consultato il caso come staff ({d.get("pagina", "pagina")})',
         # L'esperto di un altro caso dello stesso paziente che ha letto il
         # referto: lo vede anche chi ha chiesto, e' il suo paziente.
-        'ACCESSO_STORICO': f'ha letto il referto per lo storico del paziente ({d.get("pagina", "referto")})',
+        'ACCESSO_STORICO': f'ha letto il consulto per lo storico del paziente ({d.get("pagina", "consulto")})',
         'SMISTAMENTO_AVVIATO': f'ha avviato lo smistamento automatico di {d.get("file", "")} file',
         'SMISTAMENTO_CONFERMATO': f'ha confermato lo smistamento dei file ({d.get("righe", 0)} proiezioni)',
     }

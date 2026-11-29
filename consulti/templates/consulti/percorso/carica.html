@@ -202,7 +202,7 @@ non confermate (consulti/views_smistamento.py).
     {% else %}
       <a class="btn-nuova" href="{% url 'consulti:passo_riepilogo' richiesta.pk %}">Avanti <i class="bi bi-arrow-right"></i></a>
       {% if consigliati_mancanti %}
-      <span class="perche"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ consigliati_mancanti|length }} {{ consigliati_mancanti|length|pluralize:"proiezione manca,proiezioni mancano" }}: puoi andare avanti e inviare lo stesso, ma con un esame incompleto la refertazione potrebbe non essere possibile.</span>
+      <span class="perche"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ consigliati_mancanti|length }} {{ consigliati_mancanti|length|pluralize:"proiezione manca,proiezioni mancano" }}: puoi andare avanti e inviare lo stesso, ma con un esame incompleto il consulto potrebbe non essere possibile.</span>
       {% else %}
       <span class="perche">Tutto l'obbligatorio c'e': nel passo successivo rivedi e invii.</span>
       {% endif %}

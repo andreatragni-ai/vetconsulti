@@ -70,8 +70,8 @@ class StatoRichiesta(models.TextChoices):
     BOZZA = 'BOZZA', 'Bozza'
     INVIATA = 'INVIATA', 'Inviata'
     PRESA_IN_CARICO = 'PRESA_IN_CARICO', 'Presa in carico'
-    REFERTATA = 'REFERTATA', 'Refertata'
-    NON_REFERTABILE = 'NON_REFERTABILE', 'Non refertabile'
+    REFERTATA = 'REFERTATA', 'Consulto emesso'
+    NON_REFERTABILE = 'NON_REFERTABILE', 'Consulto non possibile'
     DECLINATA = 'DECLINATA', 'Declinata'
     ANNULLATA = 'ANNULLATA', 'Annullata'
 

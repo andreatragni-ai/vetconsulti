@@ -11,8 +11,8 @@ Testi da far rivedere ad Andre.
 from core.tipi import TipoEsame
 
 FRASI_DECLINA = [
-    'Non referto gatti.',
-    'Non referto questa specie.',
+    'Non mi occupo di gatti.',
+    'Non mi occupo di questa specie.',
     'Assente fino al ',
     'Caso fuori dalla mia competenza: meglio un collega.',
     'Non riesco a rispettare i tempi di risposta dichiarati.',

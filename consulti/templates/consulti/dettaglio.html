@@ -22,7 +22,7 @@ Il titolo e' il paziente con l'esame; il codice sta accanto, piccolo.
         <div class="col-6">{% include "_dato.html" with label="Proprietario" val=richiesta.paziente.cognome_proprietario %}</div>
         <div class="col-6">{% include "_dato.html" with label="Intestatario" val=intestatario_label %}</div>
         <div class="col-6">{% include "_dato.html" with label="Richiedente" val=richiesta.richiedente.user.get_full_name %}</div>
-        <div class="col-6">{% include "_dato.html" with label="Refertatore" val=richiesta.refertatore %}</div>
+        <div class="col-6">{% include "_dato.html" with label=richiesta.lessico.Ruolo val=richiesta.refertatore %}</div>
         {# Il motivo dell'esame non si chiede piu' (lo copre il quesito): si mostra solo se c'e' (richieste vecchie, casi demo). #}
         {% if richiesta.motivo_esame %}<div class="col-6">{% include "_dato.html" with label="Motivo dell'esame" val=richiesta.motivo_esame %}</div>{% endif %}
       </div>

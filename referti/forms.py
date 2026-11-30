@@ -15,11 +15,11 @@ class RefertoForm(forms.ModelForm):
         model = Referto
         fields = ['descrizione', 'conclusioni', 'raccomandazioni', 'motivo_rettifica']
         labels = {
-            # Deciso con Andre il 15 e il 29/11/2026: l'esperto non referta, da' un
-            # consulto; il referto dell'esame resta del collega che lo ha eseguito.
-            'descrizione': 'Cosa si vede',
-            'conclusioni': 'Giudizio',
-            'raccomandazioni': 'Suggerimenti (terapia, ulteriori indagini)',
+            # Etichette di partenza: __init__ le sostituisce con quelle del tipo
+            # di esame (consulti/lessico.py: referto per ECG/Holter, consulto per l'eco).
+            'descrizione': 'Descrizione',
+            'conclusioni': 'Conclusioni',
+            'raccomandazioni': 'Raccomandazioni',
             'motivo_rettifica': 'Motivo della rettifica',
         }
         help_texts = {
@@ -37,6 +37,9 @@ class RefertoForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         referto = self.instance
         self.blocco = blocco_per(referto.richiesta.tipo_esame)
+        for nome, etichetta in zip(('descrizione', 'conclusioni', 'raccomandazioni'),
+                                   referto.richiesta.lessico.caselle):
+            self.fields[nome].label = etichetta
         if not referto.firmato:
             del self.fields['motivo_rettifica']
         classificazione = referto.classificazione or {}

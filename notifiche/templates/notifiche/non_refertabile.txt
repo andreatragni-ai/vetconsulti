@@ -1,6 +1,6 @@
 Gentile {{ richiedente.user.get_full_name }},
 
-{{ richiesta.refertatore.nome_completo }} ha esaminato il caso {{ richiesta.codice }} ({{ richiesta.get_tipo_esame_display }}, paziente {{ richiesta.paziente }}) e non puo' dare un consulto con il materiale inviato.
+{{ richiesta.refertatore.nome_completo }} ha esaminato il caso {{ richiesta.codice }} ({{ richiesta.get_tipo_esame_display }}, paziente {{ richiesta.paziente }}) e {{ richiesta.lessico.non_puo_dare }}.
 
 Motivo: {{ richiesta.motivo_rifiuto }}
 

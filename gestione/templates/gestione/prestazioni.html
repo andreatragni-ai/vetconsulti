@@ -23,7 +23,7 @@
 <div class="row">
   {% for t in totali %}
   <div class="col-md-6"><div class="ovic-card"><div class="card-body-ovic">
-    <div class="small text-muted">Fattura {% if t.soggetto_emittente == 'SOCIETA' %}la societa' (VetWay){% else %}il refertatore in proprio{% endif %}</div>
+    <div class="small text-muted">Fattura {% if t.soggetto_emittente == 'SOCIETA' %}la societa' (VetWay){% else %}l'esperto in proprio{% endif %}</div>
     {# Sum su sqlite torna un float (237,900000000000): due decimali a mano. #}
     <div class="fs-5 fw-semibold num-tab">€ {{ t.totale|floatformat:2 }}</div>
     <div class="small text-muted num-tab">imponibile € {{ t.imponibile|floatformat:2 }} · esclusi gli stornati</div>

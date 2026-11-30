@@ -121,7 +121,7 @@ def salva_bozza(request, pk):
     Con htmx risponde un frammento con l'ora del salvataggio."""
     richiesta = caso_del_refertatore(request.user, pk)
     if richiesta.stato not in STATI_CON_EDITOR:
-        messaggio = f'Il caso e\' «{richiesta.get_stato_display()}»: il consulto non si modifica.'
+        messaggio = f'Il caso e\' «{richiesta.get_stato_display()}»: il {richiesta.lessico.documento} non si modifica.'
         if request.htmx:
             return render(request, 'referti/_stato_salvataggio.html', {'errore': messaggio}, status=409)
         messages.error(request, messaggio)
@@ -158,7 +158,7 @@ def firma(request, pk):
         return redirect('referti:refertazione', pk=pk)
     from notifiche.servizi import avvisa_referto_pronto
     inviata = avvisa_referto_pronto(richiesta, versione)
-    messages.success(request, f'Consulto {richiesta.codice} firmato.'
+    messages.success(request, f'{richiesta.lessico.Documento} {richiesta.codice} firmato.'
                      + (' Il richiedente e\' stato avvisato via email.' if inviata
                         else ' ATTENZIONE: l\'email al richiedente non e\' partita.'))
     return redirect('referti:refertazione', pk=pk)

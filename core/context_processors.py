@@ -81,7 +81,7 @@ def navigazione(request):
         voci.append(voce('consulti:nuova', 'Nuova richiesta', 'plus-circle', ('nuova', 'nuova_esame')))
         voci.append(voce('accounts:profilo_richiedente', 'Profilo', 'person'))
     if refertatore:
-        voci.append(voce('accounts:profilo_refertatore', 'Profilo refertatore', 'person-badge'))
+        voci.append(voce('accounts:profilo_refertatore', 'Profilo esperto', 'person-badge'))
     if utente.is_staff:
         # Una voce sola: dentro, le sezioni (gestione/_sezioni.html). L'admin
         # di Django non sta piu' nella barra (13/09/2026): e' per le

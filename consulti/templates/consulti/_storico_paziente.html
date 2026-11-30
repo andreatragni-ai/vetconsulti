@@ -19,8 +19,8 @@ Contesto: storico [{caso, url, url_pdf}], richiesta.
           <span class="codice-caso d-block">{{ r.caso.codice }}{% if r.caso.refertatore %} · {{ r.caso.refertatore }}{% endif %}{% if r.caso.richiedente_id != richiesta.richiedente_id %} · chiesto da {{ r.caso.richiedente.user.get_full_name }}{% endif %}</span>
         </td>
         <td class="text-end text-nowrap">
-          {% if r.url_pdf %}<a class="btn btn-sm btn-outline-secondary" href="{{ r.url_pdf }}"><i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>Consulto</a>
-          {% else %}<span class="pill-stato{% if r.caso.tono_stato %} pill-stato--{{ r.caso.tono_stato }}{% endif %}">{{ r.caso.get_stato_display }}</span>{% endif %}
+          {% if r.url_pdf %}<a class="btn btn-sm btn-outline-secondary" href="{{ r.url_pdf }}"><i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>{{ r.caso.lessico.Documento }}</a>
+          {% else %}<span class="pill-stato{% if r.caso.tono_stato %} pill-stato--{{ r.caso.tono_stato }}{% endif %}">{{ r.caso.stato_leggibile }}</span>{% endif %}
         </td>
       </tr>
       {% endfor %}

@@ -7,7 +7,7 @@
 </div>
 <div class="ovic-card"><div class="table-responsive">
 <table class="tbl-risultati align-middle">
-  <thead><tr><th>Paziente</th><th>Esame</th><th>Intestatario</th><th>Refertatore</th><th>Stato</th><th>Creata</th></tr></thead>
+  <thead><tr><th>Paziente</th><th>Esame</th><th>Intestatario</th><th>Esperto</th><th>Stato</th><th>Creata</th></tr></thead>
   <tbody>
   {% for r in richieste %}
     {% url 'consulti:dettaglio' r.pk as url_caso %}
@@ -16,7 +16,7 @@
       <td>{{ r.get_tipo_esame_display }}</td>
       <td>{{ r.intestatario.denominazione }}{% if not r.clinica_id %} <span class="text-muted">(lib. prof.)</span>{% endif %}</td>
       <td>{{ r.refertatore|default:"—" }}</td>
-      <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.get_stato_display }}</span>{% if r.stato == 'BOZZA' %}<br><span class="codice-caso">da completare</span>{% endif %}</td>
+      <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% if r.stato == 'BOZZA' %}<br><span class="codice-caso">da completare</span>{% endif %}</td>
       <td class="num-tab text-muted">{{ r.creata_il|date:"d/m/Y H:i" }}</td>
     </tr>
   {% empty %}

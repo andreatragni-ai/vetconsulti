@@ -27,8 +27,8 @@ spunta di presa d'atto, che la vista `invia` gira a Richiesta.invia.
     <div>
       <strong>L'esame non e' completo: {{ consigliati_mancanti|length }} {{ consigliati_mancanti|length|pluralize:"proiezione manca,proiezioni mancano" }}.</strong>
       Puoi inviarlo lo stesso, ma con un esame incompleto o eseguito male
-      <strong>il consulto potrebbe non essere possibile</strong>: l'esperto puo' chiederti
-      di integrarlo, oppure chiudere il caso senza consulto.
+      <strong>il {{ richiesta.lessico.documento }} potrebbe non essere possibile</strong>: l'esperto puo' chiederti
+      di integrarlo, oppure chiudere il caso senza {{ richiesta.lessico.documento }}.
       <details class="mt-2">
         <summary>Vedi cosa manca</summary>
         <ul class="mb-0 mt-1">{% for e in consigliati_mancanti %}<li>{{ e.etichetta }}</li>{% endfor %}</ul>
@@ -73,7 +73,7 @@ spunta di presa d'atto, che la vista `invia` gira a Richiesta.invia.
         {% if prezzo %}
           <div class="riepilogo-prezzo">€ {{ prezzo.totale }} <span class="fs-6 fw-normal">IVA inclusa</span>
             <small>imponibile € {{ prezzo.imponibile }}{% if prezzo.supplementi %} + urgenza € {{ prezzo.supplementi }}{% endif %} + IVA {{ prezzo.aliquota_iva|floatformat:"-2" }}% € {{ prezzo.iva }}</small>
-            <small>Si paga solo il consulto firmato.</small>
+            <small>Si paga solo il {{ richiesta.lessico.documento }} firmato.</small>
           </div>
         {% elif ref %}
           <div class="riepilogo-prezzo">Prezzo da definire</div>
@@ -112,7 +112,7 @@ spunta di presa d'atto, che la vista `invia` gira a Richiesta.invia.
     <div class="form-check mb-2 w-100">
       <input class="form-check-input" type="checkbox" name="presa_atto" value="si" id="presa-atto" required>
       <label class="form-check-label" for="presa-atto">
-        So che l'esame e' incompleto e che il consulto potrebbe non essere possibile.
+        So che l'esame e' incompleto e che il {{ richiesta.lessico.documento }} potrebbe non essere possibile.
       </label>
     </div>
     {% endif %}

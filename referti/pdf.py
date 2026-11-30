@@ -38,7 +38,7 @@ def html_referto(referto, versione=None):
         'richiesta': richiesta, 'paziente': getattr(richiesta, 'paziente', None),
         'intestatario': richiesta.intestatario(), 'clinica': richiesta.clinica,
         'dati_fiscali': richiesta.intestatario().dati_fatturazione_predefiniti,
-        'refertatore': refertatore,
+        'refertatore': refertatore, 'lessico': richiesta.lessico,
         'firma_uri': _uri_firma(refertatore) if firmato else None,
         'classificazione': classificazione_leggibile(richiesta.tipo_esame, testo.classificazione),
     })

@@ -15,7 +15,7 @@ manca, le sue iniziali su fondo neutro.
 {% elif not esperti %}
   <div class="alert alert-warning mb-0"><i class="bi bi-person-x me-1"></i>Per {{ tipo_label }} non c'e' ancora nessun esperto sul portale. Scegli un altro tipo di esame, oppure riprova piu' avanti.</div>
 {% else %}
-  <p class="small text-muted mb-2">Solo chi si occupa di {{ tipo_label }}. Prezzi IVA inclusa: si paga solo il consulto firmato.{% if urgenza %} Urgente: risposta entro 4 ore, solo da chi accetta le urgenze.{% endif %}</p>
+  <p class="small text-muted mb-2">Solo chi si occupa di {{ tipo_label }}. Prezzi IVA inclusa: si paga solo a risposta firmata.{% if urgenza %} Urgente: risposta entro 4 ore, solo da chi accetta le urgenze.{% endif %}</p>
   {% if nessuno_per_urgenza %}<div class="alert alert-warning py-2 small"><i class="bi bi-lightning me-1" aria-hidden="true"></i>Per {{ tipo_label }} nessun esperto accetta urgenze in questo momento: togli «Urgente» per mandare il caso con i tempi normali.</div>{% endif %}
   <div class="schede-scelta" role="radiogroup" aria-label="Esperto">
     {% for e in esperti %}{% with r=e.refertatore %}

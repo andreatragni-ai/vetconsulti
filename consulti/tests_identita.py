@@ -28,7 +28,7 @@ def test_pagina_del_refertatore_col_paziente_e_senza_motivo_vuoto(caso_inviato, 
     client.force_login(mondo.ref.user)
     url = reverse('referti:refertazione', args=[caso_inviato.pk])
     pagina = _t(client.get(url))
-    assert '<title>Fido · Elettrocardiogramma — consulto' in pagina and caso_inviato.codice in pagina
+    assert '<title>Fido · Elettrocardiogramma — referto' in pagina and caso_inviato.codice in pagina
     assert 'Motivo dell' not in pagina
     Richiesta.objects.filter(pk=caso_inviato.pk).update(motivo_esame='DEMO — ECG di collaudo')
     assert 'DEMO — ECG di collaudo' in _t(client.get(url))

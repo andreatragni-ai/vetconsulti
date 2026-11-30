@@ -70,8 +70,8 @@ class StatoRichiesta(models.TextChoices):
     BOZZA = 'BOZZA', 'Bozza'
     INVIATA = 'INVIATA', 'Inviata'
     PRESA_IN_CARICO = 'PRESA_IN_CARICO', 'Presa in carico'
-    REFERTATA = 'REFERTATA', 'Consulto emesso'
-    NON_REFERTABILE = 'NON_REFERTABILE', 'Consulto non possibile'
+    REFERTATA = 'REFERTATA', 'Chiuso con risposta'
+    NON_REFERTABILE = 'NON_REFERTABILE', 'Chiuso senza risposta'
     DECLINATA = 'DECLINATA', 'Declinata'
     ANNULLATA = 'ANNULLATA', 'Annullata'
 
@@ -133,6 +133,26 @@ class Richiesta(models.Model):
     @property
     def tono_stato(self):
         return self.TONO_STATO.get(self.stato, '')
+
+    @property
+    def lessico(self):
+        """Le parole di questo caso (consulti/lessico.py): «referto» e
+        «refertatore» per ECG e Holter, «consulto» e «consulente» per l'eco.
+        Le pagine chiedono qui, non scrivono le parole a mano."""
+        from . import lessico
+        return lessico.per_tipo(self.tipo_esame)
+
+    @property
+    def stato_leggibile(self):
+        """Lo stato come lo legge una persona: i due stati finali cambiano
+        parola col tipo di esame («Refertato» / «Consulto emesso»), gli altri
+        sono l'etichetta di sempre. Nel database le etichette dei due stati
+        sono neutre («Chiuso con/senza risposta»): servono solo a chi filtra."""
+        if self.stato == StatoRichiesta.REFERTATA:
+            return self.lessico.emesso
+        if self.stato == StatoRichiesta.NON_REFERTABILE:
+            return self.lessico.non_possibile
+        return self.get_stato_display()
 
     @property
     def titolo(self):

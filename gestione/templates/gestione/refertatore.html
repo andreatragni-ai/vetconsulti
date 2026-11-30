@@ -4,7 +4,7 @@
 {% include "gestione/_sezioni.html" %}
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
   <div>
-    <a class="small" href="{% url 'gestione:refertatori' %}"><i class="bi bi-arrow-left"></i> Tutti i refertatori</a>
+    <a class="small" href="{% url 'gestione:refertatori' %}"><i class="bi bi-arrow-left"></i> Tutti gli esperti</a>
     <h5 class="mb-0 mt-1">{{ ref }}</h5>
     <span class="codice-caso">{{ casi_aperti }} cas{{ casi_aperti|pluralize:"o aperto,i aperti" }}{% if mai_entrato %} · non ha ancora scelto la password{% endif %}</span>
   </div>

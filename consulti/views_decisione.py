@@ -90,7 +90,7 @@ def prendi_in_carico(request, pk):
         messages.success(request, f'{richiesta.codice} preso in carico con riserva: '
                                   'ho scritto a chi ha chiesto cosa serve.')
     else:
-        messages.success(request, f'Hai preso in carico {richiesta.codice}: il consulto e\' tuo.')
+        messages.success(request, f'Hai preso in carico {richiesta.codice}: il {richiesta.lessico.documento} e\' tuo.')
     return redirect('referti:refertazione', pk=pk)
 
 
@@ -143,7 +143,7 @@ def non_refertabile(request, pk):
     form = NonRefertabileForm(request.POST, tipo_esame=richiesta.tipo_esame)
     if not form.is_valid():
         errori = ' '.join(e for errs in form.errors.values() for e in errs)
-        messages.error(request, f'Non si puo\' chiudere senza consulto: {errori}')
+        messages.error(request, f'Non si puo\' chiudere senza {richiesta.lessico.documento}: {errori}')
         return redirect('referti:refertazione', pk=pk)
     try:
         richiesta.segna_non_refertabile(form.cleaned_data['motivo'], request.user)
@@ -152,5 +152,5 @@ def non_refertabile(request, pk):
         return redirect('referti:refertazione', pk=pk)
     from notifiche.servizi import avvisa_non_refertabile
     avvisa_non_refertabile(richiesta)
-    messages.success(request, f'{richiesta.codice} chiuso senza consulto: il richiedente e\' avvisato.')
+    messages.success(request, f'{richiesta.codice} chiuso senza {richiesta.lessico.documento}: il richiedente e\' avvisato.')
     return redirect('consulti:casi_ricevuti')

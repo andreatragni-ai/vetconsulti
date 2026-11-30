@@ -260,7 +260,7 @@ def profilo_richiedente(request):
     })
 
 
-# ── Profilo refertatore ──────────────────────────────────────────────────────
+# ── Profilo esperto ──────────────────────────────────────────────────────
 
 @login_required
 def profilo_refertatore(request):

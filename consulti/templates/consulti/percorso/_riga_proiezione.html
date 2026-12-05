@@ -4,12 +4,12 @@ _riga_proiezione). A sinistra le immagini di riferimento: la prima grande,
 le altre miniature (su telefono solo la prima, con «+N»); un clic le
 ingrandisce nella modale #modalRiferimento (carica.js), senza JS si aprono
 in una scheda. Senza immagini, un segnaposto sobrio col nome. A destra
-nome, obbligatoria/facoltativa, cosa si aspetta, «Come» e «Deve vedersi»
+nome, suggerita/facoltativa (campo `obbligatoria` del catalogo), cosa si aspetta, «Come» e «Deve vedersi»
 sempre in vista, «A cosa serve» richiudibile (e' per il refertatore). Sotto,
 il file caricato o la zona: una riga = un file. Con il tavolo di smistamento
 (eco, `tavolo` nel contesto) al posto del file c'e' il file proposto con il
 suo bollino (_posto.html), la riga e' un bersaglio per il trascinamento
-(`data-destinazione`) e un'obbligatoria vuota e' in evidenza.
+(`data-destinazione`) e una suggerita vuota e' in evidenza.
 {% endcomment %}
 {% with p=riga.proiezione chiusa=riga.posto|default:riga.fatta %}
 <div class="riga-proiezione{% if riga.fatta %} fatta{% endif %}{% if tavolo and not riga.posto and p.obbligatoria %} vuota-obbligatoria{% endif %}" id="proiezione_{{ p.pk }}"
@@ -37,7 +37,7 @@ suo bollino (_posto.html), la riga e' un bersaglio per il trascinamento
   <div class="testa-riga">
     <h6 class="nome-proiezione">{% if riga.fatta %}<i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i><span class="visually-hidden">Caricata: </span>{% endif %}{{ p.nome }}</h6>
     <div class="dati">
-      {% if p.obbligatoria %}<span class="pill-stato pill-stato--corso">Obbligatoria</span>{% else %}<span class="pill-stato">Facoltativa</span>{% endif %}
+      {% if p.obbligatoria %}<span class="pill-stato pill-stato--corso">Suggerita</span>{% else %}<span class="pill-stato">Facoltativa</span>{% endif %}
       <span><i class="bi bi-{{ riga.icona_atteso }} me-1" aria-hidden="true"></i>{{ riga.atteso }}</span>
     </div>
   </div>
@@ -65,7 +65,7 @@ suo bollino (_posto.html), la riga e' un bersaglio per il trascinamento
              value="{{ riga.posto.proposta.nota }}" placeholder="es. «jet sospetto sulla valvola aortica, lo vedi anche tu?»">
       {% endif %}
     {% else %}
-      {% if p.obbligatoria %}<p class="riga-vuota-avviso"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>Nessun file: trascinane uno qui dai «Da smistare», oppure caricalo.</p>{% endif %}
+      {% if p.obbligatoria %}<p class="riga-vuota-avviso"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>Nessun file: trascinane uno qui dagli «Extra», oppure caricalo.</p>{% endif %}
       {% include "consulti/percorso/_zona.html" with slot="proiezione" proiezione=p testo=riga.testo testo_tocco=riga.testo_tocco sottotesto=riga.sottotesto accetta=riga.accetta a_pezzi=riga.filmato nota=p.libera max_byte=max_clip compatta=True %}
     {% endif %}
   {% else %}

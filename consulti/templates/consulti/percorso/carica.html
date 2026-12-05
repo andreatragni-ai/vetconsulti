@@ -5,17 +5,18 @@ Passo 3 della richiesta guidata: carica gli esami, diverso per tipo
 (consulti/views_percorso.py:passo_carica + contesto_caricamento).
 In cima (a destra su desktop) il contatore e la lista con le caselle: vengono
 da regole.elementi_obbligatori, la stessa regola dell'invio: le voci con
-blocca=True fermano «Avanti» (perche_fermo), le proiezioni mancanti sono solo
-un avviso e si decide nel riepilogo (consigliati_mancanti). Sotto,
+blocca=True (tracciato ECG, referto Holter) fermano «Avanti» (perche_fermo);
+per l'eco nulla blocca, cio' che manca e' solo un avviso (consigliati_mancanti,
+SPEC_teleconsulto_v3 del 5/12/2026). Sotto,
 le zone: ECG un tracciato (anche piu' file); Holter referto PDF + file
-dell'apparecchio facoltativo; eco referto PDF + una riga per proiezione del
+dell'apparecchio facoltativo; eco PDF delle misure + una riga per proiezione del
 catalogo, raggruppate per finestra acustica, e in fondo i filmati liberi.
-«Avanti» e' spento finche' manca qualcosa di obbligatorio, e dice cosa.
+«Avanti» e' spento solo se manca qualcosa che blocca (mai per l'eco).
 Eco: in cima la zona unica per la cartella intera (_zona_cartella.html) e,
 dopo lo smistamento automatico, il «tavolo»: ogni riga con il file proposto
-e il suo bollino, a destra i file da smistare; «Confermo lo smistamento»
-(form #form-conferma) prende il posto di «Avanti» finche' ci sono proposte
-non confermate (consulti/views_smistamento.py).
+e il suo bollino, a destra gli extra (file senza riga). Con proposte non
+ancora confermate «Avanti» invia il form #form-conferma con poi=riepilogo:
+conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
 {% endcomment %}
 {% block title %}{{ richiesta.titolo }} · carica gli esami — VetWay Consulti{% endblock %}
 {% block content %}
@@ -36,25 +37,25 @@ non confermate (consulti/views_smistamento.py).
   <div class="col-lg-4 order-lg-2">
     {% if tavolo and n_file_eco %}
     <div class="ovic-card pannello-da-smistare" id="da-smistare" data-destinazione="nessuna">
-      <div class="card-header-ovic">Da smistare <span class="conteggio">{{ da_smistare|length }}</span></div>
+      <div class="card-header-ovic">Extra <span class="conteggio">{{ da_smistare|length }}</span></div>
       <div class="card-body-ovic">
         {% if da_smistare %}
-          <p class="small text-muted mb-2">Trascinali sulla riga giusta, oppure usa «Sposta in…».</p>
+          <p class="small text-muted mb-2">File senza riga: il consulente li vede comunque. Se sono una proiezione, trascinali sulla riga giusta o usa «Sposta in…».</p>
           {% for posto in da_smistare %}
             {% include "consulti/percorso/_posto.html" %}
             {% if posto.proposta.motivo %}<p class="posto-perche">{{ posto.proposta.motivo }}</p>{% endif %}
           {% endfor %}
         {% else %}
-          <p class="small text-muted mb-0"><i class="bi bi-check2-all me-1" aria-hidden="true"></i>Nessun file da smistare: ognuno ha la sua riga.</p>
+          <p class="small text-muted mb-0"><i class="bi bi-check2-all me-1" aria-hidden="true"></i>Nessun extra: ogni file ha la sua riga.</p>
         {% endif %}
       </div>
     </div>
     {% endif %}
-    <div class="ovic-card"><div class="card-header-ovic">Cosa serve per inviare</div><div class="card-body-ovic">
+    <div class="ovic-card"><div class="card-header-ovic">{% if richiesta.tipo_esame == 'ECO' %}Cosa e' suggerito{% else %}Cosa serve per inviare{% endif %}</div><div class="card-body-ovic">
       <details class="elenco-controllo" open>
         <summary class="contatore-obbligatori">
-          {{ fatti }} di {{ totale }} {% if totale == 1 %}elemento obbligatorio caricato{% else %}elementi obbligatori caricati{% endif %}
-          <div class="progress" role="progressbar" aria-label="Elementi obbligatori caricati" aria-valuemin="0" aria-valuemax="{{ totale }}" aria-valuenow="{{ fatti }}">
+          {{ fatti }} di {{ totale }} caricat{{ totale|pluralize:"o,i" }}
+          <div class="progress" role="progressbar" aria-label="Elementi caricati" aria-valuemin="0" aria-valuemax="{{ totale }}" aria-valuenow="{{ fatti }}">
             <div class="progress-bar bg-success" style="width: {% widthratio fatti totale 100 %}%"></div>
           </div>
         </summary>
@@ -115,12 +116,12 @@ non confermate (consulti/views_smistamento.py).
         <span class="riepilogo-numeri">
           {% if n_sicure %}<span class="bollino bollino--sicuro"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>{{ n_sicure }} sicur{{ n_sicure|pluralize:"o,i" }}</span>{% endif %}
           {% if n_da_verificare %}<span class="bollino bollino--verifica"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>{{ n_da_verificare }} da verificare</span>{% endif %}
-          {% if da_smistare %}<span class="bollino"><i class="bi bi-inbox" aria-hidden="true"></i>{{ da_smistare|length }} da smistare</span>{% endif %}
+          {% if da_smistare %}<span class="bollino"><i class="bi bi-inbox" aria-hidden="true"></i>{{ da_smistare|length }} extra</span>{% endif %}
           {% if not modifiche_da_confermare %}<span class="bollino bollino--ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>tutto confermato</span>{% endif %}
-          {% if righe_vuote_obbligatorie %}<span class="bollino bollino--vuota"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>{{ righe_vuote_obbligatorie }} rig{{ righe_vuote_obbligatorie|pluralize:"a,he" }} obbligatori{{ righe_vuote_obbligatorie|pluralize:"a,e" }} vuot{{ righe_vuote_obbligatorie|pluralize:"a,e" }}</span>{% endif %}
+          {% if righe_vuote_obbligatorie %}<span class="bollino bollino--vuota"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>{{ righe_vuote_obbligatorie }} rig{{ righe_vuote_obbligatorie|pluralize:"a,he" }} suggerit{{ righe_vuote_obbligatorie|pluralize:"a,e" }} vuot{{ righe_vuote_obbligatorie|pluralize:"a,e" }}</span>{% endif %}
         </span>
         {% if smistamento.messaggio %}<p class="small mb-0 mt-1">{{ smistamento.messaggio }}</p>{% endif %}
-        {% if modifiche_da_confermare %}<p class="small text-muted mb-0 mt-1">Controlla ogni riga confrontando la miniatura con l'immagine di riferimento: «Sicuro» vuol dire che formato, colori e lettura automatica sono d'accordo; «Da verificare» va guardato. Nulla arriva al collega finche' non confermi.</p>{% endif %}
+        {% if modifiche_da_confermare %}<p class="small text-muted mb-0 mt-1">Controlla ogni riga confrontando la miniatura con l'immagine di riferimento: «Sicuro» vuol dire che formato, colori e lettura automatica sono d'accordo; «Da verificare» va guardato. «Avanti» conferma le righe come le vedi.</p>{% endif %}
       </div>
       <form method="post" action="{% url 'consulti:smistamento_avvia' richiesta.pk %}">{% csrf_token %}
         <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Rifai lo smistamento</button>
@@ -128,12 +129,12 @@ non confermate (consulti/views_smistamento.py).
     </div>
     {% endif %}
 
-    <div class="ovic-card" id="eco_referto" data-destinazione="referto"><div class="card-header-ovic">Referto dell'ecografo · obbligatorio</div><div class="card-body-ovic">
-      <p class="small text-muted">Il PDF con le misure che stampa l'ecografo.</p>
+    <div class="ovic-card" id="eco_referto" data-destinazione="referto"><div class="card-header-ovic">PDF misure dell'ecografo · suggerito</div><div class="card-body-ovic">
+      <p class="small text-muted">Il PDF con le misure che stampa l'ecografo: e' su quelle che si ragiona.</p>
       {% if posto_referto %}
         {% include "consulti/percorso/_posto.html" with posto=posto_referto %}
       {% else %}
-        {% include "consulti/percorso/_zona.html" with slot="eco_referto" testo="Trascina qui il referto dell'ecografo" testo_tocco="Tocca per scegliere il referto in PDF" sottotesto="Solo PDF" accetta=zona_eco_referto.accetta %}
+        {% include "consulti/percorso/_zona.html" with slot="eco_referto" testo="Trascina qui il PDF delle misure" testo_tocco="Tocca per scegliere il PDF delle misure" sottotesto="Solo PDF" accetta=zona_eco_referto.accetta %}
       {% endif %}
     </div></div>
 
@@ -187,9 +188,9 @@ non confermate (consulti/views_smistamento.py).
 {% if tavolo %}<form id="form-conferma" method="post" action="{% url 'consulti:smistamento_conferma' richiesta.pk %}">{% csrf_token %}</form>{% endif %}
 <div class="percorso-barra">
   <div class="principale">
-    {% if tavolo and modifiche_da_confermare %}
-      <button type="submit" form="form-conferma" class="btn-nuova"><i class="bi bi-check2-square"></i> Confermo lo smistamento</button>
-      <span class="perche">{{ modifiche_da_confermare }} file propost{{ modifiche_da_confermare|pluralize:"o,i" }} o spostat{{ modifiche_da_confermare|pluralize:"o,i" }} da confermare: nulla va al collega finche' non confermi.{% if righe_vuote_obbligatorie %} Poi restano {{ righe_vuote_obbligatorie }} righe obbligatorie da riempire.{% endif %}</span>
+    {% if tavolo and modifiche_da_confermare and not integrazione_aperta %}
+      <button type="submit" form="form-conferma" name="poi" value="riepilogo" class="btn-nuova">Avanti <i class="bi bi-arrow-right"></i></button>
+      <span class="perche">Le righe restano come le vedi; nel passo successivo rivedi e invii.</span>
     {% elif integrazione_aperta %}
       <form method="post" action="{% url 'consulti:integrazioni_fatte' richiesta.pk %}"
             data-conferma="Avvisare l'esperto che le integrazioni sono complete?">{% csrf_token %}
@@ -202,9 +203,9 @@ non confermate (consulti/views_smistamento.py).
     {% else %}
       <a class="btn-nuova" href="{% url 'consulti:passo_riepilogo' richiesta.pk %}">Avanti <i class="bi bi-arrow-right"></i></a>
       {% if consigliati_mancanti %}
-      <span class="perche"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>{{ consigliati_mancanti|length }} {{ consigliati_mancanti|length|pluralize:"proiezione manca,proiezioni mancano" }}: puoi andare avanti e inviare lo stesso, ma con un esame incompleto il {{ richiesta.lessico.documento }} potrebbe non essere possibile.</span>
+      <span class="perche"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Manca{{ consigliati_mancanti|length|pluralize:",no" }} {{ consigliati_mancanti|length }} {{ consigliati_mancanti|length|pluralize:"elemento suggerito,elementi suggeriti" }}: puoi andare avanti e inviare lo stesso.</span>
       {% else %}
-      <span class="perche">Tutto l'obbligatorio c'e': nel passo successivo rivedi e invii.</span>
+      <span class="perche">Tutto cio' che serve c'e': nel passo successivo rivedi e invii.</span>
       {% endif %}
     {% endif %}
   </div>

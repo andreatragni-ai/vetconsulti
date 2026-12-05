@@ -85,13 +85,13 @@ def test_declinare_sta_dietro_un_dettaglio(refertatore_loggato, caso_inviato):
 
 def test_il_verdetto_dice_anche_quando_l_esame_e_completo(refertatore_loggato, mondo, eco_completa):
     pagina = refertatore_loggato.get(reverse('referti:refertazione', args=[eco_completa.pk])).content.decode()
-    assert 'Esame completo: 2 proiezioni su 2.' in pagina
+    assert 'Esame completo: 3 su 3 elementi suggeriti.' in pagina   # PDF delle misure + 2 proiezioni
     assert 'Esame incompleto' not in pagina
 
 
 def test_il_verdetto_su_un_ecg_non_parla_di_proiezioni(refertatore_loggato, caso_inviato):
     pagina = refertatore_loggato.get(reverse('referti:refertazione', args=[caso_inviato.pk])).content.decode()
-    assert 'proiezioni su' not in pagina      # l'ECG non ha un catalogo
+    assert 'elementi suggeriti' not in pagina      # l'ECG non ha niente di solo suggerito
 
 
 def test_pagina_editor_su_caso_in_carico(refertatore_loggato, caso_in_carico):

@@ -491,37 +491,40 @@ def test_la_clip_passa_alla_transcodifica_dopo_il_commit(loggato, bozza_eco, cat
 
 # ── Passo 3: la lista di cio' che manca e «Avanti» ───────────────────────────
 
-def test_avanti_spento_solo_da_cio_che_blocca(loggato, bozza_eco, catalogo):
-    """«Avanti» lo ferma solo il referto dell'ecografo. Le proiezioni
-    mancanti restano nella lista con le caselle, ma diventano un avviso
-    (decisione del 24/09/2026)."""
+def test_eco_avanti_sempre_attivo_e_avvisa_di_cio_che_manca(loggato, bozza_eco, catalogo):
+    """Per l'eco «Avanti» non si spegne mai: PDF delle misure e proiezioni
+    di base sono suggeriti, la lista con le caselle li mostra e la barra
+    dice quanti mancano (SPEC_teleconsulto_v3, 5/12/2026)."""
     url = reverse('consulti:passo_carica', args=[bozza_eco.pk])
+    riepilogo = reverse('consulti:passo_riepilogo', args=[bozza_eco.pk])
     pagina = _t(loggato.get(url))
     elementi = regole.elementi_obbligatori(bozza_eco)
-    assert '0 di 4 elementi obbligatori caricati' in pagina
+    assert '0 di 4 caricati' in pagina and "Cosa e' suggerito" in pagina
     for e in elementi:
         assert f'href="#{e.chiave}">{e.etichetta}</a>' in pagina
-    frase = regole.frase_mancanti(regole.allegati_mancanti(bozza_eco))
-    assert frase == regole.perche_non_puoi_inviare(bozza_eco) == 'Manca il referto dell\'ecografo (PDF).'
-    assert f'<i class="bi bi-info-circle me-1" aria-hidden="true"></i>{frase}' in pagina
-    assert 'class="btn-nuova" disabled' in pagina
-    assert reverse('consulti:passo_riepilogo', args=[bozza_eco.pk]) not in pagina.split('percorso-barra')[-1]
+    assert regole.perche_non_puoi_inviare(bozza_eco) is None
+    assert 'class="btn-nuova" disabled' not in pagina
+    assert f'href="{riepilogo}"' in pagina and 'Mancano 4 elementi suggeriti' in pagina
 
-    # Col solo referto si va avanti, con l'avviso di quante proiezioni mancano.
     _carica(loggato, bozza_eco, 'eco_referto', _file('r.pdf'))
     _carica(loggato, bozza_eco, 'proiezione', _file('a.mp4', MP4), proiezione=catalogo['pd_clip'].pk)
     pagina = _t(loggato.get(url))
-    assert '2 di 4 elementi obbligatori caricati' in pagina
-    assert 'disabled aria-describedby' not in pagina
-    assert '2 proiezioni mancano' in pagina
-    assert f'href="{reverse("consulti:passo_riepilogo", args=[bozza_eco.pk])}"' in pagina
-    assert regole.perche_non_puoi_inviare(bozza_eco) is None
+    assert '2 di 4 caricati' in pagina and 'Mancano 2 elementi suggeriti' in pagina
 
     _carica(loggato, bozza_eco, 'proiezione', _file('b.png', PNG), proiezione=catalogo['pd_statica'].pk)
     _carica(loggato, bozza_eco, 'proiezione', _file('c.mp4', MP4), proiezione=catalogo['ap_clip'].pk)
     pagina = _t(loggato.get(url))
-    assert '4 di 4 elementi obbligatori caricati' in pagina
-    assert 'proiezioni mancano' not in pagina and regole.consigliati_mancanti(bozza_eco) == []
+    assert '4 di 4 caricati' in pagina
+    assert 'elementi suggeriti' not in pagina and regole.consigliati_mancanti(bozza_eco) == []
+
+
+def test_ecg_avanti_spento_senza_tracciato(loggato, bozza_ecg):
+    """Il tracciato ECG blocca ancora: senza non c'e' niente da leggere."""
+    pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[bozza_ecg.pk])))
+    frase = regole.perche_non_puoi_inviare(bozza_ecg)
+    assert frase and 'tracciato' in frase
+    assert f'<i class="bi bi-info-circle me-1" aria-hidden="true"></i>{frase}' in pagina
+    assert 'class="btn-nuova" disabled' in pagina
 
 
 def test_eco_righe_per_finestra_filmati_prima_e_liberi_in_fondo(loggato, bozza_eco, catalogo):
@@ -587,13 +590,23 @@ def test_riepilogo_con_prezzo_urgenza_e_modifica(loggato, esperto_eco, catalogo,
     assert 'Soffio 3/6: cardiomiopatia?' in pagina and 'urgente' in pagina
     for passo in ('passo_paziente', 'passo_esame', 'passo_carica'):
         assert reverse(f'consulti:{passo}', args=[r.pk]) in pagina
-    # Mancano i file: Invia e' spento, con la frase della regola e il link al passo 3.
-    assert 'Non si puo\' ancora inviare' in pagina and 'Invia a Dott.ssa Laura Monti' in pagina
-    assert f'href="{reverse("consulti:passo_carica", args=[r.pk])}">Vai a sistemarlo' in pagina
-    risposta = loggato.post(reverse('consulti:invia', args=[r.pk]))
-    assert risposta.url == reverse('consulti:passo_riepilogo', args=[r.pk])
+    # Mancano i file: per l'eco Invia resta attivo, con l'avviso e nessuna presa d'atto.
+    assert 'Non si puo\' ancora inviare' not in pagina and 'Invia a Dott.ssa Laura Monti' in pagina
+    assert 'id="avviso-incompleto"' in pagina and 'presa_atto' not in pagina
+    assert f'href="{reverse("consulti:passo_carica", args=[r.pk])}">Torna a caricare' in pagina
+    loggato.post(reverse('consulti:invia', args=[r.pk]))
     r.refresh_from_db()
-    assert r.stato == StatoRichiesta.BOZZA
+    assert r.stato == StatoRichiesta.INVIATA and r.inviata_incompleta
+
+
+def test_riepilogo_ecg_senza_tracciato_non_invia(loggato, bozza_ecg):
+    pagina = _t(loggato.get(reverse('consulti:passo_riepilogo', args=[bozza_ecg.pk])))
+    assert 'Non si puo\' ancora inviare' in pagina
+    assert f'href="{reverse("consulti:passo_carica", args=[bozza_ecg.pk])}">Vai a sistemarlo' in pagina
+    risposta = loggato.post(reverse('consulti:invia', args=[bozza_ecg.pk]))
+    assert risposta.url == reverse('consulti:passo_riepilogo', args=[bozza_ecg.pk])
+    bozza_ecg.refresh_from_db()
+    assert bozza_ecg.stato == StatoRichiesta.BOZZA
 
 
 def test_dopo_l_invio_i_passi_non_si_modificano(loggato, bozza_ecg):

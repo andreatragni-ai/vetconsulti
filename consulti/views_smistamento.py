@@ -1,8 +1,8 @@
 """
 Il tavolo di smistamento dell'eco nel passo «Carica gli esami»: avvio dello
 smistamento automatico dopo il caricamento della cartella, stato letto con
-htmx, «Sposta in...» (e trascinamento) di un file, «Confermo lo
-smistamento». Solo chi ha aperto la richiesta e solo finche' e' in BOZZA
+htmx, «Sposta in...» (e trascinamento) di un file, conferma delle righe
+(la fa «Avanti»). Solo chi ha aperto la richiesta e solo finche' e' in BOZZA
 (stesse regole degli allegati: consulti/views.py). La logica sta in
 eco/smistamento/ (tavolo.py, esecuzione.py); qui solo richieste e risposte.
 """
@@ -94,8 +94,10 @@ def sposta(request, pk):
 @login_required
 @require_POST
 def conferma(request, pk):
-    """«Confermo lo smistamento»: le proposte diventano ProiezioneCaricata
-    (e il PDF proposto diventa il referto dell'ecografo)."""
+    """Le proposte diventano ProiezioneCaricata (e il PDF proposto diventa
+    quello delle misure). Dal 5/12/2026 non e' piu' un cancello a se': lo
+    manda «Avanti» del passo 3 con poi=riepilogo, e si prosegue al
+    riepilogo senza un secondo clic (SPEC_teleconsulto_v3, TC3-01)."""
     from eco.smistamento import tavolo
     richiesta = _bozza_eco(request, pk)
     if not richiesta.modificabile:
@@ -113,9 +115,12 @@ def conferma(request, pk):
     except tavolo.SmistamentoNonValido as e:
         messages.error(request, str(e))
         return _al_tavolo(richiesta, 'filmati-liberi')
-    frase = f'Smistamento confermato: {righe} {"riga" if righe == 1 else "righe"} con il loro file.'
+    if request.POST.get('poi') == 'riepilogo':
+        from . import percorso
+        return redirect(percorso.url_passo(richiesta, 4))
+    frase = f'Righe confermate: {righe} {"riga" if righe == 1 else "righe"} con il loro file.'
     if da_smistare:
-        frase += f' {da_smistare} file restano da smistare: il collega li vede in fondo, fuori dalle righe.'
+        frase += f' {da_smistare} file restano fra gli extra: il consulente li vede in fondo, fuori dalle righe.'
     messages.success(request, frase)
     return _al_tavolo(richiesta)
 

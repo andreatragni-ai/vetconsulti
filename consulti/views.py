@@ -224,10 +224,7 @@ def elimina_allegato(request, pk, allegato_pk):
 def invia(request, pk):
     richiesta = caso_del_richiedente(request.user, pk)
     try:
-        # La spunta del riepilogo: «so che l'esame e' incompleto». La guardia
-        # vera sta in Richiesta.invia, questa e' solo la casella del form.
-        richiesta.invia(request.user,
-                        presa_atto_incompleto=request.POST.get('presa_atto') == 'si')
+        richiesta.invia(request.user)
     except TransizioneNonValida as e:
         messages.error(request, str(e))
         if richiesta.modificabile:

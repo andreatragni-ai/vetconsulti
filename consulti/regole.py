@@ -30,17 +30,18 @@ ci sono gia'. Da li' escono sia la frase di `perche_non_puoi_inviare` (via
 esami» della richiesta guidata: il template non riscrive la regola, la
 legge. Aggiungere un requisito qui lo aggiunge in entrambi i posti.
 
-## Cosa blocca e cosa avvisa (24/09/2026)
+## Cosa blocca e cosa avvisa (5/12/2026, SPEC_teleconsulto_v3)
 
-Ogni elemento dice anche se `blocca` l'invio. Bloccano i file senza i quali
-non c'e' niente da leggere: il tracciato ECG, il referto del software
-Holter, il referto PDF dell'ecografo (sono le misure). Le 25 proiezioni
-dell'eco NON bloccano piu': mancavano quasi sempre per un limite
-dell'ecografo o della finestra acustica, e il caso restava fermo in bozza.
-Ora il riepilogo elenca cio' che manca, il richiedente spunta una presa
-d'atto (`Richiesta.invia(presa_atto_incompleto=True)`) e l'esperto decide:
-puo' declinare, dichiarare non refertabile, oppure accettare **con riserva**
-chiedendo le integrazioni (`Richiesta.chiedi_integrazione`).
+Ogni elemento dice anche se `blocca` l'invio. Per l'eco **niente blocca**:
+le tre proiezioni di base e il PDF delle misure dell'ecografo sono
+*suggeriti*. Mancano? Il passo 3 e il riepilogo lo dicono, «Avanti» e
+«Invia» restano attivi, non c'e' presa d'atto da spuntare; il caso parte
+segnato `inviata_incompleta` e il consulente, se gli serve altro, accetta
+**con riserva** e chiede un'integrazione (`Richiesta.chiedi_integrazione`).
+Bloccano ancora il tracciato ECG e il referto del software Holter: senza
+quelli non c'e' niente da leggere (TC3-03 li rivedra' come «un PDF solo»).
+Bloccano sempre i motivi amministrativi (approvazione, fatturazione,
+esperto da scegliere).
 """
 
 from dataclasses import dataclass
@@ -62,7 +63,8 @@ def frase_durata_clip():
 
 @dataclass(frozen=True)
 class Elemento:
-    """Un file obbligatorio per inviare. `frase` entra nel messaggio di
+    """Un file atteso per il tipo di esame (`blocca`: se manca, non si invia;
+    altrimenti e' solo suggerito). `frase` entra nel messaggio di
     `perche_non_puoi_inviare` («Manca <frase>.»), `etichetta` e' la voce
     della lista con le caselle; `proiezione_id` e' valorizzato per le
     proiezioni eco del catalogo."""
@@ -92,8 +94,8 @@ def elementi_obbligatori(richiesta):
             CategoriaAllegato.HOLTER_REFERTO in categorie))
     elif richiesta.tipo_esame == TipoEsame.ECO:
         elementi.append(Elemento(
-            'eco_referto', 'Referto dell\'ecografo (PDF)', 'il referto dell\'ecografo (PDF)',
-            CategoriaAllegato.ECO_REFERTO_PDF in categorie))
+            'eco_referto', 'PDF misure dell\'ecografo', 'il PDF delle misure dell\'ecografo',
+            CategoriaAllegato.ECO_REFERTO_PDF in categorie, blocca=False))
         from eco.models import ProiezioneCatalogo, in_ordine
         caricate = set(richiesta.proiezioni.values_list('proiezione_id', flat=True))
         # Stesso ordine delle righe del passo 3: finestra, filmati prima delle immagini, `ordine`.

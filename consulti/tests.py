@@ -136,16 +136,15 @@ def test_holter_richiede_referto(richiedente, refertatore):
 
 
 @pytest.mark.django_db
-def test_eco_richiede_il_referto_e_avvisa_sulle_proiezioni(richiedente, refertatore):
+def test_eco_non_blocca_mai_e_avvisa_di_cio_che_manca(richiedente, refertatore):
     CompetenzaRefertatore.objects.create(refertatore=refertatore, tipo_esame=TipoEsame.ECO, referente=True)
     p1 = ProiezioneCatalogo.objects.create(codice='A', nome='Quattro camere', obbligatoria=True, ordine=1)
     ProiezioneCatalogo.objects.create(codice='B', nome='Facoltativa', obbligatoria=False, ordine=2)
     ProiezioneCatalogo.objects.create(codice='C', nome='Disattivata', obbligatoria=True, attiva=False, ordine=3)
     r = _richiesta(richiedente, refertatore, tipo=TipoEsame.ECO)
-    # Blocca solo il referto dell'ecografo; le proiezioni avvisano (24/09/2026).
-    motivo = regole.perche_non_puoi_inviare(r)
-    assert 'ecografo' in motivo and 'Quattro camere' not in motivo
-    assert [e.etichetta for e in regole.consigliati_mancanti(r)] == ['Quattro camere']
+    # Per l'eco niente blocca: PDF delle misure e proiezioni avvisano (5/12/2026).
+    assert regole.perche_non_puoi_inviare(r) is None
+    assert [e.etichetta for e in regole.consigliati_mancanti(r)] == ['PDF misure dell\'ecografo', 'Quattro camere']
     _allega(r, CategoriaAllegato.ECO_REFERTO_PDF)
     assert regole.perche_non_puoi_inviare(r) is None
     assert [e.etichetta for e in regole.consigliati_mancanti(r)] == ['Quattro camere']
@@ -165,14 +164,15 @@ def test_elementi_obbligatori_sono_la_stessa_regola_della_frase(richiedente, ref
     ProiezioneCatalogo.objects.create(codice='C', nome='Facoltativa', obbligatoria=False, ordine=3)
     r = _richiesta(richiedente, refertatore, tipo=TipoEsame.ECO)
     elementi = regole.elementi_obbligatori(r)
-    assert [e.etichetta for e in elementi] == ['Referto dell\'ecografo (PDF)', 'Asse corto', 'Quattro camere']
+    assert [e.etichetta for e in elementi] == ['PDF misure dell\'ecografo', 'Asse corto', 'Quattro camere']
     assert [e.proiezione_id for e in elementi] == [None, p2.id, p1.id]
-    assert [e.blocca for e in elementi] == [True, False, False]
+    assert [e.blocca for e in elementi] == [False, False, False]
     assert not any(e.fatto for e in elementi)
-    # La frase del blocco parla solo di cio' che blocca; il resto e' l'avviso.
-    assert regole.allegati_mancanti(r) == [elementi[0].frase]
-    assert regole.perche_non_puoi_inviare(r) == f'Manca {elementi[0].frase}.'
-    assert [e.etichetta for e in regole.consigliati_mancanti(r)] == ['Asse corto', 'Quattro camere']
+    # Per l'eco nessun elemento blocca: tutto quel che manca e' l'avviso.
+    assert regole.allegati_mancanti(r) == []
+    assert regole.perche_non_puoi_inviare(r) is None
+    assert [e.etichetta for e in regole.consigliati_mancanti(r)] == [
+        'PDF misure dell\'ecografo', 'Asse corto', 'Quattro camere']
     _allega(r, CategoriaAllegato.ECO_REFERTO_PDF)
     clip = _allega(r, CategoriaAllegato.ECO_CLIP, 'c.mp4', b'mp4')
     ProiezioneCaricata.objects.create(richiesta=r, proiezione=p2, allegato=clip)

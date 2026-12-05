@@ -189,14 +189,13 @@ class Richiesta(models.Model):
                 f'La richiesta {self.codice} e\' «{self.get_stato_display()}»: '
                 f'operazione non ammessa.')
 
-    def invia(self, utente=None, presa_atto_incompleto=False):
+    def invia(self, utente=None):
         """Manda il caso all'esperto.
 
-        Cio' che manca e non blocca (le proiezioni eco: decisione del
-        24/09/2026) non ferma l'invio, ma pretende che il richiedente abbia
-        spuntato la presa d'atto nel riepilogo: `presa_atto_incompleto`.
-        Senza, si alza TransizioneNonValida come per un blocco vero — la
-        guardia non sta solo nella vista.
+        Cio' che manca e non blocca (per l'eco tutto: proiezioni di base e
+        PDF delle misure, SPEC_teleconsulto_v3 del 5/12/2026) non ferma
+        l'invio e non chiede nessuna presa d'atto: il caso parte segnato
+        `inviata_incompleta` e l'elenco di cosa mancava resta nell'audit.
         """
         from . import regole
         self._pretendi_stato(StatoRichiesta.BOZZA)
@@ -204,9 +203,6 @@ class Richiesta(models.Model):
         if motivo:
             raise TransizioneNonValida(motivo)
         mancanti = regole.consigliati_mancanti(self)
-        if mancanti and not presa_atto_incompleto:
-            raise TransizioneNonValida(
-                'L\'esame e\' incompleto: per inviarlo lo stesso spunta la presa d\'atto.')
         self.stato = StatoRichiesta.INVIATA
         self.inviata_il = timezone.now()
         self.inviata_incompleta = bool(mancanti)

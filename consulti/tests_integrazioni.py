@@ -142,7 +142,7 @@ def test_il_richiedente_di_un_altro_caso_non_consegna(client, caso_in_carico, mo
     assert caso_in_carico.integrazione_aperta() is not None
 
 
-def test_l_esperto_vede_cosa_manca_e_che_il_collega_lo_sapeva(client, mondo, crea_bozza):
+def test_l_esperto_vede_cosa_manca_e_come_chiederlo(client, mondo, crea_bozza):
     """Sulla pagina di refertazione, un'eco incompleta si presenta con
     l'elenco di cio' che non e' arrivato."""
     from accounts.models import CompetenzaRefertatore
@@ -155,12 +155,12 @@ def test_l_esperto_vede_cosa_manca_e_che_il_collega_lo_sapeva(client, mondo, cre
     bozza = crea_bozza(client, TipoEsame.ECO, mondo.ref)
     Allegato.da_upload(bozza, SimpleUploadedFile('referto.pdf', b'%PDF-1.4', 'application/pdf'),
                        CategoriaAllegato.ECO_REFERTO_PDF, mondo.richiedente.user)
-    client.post(reverse('consulti:invia', args=[bozza.pk]), {'presa_atto': 'si'})
+    client.post(reverse('consulti:invia', args=[bozza.pk]))    # nessuna presa d'atto (5/12/2026)
     bozza.refresh_from_db()
     assert bozza.stato == StatoRichiesta.INVIATA and bozza.inviata_incompleta
 
     client.force_login(mondo.ref.user)
     pagina = _t(client.get(reverse('referti:refertazione', args=[bozza.pk])))
-    assert 'Esame incompleto: 1 proiezione manca' in pagina and 'Asse corto' in pagina
-    assert 'Il collega lo sapeva' in pagina
+    assert 'Esame incompleto: manca 1 elemento suggerito' in pagina and 'Asse corto' in pagina
+    assert 'chiedi un\'integrazione' in pagina
     assert 'Prendi in carico con riserva' in pagina

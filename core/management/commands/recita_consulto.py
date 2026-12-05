@@ -264,11 +264,9 @@ class Command(BaseCommand):
 
         # Riepilogo e invio.
         riepilogo = _t(self._vai('get', reverse('consulti:passo_riepilogo', args=[caso.pk])))
-        incompleto = 'presa_atto' in riepilogo
-        if incompleto:
-            self._dice('il riepilogo avvisa che manca qualcosa: spunta la presa d\'atto', ok=False)
-        self._vai('post', reverse('consulti:invia', args=[caso.pk]),
-                  {'presa_atto': 'si'} if incompleto else {}, follow=True)
+        if 'avviso-incompleto' in riepilogo:
+            self._dice('il riepilogo avvisa che manca qualcosa di suggerito: invia lo stesso', ok=False)
+        self._vai('post', reverse('consulti:invia', args=[caso.pk]), {}, follow=True)
         caso.refresh_from_db()
         if caso.stato != StatoRichiesta.INVIATA:
             raise CommandError(f'Il caso non e\' partito: e\' «{caso.get_stato_display()}».')

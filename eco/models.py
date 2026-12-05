@@ -6,7 +6,9 @@ catalogo_eco.json` (con le immagini di riferimento in `eco/catalogo/img/`)
 e lo carica `manage.py carica_catalogo_eco`; si ritocca dall'admin; una
 voce si disattiva senza cancellarla (le richieste vecchie la referenziano
 ancora). Le regole di invio (consulti/regole.py) chiedono al catalogo quali
-sono le obbligatorie: cambiare la lista non richiede un deploy.
+sono le obbligatorie: cambiare la lista non richiede un deploy. Dal
+5/12/2026 `obbligatoria` vuol dire «di base, suggerita»: non blocca
+l'invio (SPEC_teleconsulto_v3); il nome del campo resta per non migrare.
 
 ## Una riga = un file
 

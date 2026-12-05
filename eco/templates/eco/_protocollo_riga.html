@@ -9,7 +9,7 @@ r = {numero, p (ProiezioneCatalogo), immagine (prima ImmagineRiferimento), src, 
   </div>
   <div class="protocollo-testo">
     <div class="protocollo-nome">{{ r.p.nome }}</div>
-    <div class="protocollo-dati">{{ r.media }} · {% if r.p.obbligatoria %}obbligatoria{% elif r.p.libera %}facoltativo, con una nota{% else %}facoltativa{% endif %}{% if r.p.scheda_guida %} · scheda {{ r.p.scheda_guida }}{% endif %}</div>
+    <div class="protocollo-dati">{{ r.media }} · {% if r.p.obbligatoria %}suggerita{% elif r.p.libera %}facoltativo, con una nota{% else %}facoltativa{% endif %}{% if r.p.scheda_guida %} · scheda {{ r.p.scheda_guida }}{% endif %}</div>
     {% if r.p.istruzioni %}<p><strong>Come:</strong> {{ r.p.istruzioni }}</p>{% endif %}
     {% if r.p.deve_essere_visibile %}<p><strong>Deve vedersi:</strong> {{ r.p.deve_essere_visibile }}</p>{% endif %}
   </div>

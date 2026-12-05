@@ -108,8 +108,9 @@ def test_cartella_n_file_nascono_da_smistare_senza_proiezioni(loggato, bozza_eco
         assert im.size == (800, 600) and im.format == 'JPEG'
     assert _allegato(bozza_eco, 'IMG_0002.jpg').anteprima
     assert not _allegato(bozza_eco, 'IMG_0003.mov').anteprima       # a pezzi senza miniatura: nessuna
-    # La regola di invio non vede nulla: il referto e le righe sono ancora da confermare.
-    assert 'il referto dell\'ecografo' in regole.perche_non_puoi_inviare(bozza_eco)
+    # La regola di invio non vede nulla: PDF e righe sono ancora da confermare, ma non bloccano.
+    assert regole.perche_non_puoi_inviare(bozza_eco) is None
+    assert 'PDF misure dell\'ecografo' in [e.etichetta for e in regole.consigliati_mancanti(bozza_eco)]
 
 
 def test_cartella_lo_stesso_file_non_si_duplica(loggato, bozza_eco):
@@ -140,7 +141,9 @@ def test_smistamento_senza_ai_si_ferma_al_formato(loggato, esame_caricato, djang
     assert PropostaSmistamento.objects.filter(proiezione__isnull=False).count() == 0
     assert not ProiezioneCaricata.objects.exists()
     pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[esame_caricato.pk])))
-    assert 'Confermo lo smistamento' in pagina and 'Da smistare' in pagina and 'spenta' in pagina
+    # Nessun cancello: «Avanti» conferma e porta al riepilogo; i file senza riga sono «Extra».
+    assert 'Confermo lo smistamento' not in pagina and 'name="poi" value="riepilogo"' in pagina
+    assert '>Extra <' in pagina and 'spenta' in pagina
     assert esame_caricato.audit.filter(azione='SMISTAMENTO_AVVIATO').exists()
 
 
@@ -160,8 +163,8 @@ def test_smistamento_con_ai_propone_e_non_scrive(loggato, esame_caricato, catalo
     assert dove['IMG_0004.jpg'] == ('PDS', True, 'AI')
     # Nulla e' confermato: nessuna ProiezioneCaricata, e la regola di invio lo dice.
     assert not ProiezioneCaricata.objects.exists()
-    # Il referto dell'ecografo e' ancora da smistare: quello blocca ancora.
-    assert regole.perche_non_puoi_inviare(esame_caricato) == 'Manca il referto dell\'ecografo (PDF).'
+    # Il PDF delle misure e' ancora fra le proposte: manca, ma non blocca (5/12/2026).
+    assert regole.perche_non_puoi_inviare(esame_caricato) is None
     # Lo stato, a lavoro finito, fa ricaricare la pagina.
     r = loggato.get(reverse('consulti:smistamento_stato', args=[esame_caricato.pk]))
     assert r.status_code == 200 and r['HX-Refresh'] == 'true'
@@ -277,21 +280,17 @@ def test_conferma_riallinea_dopo_uno_spostamento(loggato, esame_caricato, catalo
 
 
 def test_righe_vuote_avvisano_ma_non_bloccano(loggato, esame_caricato, catalogo):
-    """Dal 24/09/2026 le proiezioni mancanti non fermano piu' l'invio: il
-    passo 3 lascia andare avanti e lo dice, e l'invio pretende la spunta."""
+    """Le proiezioni mancanti non fermano l'invio e, dal 5/12/2026, non serve
+    nemmeno la presa d'atto: il passo 3 lo dice e il caso parte segnato
+    incompleto, con l'elenco di cosa mancava nell'audit."""
     _sposta(loggato, esame_caricato, _allegato(esame_caricato, 'referto.pdf'), 'referto')
     _sposta(loggato, esame_caricato, _allegato(esame_caricato, 'IMG_0001.mp4'), f'proiezione:{catalogo["ap_clip"].pk}')
     loggato.post(reverse('consulti:smistamento_conferma', args=[esame_caricato.pk]))
     pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[esame_caricato.pk])))
     assert 'disabled aria-describedby="perche-fermo"' not in pagina
-    assert 'il consulto potrebbe non essere possibile' in pagina
+    assert 'puoi andare avanti e inviare lo stesso' in pagina
 
-    # Senza spunta non parte...
     loggato.post(reverse('consulti:invia', args=[esame_caricato.pk]))
-    esame_caricato.refresh_from_db()
-    assert esame_caricato.stato == StatoRichiesta.BOZZA
-    # ...con la spunta si', e resta scritto che era incompleta.
-    loggato.post(reverse('consulti:invia', args=[esame_caricato.pk]), {'presa_atto': 'si'})
     esame_caricato.refresh_from_db()
     assert esame_caricato.stato == StatoRichiesta.INVIATA and esame_caricato.inviata_incompleta
     evento = esame_caricato.audit.filter(azione='INVIATA').last()
@@ -346,3 +345,14 @@ def test_categoria_per_la_cartella():
     assert caricamento.categoria_per('cartella', 'a.avi') == CategoriaAllegato.ECO_CLIP
     assert caricamento.categoria_per('cartella', 'a.dcm') == CategoriaAllegato.ECO_CLIP
     assert caricamento.categoria_per('cartella', 'a.jpeg') == CategoriaAllegato.ECO_STATICA
+
+
+def test_avanti_dal_tavolo_conferma_e_va_al_riepilogo(loggato, esame_caricato, catalogo):
+    """«Avanti» con proposte da confermare manda il form di conferma con
+    poi=riepilogo: le righe diventano vere e si arriva al passo 4 in un clic
+    (SPEC_teleconsulto_v3, TC3-01: niente cancello «Confermo lo smistamento»)."""
+    _sposta(loggato, esame_caricato, _allegato(esame_caricato, 'IMG_0001.mp4'), f'proiezione:{catalogo["ap_clip"].pk}')
+    risposta = loggato.post(reverse('consulti:smistamento_conferma', args=[esame_caricato.pk]), {'poi': 'riepilogo'})
+    assert risposta.status_code == 302
+    assert risposta.url == reverse('consulti:passo_riepilogo', args=[esame_caricato.pk])
+    assert list(ProiezioneCaricata.objects.values_list('proiezione__codice', flat=True)) == [catalogo['ap_clip'].codice]

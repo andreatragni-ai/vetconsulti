@@ -79,7 +79,7 @@ def refertazione(request, pk):
     gruppi, voci, iniziale = _voci_visore(richiesta)
     # Cosa era atteso e cosa e' arrivato: la stessa regola dell'invio
     # (consulti/regole.py). `consigliati_totali` serve alla riga di verdetto
-    # «25 proiezioni su 25» quando non manca niente.
+    # «Esame completo: 4 su 4 elementi suggeriti» quando non manca niente.
     elementi = regole.elementi_obbligatori(richiesta)
     consigliati = [e for e in elementi if not e.blocca]
     ore = regole.ore_risposta(richiesta)   # 4 se urgente

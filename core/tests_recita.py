@@ -42,7 +42,7 @@ def test_la_recita_arriva_al_referto_firmato(mondo_demo, pdf_finto):
     assert caso.proiezioni.count() == 5
     assert caso.allegati.filter(categoria='ECO_CLIP').count() == 4
     # Il racconto dice cosa ha letto l'esperto.
-    assert 'Esame completo: 3 proiezioni su 3' in testo and 'REFERTATO' in testo
+    assert 'Esame completo: 4 su 4 elementi suggeriti' in testo and 'REFERTATO' in testo
     assert 'si apre nel browser' in testo
     # Due email: caso arrivato e referto pronto, registrate.
     tipi = list(InvioEmail.objects.filter(richiesta=caso).order_by('pk').values_list('tipo', flat=True))

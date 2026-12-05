@@ -2,8 +2,8 @@
 Cosa non e' arrivato con l'esame, per l'esperto che deve decidere o refertare.
 Contesto da referti/views.py:refertazione: consigliati_mancanti (le proiezioni
 del catalogo senza file), consigliati_totali (quante ne erano attese) e
-richiesta.inviata_incompleta (il collega lo sapeva: ha spuntato la presa
-d'atto al momento dell'invio).
+richiesta.inviata_incompleta (partito senza tutto il suggerito: dal
+5/12/2026 il collega non deve piu' spuntare una presa d'atto).
 
 Dal 14/11/2026 parla anche quando NON manca niente: prima, per sapere che
 l'esame era completo, bisognava contare le miniature.
@@ -11,8 +11,8 @@ l'esame era completo, bisognava contare le miniature.
 {% if consigliati_mancanti %}
 <div class="alert alert-warning py-2 small">
   <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-  <strong>Esame incompleto: {{ consigliati_mancanti|length }} {{ consigliati_mancanti|length|pluralize:"proiezione manca,proiezioni mancano" }}.</strong>
-  {% if richiesta.inviata_incompleta %}Il collega lo sapeva: ha inviato accettando che la refertazione potrebbe non essere possibile.{% endif %}
+  <strong>Esame incompleto: manca{{ consigliati_mancanti|length|pluralize:",no" }} {{ consigliati_mancanti|length }} {{ consigliati_mancanti|length|pluralize:"elemento suggerito,elementi suggeriti" }}.</strong>
+  Se ti serve, accetta con riserva e chiedi un'integrazione: il collega carica sullo stesso caso.
   <details class="mt-1">
     <summary>Vedi quali</summary>
     <ul class="mb-0 mt-1">{% for e in consigliati_mancanti %}<li>{{ e.etichetta }}</li>{% endfor %}</ul>
@@ -21,6 +21,6 @@ l'esame era completo, bisognava contare le miniature.
 {% elif consigliati_totali %}
 <div class="alert alert-success py-2 small">
   <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
-  <strong>Esame completo: {{ consigliati_totali }} proiezioni su {{ consigliati_totali }}.</strong>
+  <strong>Esame completo: {{ consigliati_totali }} su {{ consigliati_totali }} elementi suggeriti.</strong>
 </div>
 {% endif %}

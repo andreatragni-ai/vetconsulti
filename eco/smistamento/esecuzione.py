@@ -1,6 +1,6 @@
 """
 Lo smistamento automatico di una richiesta: dal database al motore e
-ritorno, in un thread dopo il commit (come la transcodifica: niente code
+ritorno, in un thread dopo il commit (la transcodifica dal 5/12/2026 no: ha la sua coda, `converti_clip`; niente code
 esterne). La pagina del passo 3 legge lo stato dell'ultimo Smistamento con
 htmx finche' non e' FATTO.
 

@@ -559,7 +559,12 @@ class CategoriaAllegato(models.TextChoices):
 
 
 class StatoAllegato(models.TextChoices):
+    """CARICATO: il file e' quello arrivato (un PDF, un'immagine, o una clip
+    che ffmpeg non ha saputo convertire). DA_CONVERTIRE: una clip eco in coda
+    per `manage.py converti_clip` (il cron, ogni minuto). TRANSCODIFICATO:
+    convertita in MP4 leggero, con la fascia oscurata."""
     CARICATO = 'CARICATO', 'Caricato'
+    DA_CONVERTIRE = 'DA_CONVERTIRE', 'Da convertire'
     TRANSCODIFICATO = 'TRANSCODIFICATO', 'Transcodificato'
     SCARTATO = 'SCARTATO', 'Scartato'
 

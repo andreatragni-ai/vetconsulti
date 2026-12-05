@@ -261,3 +261,131 @@ def test_se_la_transcodifica_fallisce_l_originale_resta(mondo, monkeypatch):
     assert allegato.stato == StatoAllegato.CARICATO and allegato.file.name == originale
     assert allegato.file.storage.exists(originale)
     assert caso.audit.filter(azione='ALLEGATO_NON_CONVERTITO').exists()
+
+
+# ── La coda di conversione e la fascia (5/12/2026) ──────────────────────────
+
+def _clip_in_coda(mondo, nome='c.avi'):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from consulti.models import Allegato, CategoriaAllegato, Richiesta, StatoAllegato
+    from core.tipi import TipoEsame
+    caso = Richiesta.objects.create(tipo_esame=TipoEsame.ECO, richiedente=mondo.richiedente,
+                                    clinica=mondo.clinica, refertatore=mondo.ref)
+    allegato = Allegato.da_upload(caso, SimpleUploadedFile(nome, b'RIFF finto', 'video/x-msvideo'),
+                                  CategoriaAllegato.ECO_CLIP, mondo.richiedente.user)
+    allegato.stato = StatoAllegato.DA_CONVERTIRE
+    allegato.save(update_fields=['stato'])
+    return caso, allegato
+
+
+def _ffmpeg_finto(comandi):
+    """Finge ffmpeg: scrive un file dove ffmpeg scriverebbe il suo (MP4 o
+    fotogramma JPEG) e ricorda i comandi."""
+    import io
+    import subprocess
+    from PIL import Image
+
+    def esegui(comando, **kw):
+        comandi.append(comando)
+        destinazione = comando[-1]
+        if destinazione.endswith('.jpg'):
+            buf = io.BytesIO()
+            Image.new('RGB', (40, 30), 'gray').save(buf, 'JPEG')
+            dati = buf.getvalue()
+        elif destinazione.endswith('.mp4'):
+            dati = b'\x00\x00\x00\x18ftypmp42 convertito'
+        else:                                   # ffmpeg -i <file>: chiede la durata
+            return subprocess.CompletedProcess(comando, 1, b'', b'Duration: 00:00:03.50, start')
+        with open(destinazione, 'wb') as f:
+            f.write(dati)
+        return subprocess.CompletedProcess(comando, 0, b'', b'')
+    return esegui
+
+
+def test_il_filtro_copre_la_fascia_alta(settings):
+    settings.ECO_OSCURA_FASCIA_ALTA = 0.1
+    assert 'drawbox=x=0:y=0:w=iw:h=ceil(ih*0.1000):color=black:t=fill' in transcodifica.filtro_video()
+    settings.ECO_OSCURA_FASCIA_ALTA = 0
+    assert 'drawbox' not in transcodifica.filtro_video()
+
+
+@pytest.mark.django_db
+def test_converti_clip_svuota_la_coda_con_fascia_e_miniatura_nuove(mondo, monkeypatch, settings):
+    """Il cron converte, copre la fascia e butta la miniatura del browser
+    (fatta dall'originale, nome del cliente compreso) per rifarla dal MP4."""
+    from io import StringIO
+    from django.core.files.base import ContentFile
+    from django.core.management import call_command
+    from consulti.models import StatoAllegato
+
+    settings.ECO_OSCURA_FASCIA_ALTA = 0.08
+    caso, allegato = _clip_in_coda(mondo)
+    allegato.anteprima.save('anteprima.jpg', ContentFile(b'miniatura del browser'), save=True)
+    vecchia = allegato.anteprima.name
+    comandi = []
+    monkeypatch.setattr(transcodifica, 'ffmpeg_disponibile', lambda: True)
+    monkeypatch.setattr(transcodifica.subprocess, 'run', _ffmpeg_finto(comandi))
+    from consulti import anteprime
+    monkeypatch.setattr(anteprime.subprocess, 'run', _ffmpeg_finto(comandi))
+    uscita = StringIO()
+    call_command('converti_clip', stdout=uscita)
+    allegato.refresh_from_db()
+    assert allegato.stato == StatoAllegato.TRANSCODIFICATO and allegato.file.name.endswith('.mp4')
+    conversione = next(c for c in comandi if c[-1].endswith('.mp4'))
+    assert any('drawbox' in parte for parte in conversione)
+    assert allegato.anteprima and allegato.anteprima.name != vecchia
+    assert not allegato.anteprima.storage.exists(vecchia)
+    assert 'TRANSCODIFICATO' in uscita.getvalue()
+    # Un secondo giro non trova nulla da fare.
+    comandi.clear()
+    call_command('converti_clip', stdout=StringIO())
+    assert not comandi
+
+
+@pytest.mark.django_db
+def test_senza_ffmpeg_la_clip_resta_in_coda(mondo, monkeypatch):
+    from io import StringIO
+    from django.core.management import call_command
+    from consulti.models import StatoAllegato
+    _caso, allegato = _clip_in_coda(mondo)
+    monkeypatch.setattr(transcodifica, 'ffmpeg_disponibile', lambda: False)
+    uscita = StringIO()
+    call_command('converti_clip', stdout=uscita)
+    allegato.refresh_from_db()
+    assert allegato.stato == StatoAllegato.DA_CONVERTIRE and '1 clip restano in coda' in uscita.getvalue()
+
+
+@pytest.mark.django_db
+def test_un_errore_che_si_ripeterebbe_non_resta_in_coda(mondo, monkeypatch):
+    """Un file sparito dal disco non va ritentato ogni minuto per sempre:
+    torna CARICATO con l'evento, come un formato che ffmpeg rifiuta."""
+    from io import StringIO
+    from django.core.management import call_command
+    from consulti.models import StatoAllegato
+    caso, allegato = _clip_in_coda(mondo)
+    allegato.file.storage.delete(allegato.file.name)
+    monkeypatch.setattr(transcodifica, 'ffmpeg_disponibile', lambda: True)
+    call_command('converti_clip', stdout=StringIO())
+    allegato.refresh_from_db()
+    assert allegato.stato == StatoAllegato.CARICATO
+    assert caso.audit.filter(azione='ALLEGATO_NON_CONVERTITO').exists()
+
+
+@pytest.mark.django_db
+def test_la_migrazione_mette_in_coda_le_clip_mai_convertite(mondo):
+    """Le clip rimaste CARICATO (thread morto a meta') entrano in coda; quelle
+    che ffmpeg ha gia' rifiutato no."""
+    import importlib
+    from django.apps import apps
+    from consulti.models import StatoAllegato
+    migrazione = importlib.import_module('consulti.migrations.0009_clip_da_convertire')
+    caso, persa = _clip_in_coda(mondo, 'persa.avi')
+    _c, rifiutata = _clip_in_coda(mondo, 'rifiutata.avi')
+    for a in (persa, rifiutata):
+        a.stato = StatoAllegato.CARICATO
+        a.save(update_fields=['stato'])
+    rifiutata.richiesta.registra('ALLEGATO_NON_CONVERTITO', None, allegato=rifiutata.pk)
+    migrazione.metti_in_coda(apps, None)
+    persa.refresh_from_db()
+    rifiutata.refresh_from_db()
+    assert persa.stato == StatoAllegato.DA_CONVERTIRE and rifiutata.stato == StatoAllegato.CARICATO

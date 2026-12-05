@@ -35,13 +35,14 @@ guardare.
 import html
 import mimetypes
 import re
-import threading
+from io import StringIO
 import time
 from pathlib import Path
 from urllib.parse import urlparse
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.test import Client
 from django.urls import reverse
@@ -187,11 +188,13 @@ class Command(BaseCommand):
         return risposta
 
     def _aspetta_transcodifiche(self):
-        fili = [t for t in threading.enumerate() if t.name.startswith('transcodifica-')]
-        if fili:
-            self._dice(f'(aspetto {len(fili)} transcodific{"a" if len(fili) == 1 else "he"} sul server…)')
-            for t in fili:
-                t.join(timeout=600)
+        """Fa il giro che sul server fa il cron (converti_clip): senza ffmpeg
+        le clip restano in coda, DA_CONVERTIRE."""
+        from eco import transcodifica
+        coda = transcodifica.da_convertire().count()
+        if coda and transcodifica.ffmpeg_disponibile():
+            self._dice(f'(converto {coda} clip, come fa il cron sul server…)')
+            call_command('converti_clip', stdout=StringIO())
 
     # ── Il racconto ─────────────────────────────────────────────────────
 

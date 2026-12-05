@@ -13,10 +13,23 @@ Il refertatore le deve aprire nel browser: serve un MP4 H.264 a bitrate
 contenuto. Sulle clip del Mindray ffmpeg 6.1.1 ci mette tre secondi l'una e
 le fa pesare cinque volte meno, senza perdere un fotogramma.
 
-ffmpeg puo' non esserci (sul Mac di sviluppo non c'e'): in quel caso si
-logga un avviso e l'allegato resta CARICATO, che vuol dire «originale
-disponibile, versione leggera no». Non e' un errore: il consulto va avanti
-lo stesso con il file originale.
+Il nome del cliente e' stampato in ogni fotogramma, nella fascia alta:
+la conversione la copre di nero (`ECO_OSCURA_FASCIA_ALTA`, frazione
+dell'altezza) e rifa' la miniatura dal filmato convertito, perche' quella
+fatta dal browser al caricamento viene dall'originale.
+
+## Chi converte
+
+Nessun thread: una clip caricata nasce DA_CONVERTIRE e la converte `elabora`,
+chiamata da `manage.py converti_clip` (il cron, ogni minuto). Se il processo
+muore a meta' la clip resta DA_CONVERTIRE e il giro dopo la riprende: lo
+stato si cambia solo a lavoro finito. Esiti:
+
+- TRANSCODIFICATO: MP4 leggero, fascia oscurata, originale cancellato;
+- CARICATO: ffmpeg non l'ha convertita (evento ALLEGATO_NON_CONVERTITO):
+  resta l'originale, che il visore offre da scaricare;
+- DA_CONVERTIRE: ffmpeg non c'e' (sul Mac di sviluppo): non e' un errore,
+  il consulto va avanti con il file originale.
 """
 
 import json
@@ -29,7 +42,7 @@ import tempfile
 from django.conf import settings
 from django.core.files import File
 
-from consulti.models import StatoAllegato
+from consulti.models import Allegato, StatoAllegato
 
 logger = logging.getLogger('eco')
 
@@ -102,6 +115,16 @@ def misura(allegato):
     return dati
 
 
+def filtro_video():
+    """Il -vf di ffmpeg: lati pari (H.264 li vuole) e la fascia alta coperta
+    di nero, se ECO_OSCURA_FASCIA_ALTA e' maggiore di zero."""
+    filtri = ['scale=trunc(iw/2)*2:trunc(ih/2)*2']
+    fascia = float(getattr(settings, 'ECO_OSCURA_FASCIA_ALTA', 0) or 0)
+    if fascia > 0:
+        filtri.append(f'drawbox=x=0:y=0:w=iw:h=ceil(ih*{min(fascia, 1):.4f}):color=black:t=fill')
+    return ','.join(filtri)
+
+
 def transcodifica(allegato):
     """Sostituisce il file dell'allegato con un MP4 leggero. Ritorna True se
     l'ha fatto, False se ffmpeg manca o ha fallito (stato invariato)."""
@@ -118,7 +141,7 @@ def transcodifica(allegato):
         comando = [
             binario, '-y', '-i', sorgente,
             '-c:v', 'libx264', '-preset', 'medium', '-crf', '26',
-            '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2',  # H.264 vuole lati pari
+            '-vf', filtro_video(),
             '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an',
             destinazione,
         ]
@@ -131,6 +154,8 @@ def transcodifica(allegato):
             # provare a suonarlo (Allegato.genere lo chiama «altro»). L'evento
             # serve a saperlo senza leggere i log: il giorno che arriva un
             # ecografo con un formato che ffmpeg non apre, si vede qui.
+            allegato.stato = StatoAllegato.CARICATO
+            allegato.save(update_fields=['stato'])
             allegato.richiesta.registra('ALLEGATO_NON_CONVERTITO', None, allegato=allegato.pk,
                                         nome=allegato.nome_originale, codec=allegato.codec or '')
             return False
@@ -155,3 +180,27 @@ def transcodifica(allegato):
             except OSError as e:
                 logger.warning('Originale %s non cancellato dopo la transcodifica: %s', originale, e)
         return True
+
+
+def elabora(allegato):
+    """Il giro completo su una clip DA_CONVERTIRE: misura (durata e codec di
+    com'e' arrivata), converte, rifa' la miniatura. Ritorna lo stato finale.
+    Senza ffmpeg non tocca nulla: la clip resta in coda."""
+    from consulti import anteprime
+    if not ffmpeg_disponibile():
+        logger.warning('ffmpeg non trovato (%s): allegato %s resta DA_CONVERTIRE.', _binario(), allegato.pk)
+        return allegato.stato
+    misura(allegato)
+    if transcodifica(allegato):
+        # La miniatura del browser viene dall'originale, fascia compresa: si
+        # butta e si rifa' dal filmato convertito.
+        if allegato.anteprima:
+            allegato.anteprima.delete(save=False)
+            allegato.save(update_fields=['anteprima'])
+    anteprime.assicura(allegato)
+    return allegato.stato
+
+
+def da_convertire():
+    """La coda: le clip DA_CONVERTIRE, dalla piu' vecchia."""
+    return Allegato.objects.filter(stato=StatoAllegato.DA_CONVERTIRE).select_related('richiesta').order_by('caricato_il', 'pk')

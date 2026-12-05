@@ -166,6 +166,14 @@ VERSIONE_TERMINI = '2026-09-02'
 # logga un avviso e lascia l'allegato com'e': non e' un errore bloccante.
 FFMPEG_BIN = os.environ.get('FFMPEG_BIN', 'ffmpeg')
 
+# La fascia alta dei fotogrammi che la transcodifica copre di nero, come
+# frazione dell'altezza: l'ecografo ci stampa nome del cliente, del medico e
+# ID esame (Mindray M9, prova del 17/11/2026). 0 la spegne. Il valore di
+# partenza e' quello del taglio che lo smistamento AI usava sulle miniature
+# (CONSULTI_SMISTAMENTO_TAGLIO_ALTO): DA VERIFICARE su un fotogramma vero di
+# ogni ecografo prima dei colleghi veri.
+ECO_OSCURA_FASCIA_ALTA = float(os.environ.get('ECO_OSCURA_FASCIA_ALTA', '0.08'))
+
 # Limite sul totale di un caricamento a pezzi (file Holter grezzi, clip eco).
 UPLOAD_MAX_BYTE = int(os.environ.get('UPLOAD_MAX_BYTE', 300 * 1024 * 1024))
 # Limite per un allegato caricato in una POST singola (PDF, immagini).

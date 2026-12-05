@@ -481,15 +481,13 @@ def test_eco_clip_troppo_pesante_rifiutata_con_messaggio(loggato, bozza_eco, cat
                    proiezione=catalogo['pd_statica'].pk).status_code == 200
 
 
-def test_la_clip_passa_alla_transcodifica_dopo_il_commit(loggato, bozza_eco, catalogo, settings,
-                                                         django_capture_on_commit_callbacks):
-    settings.FFMPEG_BIN = '/nessun/posto/ffmpeg'
-    from eco import transcodifica
-    with mock.patch.object(transcodifica.logger, 'warning') as avviso:
-        with django_capture_on_commit_callbacks(execute=True):
-            _carica(loggato, bozza_eco, 'proiezione', _file('c.mp4', MP4), proiezione=catalogo['pd_clip'].pk)
-    assert 'ffmpeg non trovato' in avviso.call_args[0][0]
-    assert bozza_eco.allegati.get().stato == 'CARICATO'
+def test_la_clip_caricata_entra_in_coda(loggato, bozza_eco, catalogo, django_capture_on_commit_callbacks):
+    """Niente thread di gunicorn: la clip nasce DA_CONVERTIRE e la converte
+    il cron (converti_clip). Il caricamento non lancia nulla."""
+    with django_capture_on_commit_callbacks(execute=True) as dopo_il_commit:
+        _carica(loggato, bozza_eco, 'proiezione', _file('c.mp4', MP4), proiezione=catalogo['pd_clip'].pk)
+    assert not dopo_il_commit
+    assert bozza_eco.allegati.get().stato == 'DA_CONVERTIRE'
 
 
 # ── Passo 3: la lista di cio' che manca e «Avanti» ───────────────────────────

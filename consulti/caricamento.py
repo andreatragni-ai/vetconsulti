@@ -56,23 +56,24 @@ Ogni zona accetta, insieme al file, la miniatura fatta dal browser
 
 ## Transcodifica
 
-Una clip eco appena caricata passa a `eco.transcodifica` dopo il commit, in
-un thread a parte (puo' durare minuti): prima si misura (durata e codec
-finiscono sull'allegato), poi si converte. Senza ffmpeg la transcodifica
-logga un avviso e l'allegato resta com'e': il collega vede l'originale.
+Una clip eco appena caricata nasce DA_CONVERTIRE e basta: la converte
+`manage.py converti_clip`, che il cron lancia ogni minuto (eco/transcodifica.py:
+misura, MP4 leggero, fascia alta oscurata, miniatura rifatta). Fino al 5/12/2026
+girava in un thread di gunicorn: un deploy o un riavvio a meta' lasciava una
+clip che nessuno avrebbe piu' convertito. Ora la coda e' lo stato
+dell'allegato, e il comando che converte e' lo stesso che recupera.
 """
 
 import hashlib
 import logging
 import mimetypes
 import os
-import threading
 
 from django.conf import settings
 from django.db import transaction
 
 from core.tipi import TipoEsame
-from .models import Allegato, CategoriaAllegato
+from .models import Allegato, CategoriaAllegato, StatoAllegato
 
 logger = logging.getLogger('consulti')
 
@@ -324,7 +325,8 @@ def allega(richiesta, file_obj, nome, slot, utente, *, proiezione_id=None, sosti
             registra_da_cartella(allegato, percorso or nome, modificato_il)
         _anteprima(allegato, anteprima)
         if categoria == CategoriaAllegato.ECO_CLIP:
-            transaction.on_commit(lambda: pianifica_transcodifica(allegato.pk))
+            allegato.stato = StatoAllegato.DA_CONVERTIRE
+            allegato.save(update_fields=['stato'])
     return allegato
 
 
@@ -351,36 +353,3 @@ def rimuovi(allegato, utente, **dettaglio_audit):
     richiesta.registra('ALLEGATO_ELIMINATO', utente, allegato=pk, nome=nome, **dettaglio_audit)
     return nome
 
-
-def pianifica_transcodifica(allegato_id):
-    """La transcodifica di una clip, dopo il commit. Senza ffmpeg si chiama
-    direttamente (logga l'avviso e torna subito); con ffmpeg gira in un
-    thread, perche' una clip grande impiega minuti e la pagina non aspetta."""
-    from eco import transcodifica
-
-    def lavoro():
-        from django.db import connection
-        try:
-            allegato = Allegato.objects.select_related('richiesta').filter(pk=allegato_id).first()
-            if allegato is not None:
-                # Prima si misura cio' che e' arrivato (durata e codec: la
-                # transcodifica poi sostituisce il file), poi si converte.
-                transcodifica.misura(allegato)
-                transcodifica.transcodifica(allegato)
-                # Il browser non ha saputo fare la miniatura (AVI, WMV...): la fa ffmpeg.
-                from . import anteprime
-                anteprime.assicura(allegato)
-        except Exception:
-            logger.exception('Transcodifica dell\'allegato %s non riuscita.', allegato_id)
-        finally:
-            connection.close()
-
-    if not transcodifica.ffmpeg_disponibile():
-        allegato = Allegato.objects.filter(pk=allegato_id).first()
-        if allegato is not None:
-            transcodifica.misura(allegato)          # ffprobe potrebbe esserci lo stesso
-            transcodifica.transcodifica(allegato)
-        return None
-    filo = threading.Thread(target=lavoro, name=f'transcodifica-{allegato_id}', daemon=True)
-    filo.start()
-    return filo

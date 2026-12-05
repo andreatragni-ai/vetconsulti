@@ -43,6 +43,10 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   sono suggeriti, niente presa d'atto), le clip si chiedono da 3 a 4
   secondi (fuori intervallo solo avviso), il DICOM non si accetta, lo
   smistamento AI e' spento.
+  Le email nominano il caso solo con il codice: niente paziente, esame,
+  quesito, motivi ne' PDF allegati (`notifiche/servizi.py`). Il consulto
+  eco non ha PDF (`lessico.con_pdf`): si legge sul portale; il PDF resta
+  per i referti di ECG e Holter.
 - **Eco a tre filmati, deciso con Andre il 15/11/2026**: il consulto eco si
   fonda su tre clip B-mode (asse lungo dx, asse corto dx, apicale
   sx 4 camere) piu' il PDF delle misure dell'ecografo; le altre proiezioni
@@ -57,7 +61,7 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   anni solo se recente. Lo **storico** del paziente si vede sulla pagina
   del caso e in refertazione, attraversando i colleghi: l'unica eccezione
   ai permessi e' che l'esperto assegnato puo' aprire il PDF dei referti
-  firmati degli altri casi dello stesso paziente (`consulti/anagrafica.py`,
+  firmati (o la pagina del consulto eco) degli altri casi dello stesso paziente (`consulti/anagrafica.py`,
   `consulti/tests_anagrafica.py`). Sul server, una volta sola:
   `manage.py popola_archivio_pazienti`.
 
@@ -74,8 +78,7 @@ richiedenti `gbianchi` (clinica) e `mrossi` (libero professionista), password
 `prova12345`; e due casi gia' INVIATI da `gbianchi`: un ECG a `rferrari` e
 un'eco a `lmonti` (allegati finti segnati DIMOSTRATIVO, `core/demo.py`). Un
 caso demo nuovo nasce solo se non ce n'e' uno aperto: rilanciare dopo averlo
-refertato ne prepara un altro. Le email escono in console (anche il PDF
-allegato). Grafica dal pacchetto `../vetway-ui` installato con `pip install -e`.
+refertato ne prepara un altro. Le email escono in console. Grafica dal pacchetto `../vetway-ui` installato con `pip install -e`.
 
     venv/bin/python manage.py recita_consulto [--con-riserva] [--cartella ~/clip]
 

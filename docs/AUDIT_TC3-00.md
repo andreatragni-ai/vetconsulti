@@ -48,7 +48,7 @@
 
 1. Bug del rilascio (piccolo, chiuso). **Fatto.**
 2. TC3-01 «togliere»: blocchi, presa d'atto, cicli → 3-4 s, DICOM, smistamento AI spento. **Fatto il 5/12/2026, branch `feat/eco-senza-blocchi`.**
-3. TC3-07 email generiche e niente PDF eco (TC3-08): tocca la privacy, va prima dei colleghi veri.
+3. TC3-07 email generiche e niente PDF eco (TC3-08): tocca la privacy, va prima dei colleghi veri. **Fatto il 5/12/2026, branch `feat/mail-generiche`** (resta la mail «nuovo messaggio», che arriva con la chat).
 4. Transcodifica fuori dal thread + recupero + oscuramento della fascia.
 5. TC3-01 «aggiungere» (loop, «+ proiezione», extra), TC3-02 ordine e «Nessuna preferenza», TC3-03 PDF.
 6. Chat (TC3-06) e dashboard (TC3-04, TC3-08).

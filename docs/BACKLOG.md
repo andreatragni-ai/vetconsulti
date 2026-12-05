@@ -12,9 +12,11 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   l'ordine dei lavori. Fatti: il bug del rilascio a 24 ore che chiudeva le
   integrazioni; la parte «togliere» di TC3-01 (branch
   `feat/eco-senza-blocchi`: niente blocca l'eco, niente presa d'atto,
-  «Avanti» conferma le righe, smistamento AI spento, DICOM via, 3-4 s).
-  Prossimo: email senza dati clinici e niente PDF per il consulto eco
-  (TC3-07/08), poi la transcodifica fuori dal thread con il recupero.
+  «Avanti» conferma le righe, smistamento AI spento, DICOM via, 3-4 s);
+  email solo con il codice del caso e senza PDF allegati, consulto eco
+  senza PDF (TC3-07/08, branch `feat/mail-generiche`).
+  Prossimo: la transcodifica fuori dal thread con il recupero e
+  l'oscuramento della fascia.
   Sul server, al prossimo deploy: `carica_catalogo_eco` (istruzioni a 3-4
   s) e `CONSULTI_SMISTAMENTO_AI=False` in `/etc/consulti/env`.
   Dettaglio del **«+» delle proiezioni (29/11/2026, Andre durante la prova della

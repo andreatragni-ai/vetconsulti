@@ -22,7 +22,8 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   Priorita': F2 (caricamento per tipo) e F3 (refertazione). F4 (fatturazione)
   puo' aspettare. Il lavoro e' in `docs/BACKLOG.md`.
 - Il catalogo delle proiezioni eco e' quello di Andre (11/09/2026): 27 righe,
-  25 obbligatorie + 2 filmati liberi, in `eco/catalogo/catalogo_eco.json` con le
+  3 di base (campo `obbligatoria`, ma solo suggerite: dal 5/12/2026 non
+  bloccano) + 22 facoltative + 2 filmati liberi, in `eco/catalogo/catalogo_eco.json` con le
   immagini di riferimento in `eco/catalogo/img/` (dalla sua presentazione). Si
   ricarica con `manage.py carica_catalogo_eco`. Le decisioni e i punti aperti
   stanno nella sua nota Obsidian "Telemedicina" (vault Second brain).
@@ -36,9 +37,15 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
 - Amministrazione, deciso con Andre il 13/09/2026: tutto il lavoro dello
   staff sta nella Gestione del portale (`/gestione/`), che vede tutti i casi
   inviati e interviene nelle emergenze. Referto eco senza ACVIM.
+- **Spec v3, 5/12/2026**: `docs/SPEC_teleconsulto_v3.md` e' la
+  specifica corrente, `docs/AUDIT_TC3-00.md` dice cosa c'e' e cosa manca.
+  Per l'eco niente blocca l'invio (proiezioni di base e PDF delle misure
+  sono suggeriti, niente presa d'atto), le clip si chiedono da 3 a 4
+  secondi (fuori intervallo solo avviso), il DICOM non si accetta, lo
+  smistamento AI e' spento.
 - **Eco a tre filmati, deciso con Andre il 15/11/2026**: il consulto eco si
-  fonda su tre clip B-mode di 5-10 s (asse lungo dx, asse corto dx, apicale
-  sx 4 camere) piu' il referto dell'ecografo in PDF; le altre proiezioni
+  fonda su tre clip B-mode (asse lungo dx, asse corto dx, apicale
+  sx 4 camere) piu' il PDF delle misure dell'ecografo; le altre proiezioni
   sono facoltative e si aggiungono da un elenco o come «Altro» descritto a
   mano. Quello che l'esperto consegna si chiama **consulto cardiologico**
   (giudizio, suggerimento terapeutico, ulteriori indagini), non «referto».
@@ -132,9 +139,9 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
 - `consulti/regole.py`: transizioni di stato della Richiesta con
   `EventoAudit` append-only. Non aggiungere stati senza un test per ogni
   transizione. Ogni elemento atteso dice anche se `blocca`: bloccano solo
-  tracciato ECG, referto Holter e referto dell'ecografo; le proiezioni eco
-  avvisano e basta (24/09/2026). Chi invia incompleto spunta la presa
-  d'atto, e l'esperto puo' accettare **con riserva** chiedendo integrazioni
+  tracciato ECG e referto Holter; per l'eco niente blocca, PDF delle misure
+  e proiezioni avvisano e basta (5/12/2026, niente presa d'atto: il caso
+  parte `inviata_incompleta`). L'esperto puo' accettare **con riserva** chiedendo integrazioni
   (`Integrazione`, `consulti/tests_integrazioni.py`). Finche' c'e'
   un'integrazione aperta — e solo allora — il caso gia' inviato riaccetta
   file: e' `Richiesta.apre_al_caricamento`, non `modificabile`. Un caso urgente scade in 4 ore e va solo a chi accetta le

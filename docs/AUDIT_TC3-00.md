@@ -32,7 +32,7 @@
 
 ## Bug trovato durante l'audit
 
-**Il rilascio automatico tradisce le integrazioni.** `sorveglia_consulti` riporta a INVIATA ogni caso PRESA_IN_CARICO da piu' di 24 ore (`sorveglia_consulti.py:51`), anche quando l'esperto ha chiesto un'integrazione e aspetta i file del collega. Tornato INVIATA, `apre_al_caricamento` e' falso: il collega non puo' piu' caricare e l'integrazione resta aperta per sempre. Nessun test copre il caso. Si corregge da solo prima di tutto il resto (un filtro + un test).
+**CORRETTO il 5/12/2026 (`3c8b574`).** **Il rilascio automatico tradisce le integrazioni.** `sorveglia_consulti` riporta a INVIATA ogni caso PRESA_IN_CARICO da piu' di 24 ore (`sorveglia_consulti.py:51`), anche quando l'esperto ha chiesto un'integrazione e aspetta i file del collega. Tornato INVIATA, `apre_al_caricamento` e' falso: il collega non puo' piu' caricare e l'integrazione resta aperta per sempre. Nessun test copre il caso. Si corregge da solo prima di tutto il resto (un filtro + un test).
 
 ## Decisioni che servono ad Andre
 
@@ -46,8 +46,8 @@
 
 ## Ordine proposto
 
-1. Bug del rilascio (piccolo, chiuso).
-2. TC3-01 «togliere»: blocchi, presa d'atto, cicli → 3-4 s, DICOM, smistamento AI spento. Quasi tutto sottrazione, test da aggiornare.
+1. Bug del rilascio (piccolo, chiuso). **Fatto.**
+2. TC3-01 «togliere»: blocchi, presa d'atto, cicli → 3-4 s, DICOM, smistamento AI spento. **Fatto il 5/12/2026, branch `feat/eco-senza-blocchi`.**
 3. TC3-07 email generiche e niente PDF eco (TC3-08): tocca la privacy, va prima dei colleghi veri.
 4. Transcodifica fuori dal thread + recupero + oscuramento della fascia.
 5. TC3-01 «aggiungere» (loop, «+ proiezione», extra), TC3-02 ordine e «Nessuna preferenza», TC3-03 PDF.

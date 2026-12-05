@@ -5,28 +5,19 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
 
 ## Adesso
 
-- [2026-11-15] **L'eco cambia forma: tre filmati, non venticinque file.**
-  Deciso con Andre (mockup `static/mockup/passo3.html`, rigenerabile con lo
-  script in scratchpad). Il consulto eco si fonda su **tre clip B-mode di
-  5-10 secondi** — `DX1_B` asse lungo destro, `DX3_B` asse corto destro,
-  `SX1_B` apicale sinistra 4 camere — piu' il **referto dell'ecografo in
-  PDF** con le misure, che resta sempre obbligatorio. Le altre 22
-  proiezioni del catalogo diventano **facoltative**: il collega le aggiunge
-  quando sostengono la sua ipotesi, scegliendole da un elenco con i nomi
-  del catalogo, oppure con una voce «Altro» che descrive a mano.
-  Le tre clip **bloccano** l'invio (con la presa d'atto gia' esistente per
-  chi ha una finestra impossibile), e cio' che serve si dice **in cima al
-  passo 3**, prima di caricare, non alla fine.
-  Quello che l'esperto consegna non e' piu' un «referto» ma un **consulto
-  cardiologico**: giudizio, suggerimento terapeutico ed eventuali ulteriori
-  indagini — i primi due sono le caselle che ci sono gia', gli altri due
-  diventano voci del blocco eco (`referti/blocchi.py`, nessuna migrazione).
-  Il documento dira' su cosa si basa, generandolo dai file arrivati.
-  Lo **smistamento AI si spegne** (resta nel codice, disattivato): con
-  quattro file si trascina a mano. Le righe «Altro» devono poter essere
-  quante servono, quindi `ProiezioneCaricata` deve accettare una riga senza
-  proiezione di catalogo: **e' l'unica migrazione**.
-  **Il «+» delle proiezioni (29/11/2026, Andre durante la prova della
+- [2026-12-05] **Spec v3 del teleconsulto: si lavora da li'.** La spec e'
+  `docs/SPEC_teleconsulto_v3.md` (decisioni finali: clip da 3 a 4 secondi
+  con solo avviso, niente DICOM), lo stato del codice punto per punto e'
+  `docs/AUDIT_TC3-00.md`, con le sette decisioni che servono ad Andre e
+  l'ordine dei lavori. Fatti: il bug del rilascio a 24 ore che chiudeva le
+  integrazioni; la parte «togliere» di TC3-01 (branch
+  `feat/eco-senza-blocchi`: niente blocca l'eco, niente presa d'atto,
+  «Avanti» conferma le righe, smistamento AI spento, DICOM via, 3-4 s).
+  Prossimo: email senza dati clinici e niente PDF per il consulto eco
+  (TC3-07/08), poi la transcodifica fuori dal thread con il recupero.
+  Sul server, al prossimo deploy: `carica_catalogo_eco` (istruzioni a 3-4
+  s) e `CONSULTI_SMISTAMENTO_AI=False` in `/etc/consulti/env`.
+  Dettaglio del **«+» delle proiezioni (29/11/2026, Andre durante la prova della
   demo)**: un componente solo, usato dai due lati. Apre l'elenco delle
   proiezioni del catalogo che ancora non ci sono (nome e definizione, a
   gruppi per finestra) piu' «Altro» con una casella di testo.
@@ -44,14 +35,7 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   - Conseguenza sul modello: `Integrazione` deve poter elencare proiezioni
     (oggi ha solo `testo`), e `ProiezioneCaricata` deve accettare righe
     senza proiezione di catalogo per le «Altro» (gia' previsto sopra).
-  Ordine: **(1) FATTO il 15/11**: catalogo a 3 obbligatorie + avviso in cima; (2) **la prova con
-  una clip vera sulla staging**, che ora e' il percorso critico: tre file su
-  quattro sono filmati; (3) la pagina di caricamento nuova; (4) rinomina in
-  «consulto cardiologico» e voci del giudizio.
-  Aperti: il color (`DX1_C`, `SX1_C`...) resta facoltativo finche' il
-  collega non dice che lo vuole sempre; la durata sotto i 5 secondi **avvisa
-  e passa** (proposta mia: ci sono ecografi che tagliano a 2-3 secondi);
-  il prezzo di listino di un consulto su tre clip non e' quello di
+  Aperto: il prezzo di listino di un consulto su tre clip non e' quello di
   un'eco completa.
 
 

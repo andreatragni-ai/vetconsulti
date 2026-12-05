@@ -120,6 +120,10 @@ Crontab dell'utente `consulti` (`crontab -u consulti -e`):
 # Rilascia le prese in carico ferme oltre CONSULTI_ORE_PRESA_IN_CARICO
 0 * * * * cd /home/consulti/app && set -a && . /etc/consulti/env && . /etc/consulti/secrets.env && set +a && venv/bin/python manage.py sorveglia_consulti >> logs/cron.log 2>&1
 
+# Converte le clip eco in coda (DA_CONVERTIRE): MP4 leggero, fascia oscurata.
+# flock -n: se il giro prima sta ancora convertendo, questo salta.
+* * * * * cd /home/consulti/app && set -a && . /etc/consulti/env && . /etc/consulti/secrets.env && set +a && flock -n /tmp/consulti-converti-clip.lock venv/bin/python manage.py converti_clip >> logs/cron.log 2>&1
+
 # Backup notturno del database e dei media (7 giorni di rotazione)
 20 3 * * * pg_dump -h localhost -U consulti -Fc consulti_db > /home/consulti/backup/consulti_db_$(date +\%F).dump && tar czf /home/consulti/backup/media_$(date +\%F).tgz -C /home/consulti/app media && find /home/consulti/backup -mtime +7 -delete
 ```

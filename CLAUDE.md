@@ -47,6 +47,11 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   quesito, motivi ne' PDF allegati (`notifiche/servizi.py`). Il consulto
   eco non ha PDF (`lessico.con_pdf`): si legge sul portale; il PDF resta
   per i referti di ECG e Holter.
+  Le clip si convertono fuori da gunicorn: nascono DA_CONVERTIRE e le
+  converte `manage.py converti_clip` (cron ogni minuto, con `flock`), che fa
+  anche da recupero; la conversione copre di nero la fascia alta
+  (`ECO_OSCURA_FASCIA_ALTA`, 0,08 da verificare su un fotogramma vero) e
+  rifa' la miniatura dal MP4.
 - **Eco a tre filmati, deciso con Andre il 15/11/2026**: il consulto eco si
   fonda su tre clip B-mode (asse lungo dx, asse corto dx, apicale
   sx 4 camere) piu' il PDF delle misure dell'ecografo; le altre proiezioni

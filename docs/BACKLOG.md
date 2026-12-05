@@ -15,10 +15,14 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   «Avanti» conferma le righe, smistamento AI spento, DICOM via, 3-4 s);
   email solo con il codice del caso e senza PDF allegati, consulto eco
   senza PDF (TC3-07/08, branch `feat/mail-generiche`).
-  Prossimo: la transcodifica fuori dal thread con il recupero e
-  l'oscuramento della fascia.
+  Conversione delle clip fuori da gunicorn, con recupero e fascia alta
+  oscurata (branch `feat/conversione-in-coda`): l'altezza della fascia
+  (0,08) va verificata su un fotogramma vero del Mindray.
+  Prossimo: TC3-01 «aggiungere» (anteprime in loop, «+ proiezione»),
+  TC3-02, TC3-03.
   Sul server, al prossimo deploy: `carica_catalogo_eco` (istruzioni a 3-4
-  s) e `CONSULTI_SMISTAMENTO_AI=False` in `/etc/consulti/env`.
+  s), `CONSULTI_SMISTAMENTO_AI=False` in `/etc/consulti/env`, la riga
+  `converti_clip` nel crontab (deploy/INSTALLAZIONE.md, sezione Cron).
   Dettaglio del **«+» delle proiezioni (29/11/2026, Andre durante la prova della
   demo)**: un componente solo, usato dai due lati. Apre l'elenco delle
   proiezioni del catalogo che ancora non ci sono (nome e definizione, a

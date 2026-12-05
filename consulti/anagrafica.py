@@ -179,7 +179,8 @@ def storico_per(utente, richiesta, limite=10):
     `url` c'e' solo per i casi che quell'utente puo' aprire davvero (i suoi,
     o quelli che referta; lo staff tutti): un caso del collega si vede nella
     riga ma non si apre, perche' gli elenchi restano per utente. `url_pdf`
-    c'e' quando il referto e' firmato e lo puo' leggere — e' li' che passa
+    c'e' quando il referto e' firmato e lo puo' leggere (per l'eco porta a
+    una pagina, non a un PDF) — e' li' che passa
     l'eccezione di `puo_leggere_per_storico`."""
     from django.urls import reverse
 

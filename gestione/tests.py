@@ -160,7 +160,7 @@ def test_annulla_dalla_pagina_avvisa_richiedente_ed_esperto(client, caso_in_cari
     mail.outbox.clear()
     client.post(reverse('gestione:annulla', args=[caso_in_carico.pk]), {'motivo': 'paziente deceduto'})
     assert sorted(d for e in mail.outbox for d in e.to) == ['ref@x.it', 'vet@x.it']
-    assert all('paziente deceduto' in e.body for e in mail.outbox)
+    assert not any('paziente deceduto' in e.body for e in mail.outbox)   # il motivo sta sul caso
     # Il richiedente legge la decisione nella storia del suo caso, col motivo.
     client.force_login(mondo.richiedente.user)
     html = client.get(reverse('consulti:dettaglio', args=[caso_in_carico.pk])).content.decode()

@@ -191,14 +191,14 @@ def test_email_caso_arrivato_con_la_scadenza_di_4_ore(mondo, urgente_inviato):
     scadenza = timezone.localtime(urgente_inviato.inviata_il + timedelta(hours=4))
     corpo = mail.outbox[0].body
     assert 'URGENTE' in mail.outbox[0].subject
-    assert f'Risposta entro: {scadenza:%d/%m/%Y} alle {scadenza:%H:%M} (4 ore, caso urgente)' in corpo
+    assert f'entro il {scadenza:%d/%m/%Y} alle {scadenza:%H:%M} (4 ore)' in corpo and 'urgente' in corpo
 
 
 def test_email_caso_arrivato_normale_con_le_ore_dichiarate(caso_inviato):
     from notifiche.servizi import avvisa_caso_arrivato
     mail.outbox.clear()
     avvisa_caso_arrivato(caso_inviato)
-    assert '(24 ore)' in mail.outbox[0].body and 'caso urgente' not in mail.outbox[0].body
+    assert '(24 ore)' in mail.outbox[0].body and 'urgente' not in mail.outbox[0].body
 
 
 def test_sollecito_di_un_urgente_a_2_ore(mondo, urgente_inviato):
@@ -211,7 +211,7 @@ def test_sollecito_di_un_urgente_a_2_ore(mondo, urgente_inviato):
     with mock.patch('django.utils.timezone.now', return_value=urgente_inviato.inviata_il + timedelta(minutes=125)):
         sorveglia()
     assert len(mail.outbox) == 1 and 'Promemoria' in mail.outbox[0].subject
-    assert 'caso urgente, con risposta entro 4 ore' in mail.outbox[0].body
+    assert 'segnato come urgente' in mail.outbox[0].body and 'di 4 ore' in mail.outbox[0].body
     assert urgente_inviato.audit.get(azione='SOLLECITO').dettaglio['ore_dichiarate'] == 4
 
 

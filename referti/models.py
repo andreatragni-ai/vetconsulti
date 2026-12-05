@@ -106,6 +106,9 @@ class Referto(models.Model):
     def _genera_pdf(self, versione):
         # Il PDF fuori dalla transazione: se WeasyPrint fallisce il referto
         # e' comunque firmato e il PDF si rigenera dalla view di stampa.
+        # Il consulto eco non ha PDF: resta sulla piattaforma (lessico.con_pdf).
+        if not self.richiesta.lessico.con_pdf:
+            return
         from . import pdf
         try:
             pdf.genera_e_salva(versione)
@@ -113,7 +116,7 @@ class Referto(models.Model):
             logger.exception('PDF del referto %s v%s non generato.', self.richiesta.codice, versione.numero)
 
     def firma(self, utente):
-        """Prima firma: stato, audit, registro, versione 1, PDF. Ritorna la versione."""
+        """Prima firma: stato, audit, registro, versione 1, PDF (non per l'eco). Ritorna la versione."""
         from registro.servizi import registra_prestazione
 
         if self.firmato:

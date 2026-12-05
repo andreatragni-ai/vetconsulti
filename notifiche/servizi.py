@@ -3,8 +3,8 @@ Le email del portale: partono quando la palla cambia mano.
 
 - al refertatore: caso arrivato (anche dopo una riassegnazione), sollecito
   a meta' del tempo di risposta, presa in carico rilasciata per inattivita';
-- al richiedente: referto pronto (con il PDF allegato), referto rettificato
-  (con il PDF nuovo), caso declinato e caso non refertabile (deve agire);
+- al richiedente: referto o consulto pronto, rettificato, caso declinato e
+  caso non refertabile (deve agire), integrazione chiesta;
 - dalla Gestione, nelle emergenze: caso affidato a un altro esperto (al
   richiedente e a chi lo aveva; il nuovo riceve «caso arrivato») e caso
   annullato (al richiedente e all'esperto, se c'era);
@@ -12,6 +12,12 @@ Le email del portale: partono quando la palla cambia mano.
   approvarlo) e al richiedente quando l'approvazione arriva (puo' inviare).
 
 Nessuna email per la presa in carico: il richiedente la vede sul caso.
+
+Niente dati clinici nelle email (SPEC v3, TC3-07, 5/12/2026): oggetto e
+corpo nominano il caso solo con il codice, mai il paziente, il tipo di
+esame, il quesito o un motivo scritto dall'esperto o dalla Gestione, e
+nessun PDF allegato. Tutto il resto si legge sul portale, dopo l'accesso.
+Le due email dell'iscrizione restano complete: non parlano di casi.
 
 Tutte best-effort: non sollevano mai, lasciano una riga in InvioEmail. I
 testi stanno in templates/notifiche/*.txt, i link sono assoluti da
@@ -22,7 +28,7 @@ import logging
 
 from django.conf import settings
 from django.core.mail import EmailMessage
-from django.template.loader import render_to_string
+from django.template import Context, engines
 from django.urls import reverse
 
 from .models import EsitoInvio, InvioEmail, TipoInvio
@@ -42,52 +48,39 @@ def _link_refertazione(richiesta):
     return _assoluto(reverse('referti:refertazione', args=[richiesta.pk]))
 
 
+def _testo(template, contesto):
+    """Il corpo in testo semplice, SENZA l'escape HTML: con render_to_string
+    «non e'» diventava «non e&#x27;» e un cognome come D'Angelo pure."""
+    return engines['django'].engine.get_template(template).render(Context(contesto, autoescape=False))
+
+
 def _caso(richiesta):
-    """Come si nomina il caso nell'oggetto: il paziente con l'esame, e il
-    codice fra parentesi («Luna · Ecocardiografia (TC-2026-0002)»)."""
-    return f'{richiesta.titolo} ({richiesta.codice})'
+    """Come si nomina il caso nell'oggetto: solo il codice («caso
+    TC-2026-0002»), mai il paziente o l'esame."""
+    return f'caso {richiesta.codice}'
 
 
-def _invia(tipo, destinatario, oggetto, template, contesto, richiesta=None, link=None, allegati=()):
-    """`allegati`: [(nome, contenuto_bytes, mime)]."""
-    nomi = ', '.join(nome for nome, _c, _m in allegati)[:300]
+def _invia(tipo, destinatario, oggetto, template, contesto, richiesta=None, link=None):
     if not destinatario:
         InvioEmail.objects.create(destinatario='', oggetto=oggetto, tipo=tipo, richiesta=richiesta,
-                                  esito=EsitoInvio.ERRORE, errore='Nessun indirizzo email.', allegati=nomi)
+                                  esito=EsitoInvio.ERRORE, errore='Nessun indirizzo email.')
         return False
     if link is None:
         link = _link_richiesta(richiesta) if richiesta else settings.CONSULTI_BASE_URL
-    contesto = {'base_url': settings.CONSULTI_BASE_URL, 'richiesta': richiesta, 'link': link,
-                'con_allegato': bool(allegati), **contesto}
-    corpo = render_to_string(template, contesto)
+    contesto = {'base_url': settings.CONSULTI_BASE_URL, 'richiesta': richiesta, 'link': link, **contesto}
+    corpo = _testo(template, contesto)
     try:
         messaggio = EmailMessage(subject=oggetto, body=corpo, to=[destinatario],
                                  reply_to=[settings.EMAIL_REPLY_TO])
-        for nome, contenuto, mime in allegati:
-            messaggio.attach(nome, contenuto, mime)
         messaggio.send(fail_silently=False)
     except Exception as e:
         logger.exception('Email %s a %s non inviata', tipo, destinatario)
         InvioEmail.objects.create(destinatario=destinatario, oggetto=oggetto, tipo=tipo, richiesta=richiesta,
-                                  esito=EsitoInvio.ERRORE, errore=str(e)[:2000], allegati=nomi)
+                                  esito=EsitoInvio.ERRORE, errore=str(e)[:2000])
         return False
     InvioEmail.objects.create(destinatario=destinatario, oggetto=oggetto, tipo=tipo, richiesta=richiesta,
-                              esito=EsitoInvio.OK, allegati=nomi)
+                              esito=EsitoInvio.OK)
     return True
-
-
-def _pdf_allegato(versione):
-    """[(nome, byte, mime)] con il PDF della versione, o [] se non c'e' e non
-    si riesce a generarlo: l'email parte lo stesso e rimanda al portale."""
-    if versione is None:
-        return []
-    from referti.pdf import contenuto_pdf, nome_file
-    try:
-        contenuto = contenuto_pdf(versione)
-    except Exception:
-        logger.exception('PDF della versione %s non leggibile per l\'email.', versione.pk)
-        contenuto = None
-    return [(nome_file(versione), contenuto, 'application/pdf')] if contenuto else []
 
 
 # ── Al refertatore ──────────────────────────────────────────────────────────
@@ -123,7 +116,7 @@ def avvisa_presa_rilasciata(richiesta, ore=None):
     if ref is None:
         return False
     return _invia(TipoInvio.RILASCIO, ref.user.email,
-                  f'[VetWay Consulti] {_caso(richiesta)} rimesso a disposizione',
+                  f'[VetWay Consulti] Caso {richiesta.codice} rimesso a disposizione',
                   'notifiche/rilascio.txt', {'refertatore': ref, 'ore': ore}, richiesta,
                   link=_link_refertazione(richiesta))
 
@@ -134,19 +127,19 @@ def avvisa_referto_pronto(richiesta, versione=None):
     return _invia(TipoInvio.REFERTO_PRONTO, richiesta.richiedente.user.email,
                   f'[VetWay Consulti] {richiesta.lessico.pronto}: {_caso(richiesta)}',
                   'notifiche/referto_pronto.txt', {'richiedente': richiesta.richiedente, 'versione': versione},
-                  richiesta, allegati=_pdf_allegato(versione))
+                  richiesta)
 
 
 def avvisa_referto_rettificato(richiesta, versione):
     return _invia(TipoInvio.REFERTO_RETTIFICATO, richiesta.richiedente.user.email,
                   f'[VetWay Consulti] {richiesta.lessico.rettificato}: {_caso(richiesta)}, versione {versione.numero}',
                   'notifiche/referto_rettificato.txt', {'richiedente': richiesta.richiedente, 'versione': versione},
-                  richiesta, allegati=_pdf_allegato(versione))
+                  richiesta)
 
 
 def avvisa_caso_declinato(richiesta, refertatore=None):
     return _invia(TipoInvio.CASO_DECLINATO, richiesta.richiedente.user.email,
-                  f'[VetWay Consulti] {_caso(richiesta)} declinato: scegli un altro esperto',
+                  f'[VetWay Consulti] Caso {richiesta.codice} declinato: scegli un altro esperto',
                   'notifiche/caso_declinato.txt',
                   {'richiedente': richiesta.richiedente, 'refertatore': refertatore or richiesta.refertatore},
                   richiesta)
@@ -154,7 +147,7 @@ def avvisa_caso_declinato(richiesta, refertatore=None):
 
 def avvisa_non_refertabile(richiesta):
     return _invia(TipoInvio.NON_REFERTABILE, richiesta.richiedente.user.email,
-                  f'[VetWay Consulti] {_caso(richiesta)}: {richiesta.lessico.non_possibile.lower()}',
+                  f'[VetWay Consulti] Caso {richiesta.codice}: {richiesta.lessico.non_possibile.lower()}',
                   'notifiche/non_refertabile.txt', {'richiedente': richiesta.richiedente}, richiesta)
 
 
@@ -166,14 +159,14 @@ def avvisa_caso_tolto(richiesta, refertatore):
     if refertatore is None:
         return False
     return _invia(TipoInvio.CASO_TOLTO, refertatore.user.email,
-                  f'[VetWay Consulti] {_caso(richiesta)} affidato a un altro esperto',
+                  f'[VetWay Consulti] Caso {richiesta.codice} affidato a un altro esperto',
                   'notifiche/caso_tolto.txt', {'refertatore': refertatore}, richiesta,
                   link=settings.CONSULTI_BASE_URL)
 
 
 def avvisa_richiedente_spostato(richiesta):
     return _invia(TipoInvio.CASO_SPOSTATO, richiesta.richiedente.user.email,
-                  f'[VetWay Consulti] {_caso(richiesta)} affidato a {richiesta.refertatore.nome_completo}',
+                  f'[VetWay Consulti] Caso {richiesta.codice} affidato a un altro esperto',
                   'notifiche/caso_spostato.txt',
                   {'richiedente': richiesta.richiedente, 'scadenza': _scadenza(richiesta)}, richiesta)
 
@@ -182,13 +175,13 @@ def avvisa_caso_annullato(richiesta, motivo, refertatore=None):
     """Al richiedente sempre; all'esperto se ne aveva uno, perche' smetta di
     lavorarci. Torna quante email sono partite."""
     partite = int(_invia(TipoInvio.CASO_ANNULLATO, richiesta.richiedente.user.email,
-                         f'[VetWay Consulti] {_caso(richiesta)} annullato',
+                         f'[VetWay Consulti] Caso {richiesta.codice} annullato',
                          'notifiche/caso_annullato.txt',
                          {'destinatario': richiesta.richiedente.user.get_full_name(), 'motivo': motivo,
                           'al_richiedente': True}, richiesta))
     if refertatore is not None:
         partite += int(_invia(TipoInvio.CASO_ANNULLATO, refertatore.user.email,
-                              f'[VetWay Consulti] {_caso(richiesta)} annullato',
+                              f'[VetWay Consulti] Caso {richiesta.codice} annullato',
                               'notifiche/caso_annullato.txt',
                               {'destinatario': refertatore.nome_completo, 'motivo': motivo,
                                'al_richiedente': False}, richiesta, link=settings.CONSULTI_BASE_URL))

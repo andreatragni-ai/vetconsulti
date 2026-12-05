@@ -9,6 +9,9 @@ filmati e le misure prese da un altro, e quello che firma e' un
 dice in testa che e' un parere su materiale altrui, perche' il referto
 dell'esame resta del collega che lo ha eseguito.
 
+Il PDF lo hanno solo il referto di ECG e Holter (`con_pdf`, SPEC v3 TC3-08,
+5/12/2026): il consulto eco resta sulla piattaforma e si legge in pagina.
+
 Dove il tipo non c'e' o ce ne sono tanti insieme (navbar, Gestione, gli
 elenchi misti, l'iscrizione) la parola e' **esperto**, neutra.
 
@@ -39,6 +42,7 @@ class Lessico:
     verbo_dare: str         # «refertare» / «dare il consulto»
     non_puo_dare: str       # «<esperto> non ... con il materiale inviato»
     caselle: tuple          # etichette di descrizione, conclusioni, raccomandazioni
+    con_pdf: bool = True    # il documento firmato diventa anche un PDF
 
     @property
     def Documento(self):
@@ -71,6 +75,7 @@ CONSULTO = Lessico(
     verbo_dare='dare il consulto',
     non_puo_dare="non puo' dare un consulto con il materiale inviato",
     caselle=('Cosa si vede', 'Giudizio', 'Suggerimenti (terapia, ulteriori indagini)'),
+    con_pdf=False,
 )
 
 # La parola neutra, dove il tipo non c'e'.

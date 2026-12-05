@@ -172,9 +172,9 @@ def test_criterio_di_fatto_f2(client, settings):
 
     arrivati = [m for m in mail.outbox if 'Nuovo caso' in m.subject]
     assert [m.to for m in arrivati] == [['rferrari@esempio.it'], ['rferrari@esempio.it'], ['lmonti@esempio.it']]
-    assert 'Rocky · Elettrocardiogramma' in arrivati[0].subject and ecg.codice in arrivati[0].subject
-    assert 'Birba · Holter' in arrivati[1].subject
-    assert 'URGENTE' in arrivati[2].subject and 'Nuvola · Ecocardiografia' in arrivati[2].subject
+    assert ecg.codice in arrivati[0].subject and 'Rocky' not in arrivati[0].subject
+    assert 'Birba' not in arrivati[1].subject
+    assert 'URGENTE' in arrivati[2].subject and eco.codice in arrivati[2].subject
     assert set(eco.proiezioni.values_list('proiezione_id', flat=True)) >= {p.id for p in obbligatorie}
 
 

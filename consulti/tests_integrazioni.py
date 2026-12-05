@@ -81,10 +81,10 @@ def test_giro_completo_riserva_integrazione_consegna(client, caso_inviato, mondo
     caso_inviato.refresh_from_db()
     assert caso_inviato.con_riserva and caso_inviato.stato == StatoRichiesta.PRESA_IN_CARICO
 
-    # 1. L'email a chi ha chiesto dice cosa serve e manda al caso.
+    # 1. L'email a chi ha chiesto manda al caso; cosa serve si legge li'.
     email = mail.outbox[-1]
     assert email.to == [mondo.richiedente.user.email] and 'integrazioni' in email.subject.lower()
-    assert 'asse corto' in email.body
+    assert 'asse corto' not in email.body and f'/consulti/{caso_inviato.pk}/' in email.body
 
     # 2. Il richiedente vede l'avviso sul caso e puo' caricare.
     client.force_login(mondo.richiedente.user)
@@ -125,7 +125,7 @@ def test_altre_integrazioni_durante_la_presa_in_carico(client, caso_in_carico, m
     caso_in_carico.refresh_from_db()
     assert caso_in_carico.integrazione_aperta() is not None
     assert not caso_in_carico.con_riserva          # non era una riserva: era un caso gia' accettato
-    assert 'Doppler continuo' in mail.outbox[-1].body
+    assert 'Doppler continuo' not in mail.outbox[-1].body and 'pagina del caso' in mail.outbox[-1].body
 
 
 def test_solo_il_refertatore_assegnato_chiede_integrazioni(client, caso_in_carico, mondo):

@@ -1,3 +1,5 @@
+from unittest import mock
+
 import pytest
 from django.contrib.auth.models import User
 from django.core import mail
@@ -35,10 +37,10 @@ def test_senza_refertatore_non_si_invia():
 
 
 def test_referto_pronto_senza_pdf_rimanda_al_portale(caso_in_carico):
-    """Se il PDF non c'e' (WeasyPrint giu' alla firma) l'email parte lo stesso."""
+    """Nessun PDF allegato, mai: l'email rimanda al portale (TC3-07)."""
     assert avvisa_referto_pronto(caso_in_carico, None)
     email = mail.outbox[-1]
-    assert not email.attachments and 'dal portale' in email.body
+    assert not email.attachments and 'sulla pagina del caso' in email.body
     assert InvioEmail.objects.get(tipo='REFERTO_PRONTO').allegati == ''
 
 
@@ -104,3 +106,40 @@ def test_approvazione_avvisa_il_richiedente(settings):
     assert 'dati per la fatturazione elettronica' in email.body
     assert 'https://consulti.test/consulti/nuova/' in email.body
     assert InvioEmail.objects.get(tipo='APPROVAZIONE').esito == 'OK'
+
+
+# ── Niente dati clinici nelle email (SPEC v3, TC3-07, 5/12/2026) ────────────
+
+def test_nessuna_email_del_caso_porta_dati_clinici(caso_in_carico, mondo):
+    """Ogni email che parla di un caso lo nomina con il codice e basta: mai
+    il paziente, l'esame, il quesito, un motivo o un PDF allegato."""
+    from consulti.models import Integrazione
+    from notifiche import servizi
+    from referti.models import Referto
+
+    caso = caso_in_carico
+    caso.motivo_rifiuto = 'Motivo clinico SEGRETO'
+    referto = Referto.objects.create(richiesta=caso, conclusioni='Conclusione SEGRETA')
+    with mock.patch('referti.pdf.genera_pdf', return_value=b'%PDF-1.4 finto'):
+        versione = referto.firma(mondo.ref.user)
+    integrazione = Integrazione(richiesta=caso, testo='Testo SEGRETO')
+    mail.outbox.clear()
+    servizi.avvisa_caso_arrivato(caso)
+    servizi.sollecita_refertatore(caso, 24)
+    servizi.avvisa_presa_rilasciata(caso, 24)
+    servizi.avvisa_referto_pronto(caso, versione)
+    servizi.avvisa_referto_rettificato(caso, versione)
+    servizi.avvisa_caso_declinato(caso)
+    servizi.avvisa_non_refertabile(caso)
+    servizi.avvisa_caso_tolto(caso, mondo.ref)
+    servizi.avvisa_richiedente_spostato(caso)
+    servizi.avvisa_caso_annullato(caso, 'Motivo clinico SEGRETO', mondo.ref)
+    servizi.avvisa_integrazione_chiesta(caso, integrazione)
+    servizi.avvisa_integrazione_arrivata(caso, 2)
+    assert len(mail.outbox) == 13
+    for email in mail.outbox:
+        testo = email.subject + email.body
+        assert caso.codice in testo, email.subject
+        for riservato in ('Fido', 'Elettrocardiogramma', 'Aritmia', 'SEGRET', '&#x27;'):
+            assert riservato not in testo, (email.subject, riservato)
+        assert not email.attachments, email.subject

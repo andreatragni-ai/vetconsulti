@@ -184,8 +184,11 @@ def rettifica(request, pk):
 @login_required
 @xframe_options_sameorigin
 def anteprima(request, pk):
-    """PDF della copia di lavoro, con la scritta BOZZA. Solo il refertatore."""
+    """PDF della copia di lavoro, con la scritta BOZZA. Solo il refertatore,
+    e solo dove il documento ha un PDF (non il consulto eco)."""
     richiesta = caso_del_refertatore(request.user, pk)
+    if not richiesta.lessico.con_pdf:
+        raise Http404
     referto = get_object_or_404(Referto, richiesta=richiesta)
     risposta = HttpResponse(pdf.genera_pdf(referto), content_type='application/pdf')
     risposta['Content-Disposition'] = f'inline; filename="{richiesta.codice}_anteprima.pdf"'
@@ -202,10 +205,19 @@ def _puo_vedere_versioni(utente, richiesta):
 
 
 def _consegna_versione(request, versione):
+    """Il PDF della versione; per il consulto eco, che non ha PDF, la stessa
+    versione letta in una pagina (lo storico e le versioni precedenti ci
+    arrivano con gli stessi link). L'accesso si registra in tutti e due i casi."""
     richiesta = versione.referto.richiesta
-    pagina = f'PDF referto v{versione.numero}'
+    lessico = richiesta.lessico
+    pagina = f'{"PDF " if lessico.con_pdf else ""}{lessico.documento} v{versione.numero}'
     registra_accesso_staff(request.user, richiesta, pagina)
     registra_accesso_storico(request.user, richiesta, pagina)
+    if not lessico.con_pdf:
+        return render(request, 'referti/versione_letta.html', {
+            'richiesta': richiesta, 'ultima': versione, 'versioni': [],
+            'classificazione_ultima': classificazione_leggibile(richiesta.tipo_esame, versione.classificazione),
+        })
     nome = pdf.nome_file(versione)
     if not versione.pdf:
         contenuto = pdf.contenuto_pdf(versione)

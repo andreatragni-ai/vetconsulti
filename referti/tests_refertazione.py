@@ -9,7 +9,7 @@ from django.core import mail
 from django.urls import reverse
 
 from conftest import PDF_FINTO
-from consulti.models import StatoRichiesta
+from consulti.models import Richiesta, StatoRichiesta
 from notifiche.models import InvioEmail, TipoInvio
 from referti.models import Referto, VersioneReferto
 from registro.models import Prestazione
@@ -172,14 +172,14 @@ def test_firma_chiude_registra_e_manda_il_pdf(refertatore_loggato, caso_in_caric
     assert Prestazione.objects.filter(richiesta=caso_in_carico).count() == 1
     azioni = list(caso_in_carico.audit.values_list('azione', flat=True))
     assert azioni[-3:] == ['REFERTATA', 'REFERTO_FIRMATO', 'PRESTAZIONE_REGISTRATA']
-    # Email al richiedente con il PDF allegato, registrata.
+    # Email al richiedente, registrata, SENZA il PDF allegato (TC3-07): lo scarica dal caso.
     assert len(mail.outbox) == 1
     email = mail.outbox[0]
     assert email.to == ['vet@x.it'] and 'Referto pronto' in email.subject
-    assert email.attachments == [(f'{caso_in_carico.codice}_v1.pdf', PDF_FINTO, 'application/pdf')]
+    assert email.attachments == []
     assert f'/consulti/{caso_in_carico.pk}/' in email.body
     invio = InvioEmail.objects.get(tipo=TipoInvio.REFERTO_PRONTO)
-    assert invio.esito == 'OK' and invio.allegati == f'{caso_in_carico.codice}_v1.pdf'
+    assert invio.esito == 'OK' and invio.allegati == ''
     # Una seconda firma non duplica niente.
     refertatore_loggato.post(reverse('referti:firma', args=[caso_in_carico.pk]))
     assert Prestazione.objects.count() == 1 and VersioneReferto.objects.count() == 1 and len(mail.outbox) == 1
@@ -192,8 +192,6 @@ def test_firma_vera_con_weasyprint(refertatore_loggato, caso_in_carico, weasypri
     v1 = VersioneReferto.objects.get()
     contenuto = v1.pdf.read()
     assert contenuto.startswith(b'%PDF') and len(contenuto) > 2000
-    nome, allegato, mime = mail.outbox[0].attachments[0]
-    assert mime == 'application/pdf' and allegato == contenuto
 
 
 # ── Rettifica e storico ──────────────────────────────────────────────────────
@@ -221,8 +219,7 @@ def test_rettifica_versione_nuova_senza_prestazione_nuova(refertatore_loggato, f
     evento = firmato.audit.get(azione='REFERTO_RETTIFICATO')
     assert evento.dettaglio['versione'] == 2 and evento.dettaglio['motivo'] == 'Sfuggito il PR lungo.'
     assert len(mail.outbox) == 1 and 'rettificato' in mail.outbox[0].subject
-    assert 'Sfuggito il PR lungo.' in mail.outbox[0].body
-    assert mail.outbox[0].attachments[0][0] == f'{firmato.codice}_v2.pdf'
+    assert 'Sfuggito il PR lungo.' not in mail.outbox[0].body and not mail.outbox[0].attachments
     assert InvioEmail.objects.filter(tipo=TipoInvio.REFERTO_RETTIFICATO, esito='OK').count() == 1
 
 
@@ -321,3 +318,46 @@ def test_pdf_testata_chiusa_e_classificazione_leggibile(firmato):
     assert 'Rischio anestesiologico' in html and '>Basso<' in html and 'rischio_anestesia' not in html
     assert 'BOZZA' not in html and 'versione 1' in html
     assert 'BOZZA NON FIRMATA' in html_referto(referto)       # anteprima della copia di lavoro
+
+
+# ── Il consulto eco non ha PDF (SPEC v3, TC3-08, 5/12/2026) ─────────────────
+
+@pytest.fixture
+def eco_in_carico(caso_in_carico):
+    """Lo stesso caso, ma eco: le parole e il PDF seguono il tipo (lessico)."""
+    from core.tipi import TipoEsame
+    Richiesta.objects.filter(pk=caso_in_carico.pk).update(tipo_esame=TipoEsame.ECO)
+    caso_in_carico.refresh_from_db()
+    return caso_in_carico
+
+
+def test_consulto_eco_firmato_senza_pdf(refertatore_loggato, eco_in_carico, pdf_finto):
+    caso = eco_in_carico
+    editor = refertatore_loggato.get(reverse('referti:refertazione', args=[caso.pk])).content.decode()
+    assert 'Anteprima PDF' not in editor
+    assert refertatore_loggato.get(reverse('referti:anteprima', args=[caso.pk])).status_code == 404
+    _salva(refertatore_loggato, caso, conclusioni='Cuore nei limiti.')
+    refertatore_loggato.post(reverse('referti:firma', args=[caso.pk]))
+    caso.refresh_from_db()
+    assert caso.stato == StatoRichiesta.REFERTATA
+    v1 = VersioneReferto.objects.get()
+    assert not v1.pdf and not pdf_finto.called
+    assert mail.outbox[-1].subject.startswith('[VetWay Consulti] Consulto pronto') and not mail.outbox[-1].attachments
+    pagina = refertatore_loggato.get(reverse('referti:refertazione', args=[caso.pk])).content.decode()
+    assert 'Cuore nei limiti.' in pagina and 'Giudizio' in pagina and 'Scarica il PDF' not in pagina
+
+
+def test_il_link_della_versione_eco_apre_una_pagina(client, refertatore_loggato, eco_in_carico, mondo, pdf_finto):
+    """Lo storico e la tabella delle versioni usano lo stesso link che per
+    l'ECG scarica il PDF: per l'eco apre la versione in una pagina."""
+    _salva(refertatore_loggato, eco_in_carico, conclusioni='Cuore nei limiti.')
+    refertatore_loggato.post(reverse('referti:firma', args=[eco_in_carico.pk]))
+    v1 = VersioneReferto.objects.get()
+    client.force_login(mondo.richiedente.user)
+    risp = client.get(reverse('referti:stampa_versione', args=[v1.pk]))
+    assert risp.status_code == 200 and risp['Content-Type'].startswith('text/html')
+    html = risp.content.decode()
+    assert 'Cuore nei limiti.' in html and 'Parere su materiale fornito' in html
+    assert client.get(reverse('referti:stampa', args=[v1.referto.pk])).status_code == 200
+    client.force_login(mondo.estraneo)
+    assert client.get(reverse('referti:stampa_versione', args=[v1.pk])).status_code == 404

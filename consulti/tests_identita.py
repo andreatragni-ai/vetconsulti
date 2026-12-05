@@ -34,14 +34,18 @@ def test_pagina_del_refertatore_col_paziente_e_senza_motivo_vuoto(caso_inviato, 
     assert 'DEMO — ECG di collaudo' in _t(client.get(url))
 
 
-def test_email_con_il_nome_del_paziente(caso_inviato):
+def test_email_solo_con_il_codice_del_caso(caso_inviato):
+    """Niente dati clinici nelle email (SPEC v3, TC3-07): il caso si nomina
+    con il codice, mai con il paziente o l'esame."""
     from notifiche.servizi import avvisa_caso_arrivato, avvisa_caso_declinato
     avvisa_caso_arrivato(caso_inviato)
     caso_inviato.declina('no')
     avvisa_caso_declinato(caso_inviato)
     oggetti = [m.subject for m in mail.outbox]
     assert len(oggetti) == 2
-    assert all(f'Fido · Elettrocardiogramma ({caso_inviato.codice})' in o for o in oggetti), oggetti
+    assert all(caso_inviato.codice in o for o in oggetti), oggetti
+    for m in mail.outbox:
+        assert 'Fido' not in m.subject + m.body and 'Elettrocardiogramma' not in m.subject + m.body
 
 
 def test_pie_di_pagina_senza_la_tecnologia(client, mondo):

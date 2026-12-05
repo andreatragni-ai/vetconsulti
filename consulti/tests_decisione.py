@@ -48,7 +48,9 @@ def test_declina_con_motivo(client, caso_inviato, mondo):
     assert caso_inviato.audit.filter(azione='DECLINATA').get().dettaglio['motivo'] == 'Non referto gatti.'
     assert len(mail.outbox) == 1
     email = mail.outbox[0]
-    assert email.to == ['vet@x.it'] and 'declinato' in email.subject and 'Non referto gatti.' in email.body
+    assert email.to == ['vet@x.it'] and 'declinato' in email.subject
+    # Il motivo si legge sul caso, non nell'email (niente testo dell'esperto: TC3-07).
+    assert 'Non referto gatti.' not in email.body and 'pagina del caso' in email.body
     assert InvioEmail.objects.filter(tipo=TipoInvio.CASO_DECLINATO, esito='OK').count() == 1
 
 
@@ -125,7 +127,8 @@ def test_non_refertabile_senza_prestazione(client, caso_in_carico, mondo):
     assert not Prestazione.objects.filter(richiesta=caso_in_carico).exists()
     assert caso_in_carico.audit.filter(azione='NON_REFERTABILE').exists()
     assert InvioEmail.objects.filter(tipo=TipoInvio.NON_REFERTABILE, destinatario='vet@x.it').count() == 1
-    assert 'Manca la II.' in mail.outbox[0].body
+    assert 'Manca la II.' not in mail.outbox[0].body
+    assert "non e' in grado" in mail.outbox[0].body           # l'apostrofo non diventa &#x27;
 
 
 def test_non_refertabile_altro_vuole_il_dettaglio(client, caso_in_carico, mondo):

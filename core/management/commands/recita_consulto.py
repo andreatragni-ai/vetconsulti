@@ -328,7 +328,7 @@ class Command(BaseCommand):
         caso.refresh_from_db()
         if caso.stato != StatoRichiesta.REFERTATA:
             raise CommandError(f'La firma non ha chiuso il caso: e\' «{caso.get_stato_display()}».')
-        self._dice(f'firma: {caso.codice} e\' REFERTATO, PDF in email a {richiedente.user.email}')
+        self._dice(f'firma: {caso.codice} e\' REFERTATO, avviso via email a {richiedente.user.email}, il consulto si legge sul portale')
 
     # ── Sipario ─────────────────────────────────────────────────────────
 

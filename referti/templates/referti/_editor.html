@@ -26,7 +26,7 @@ data-rotta-firma dice al JS quale, per salvare prima di confermare.
             data-bs-toggle="modal" data-bs-target="#modalConfermaElimina"
             data-elimina-href="{{ url_firma }}"
             data-elimina-titolo="Emettere la versione {{ referto.versione|add:1 }} del {{ richiesta.lessico.documento }} {{ richiesta.codice }}?"
-            data-elimina-dettaglio="Si firma il testo salvato con il motivo indicato. Il richiedente riceve l'email con il PDF nuovo; le versioni precedenti restano consultabili. La prestazione non cambia."
+            data-elimina-dettaglio="Si firma il testo salvato con il motivo indicato. Il richiedente riceve un'email di avviso; le versioni precedenti restano consultabili. La prestazione non cambia."
             data-elimina-intestazione="Rettifica del {{ richiesta.lessico.documento }}" data-elimina-azione="Si', emetti la rettifica"
             data-elimina-tono="primary" data-elimina-icona="pen">
       <i class="bi bi-pen me-1"></i>Emetti rettifica
@@ -36,13 +36,13 @@ data-rotta-firma dice al JS quale, per salvare prima di confermare.
             data-bs-toggle="modal" data-bs-target="#modalConfermaElimina"
             data-elimina-href="{{ url_firma }}"
             data-elimina-titolo="Firmare il {{ richiesta.lessico.documento }} {{ richiesta.codice }}?"
-            data-elimina-dettaglio="Si firma il testo salvato. Il caso si chiude, il richiedente riceve l'email con il PDF e la prestazione viene registrata. Per correggere dopo servira' una rettifica."
+            data-elimina-dettaglio="Si firma il testo salvato. Il caso si chiude, il richiedente riceve un'email di avviso e la prestazione viene registrata. Per correggere dopo servira' una rettifica."
             data-elimina-intestazione="Firma del {{ richiesta.lessico.documento }}" data-elimina-azione="Si', firma"
             data-elimina-tono="primary" data-elimina-icona="pen">
       <i class="bi bi-pen me-1"></i>Firma
     </button>
     {% endif %}
-    <a class="btn-testata-ghost" href="{% url 'referti:anteprima' richiesta.pk %}" target="_blank" rel="noopener"><i class="bi bi-eye"></i>Anteprima PDF</a>
+    {% if richiesta.lessico.con_pdf %}<a class="btn-testata-ghost" href="{% url 'referti:anteprima' richiesta.pk %}" target="_blank" rel="noopener"><i class="bi bi-eye"></i>Anteprima PDF</a>{% endif %}
     <span id="stato-salvataggio" aria-live="polite">{% if referto.descrizione or referto.conclusioni or referto.raccomandazioni %}<span class="stato-salvataggio">Ultimo salvataggio {{ referto.aggiornato_il|date:"d/m H:i" }}</span>{% endif %}</span>
   </div>
 </form>

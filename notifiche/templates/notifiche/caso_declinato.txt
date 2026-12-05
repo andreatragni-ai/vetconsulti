@@ -1,11 +1,10 @@
 Gentile {{ richiedente.user.get_full_name }},
 
-{{ refertatore.nome_completo|default:"l'esperto scelto" }} non puo' occuparsi del caso {{ richiesta.codice }} ({{ richiesta.get_tipo_esame_display }}, paziente {{ richiesta.paziente }}).
+{{ refertatore.nome_completo|default:"l'esperto scelto" }} non puo' occuparsi del caso {{ richiesta.codice }}. Il motivo e' scritto sulla pagina del caso.
 
-Motivo: {{ richiesta.motivo_rifiuto }}
-
-Il caso e' tornato a te con i suoi allegati: dalla pagina del caso puoi girarlo a un altro esperto senza ricaricare nulla.
+Il caso e' tornato a te con i suoi allegati: da li' puoi girarlo a un altro esperto senza ricaricare nulla.
 
   {{ link }}
 
+{% include "notifiche/_riservatezza.txt" %}
 VetWay Consulti

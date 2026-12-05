@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% comment %}
+Una versione firmata di un documento SENZA PDF (il consulto eco, lessico.con_pdf
+falso), letta in pagina: ci arrivano lo storico del paziente e la tabella delle
+versioni precedenti, con gli stessi link che per ECG e Holter aprono il PDF.
+Contesto da referti/views.py:_consegna_versione.
+{% endcomment %}
+{% block title %}{{ richiesta.lessico.titolo }} {{ richiesta.codice }} — VetWay Consulti{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 barra-azioni-testata">
+  <h4 class="caso-titolo">{{ richiesta.titolo }} <span class="codice-caso ms-1">{{ richiesta.codice }}</span></h4>
+  <a class="btn-testata-ghost" href="javascript:history.back()"><i class="bi bi-arrow-left"></i> Indietro</a>
+</div>
+{% if richiesta.lessico.natura_pdf %}<p class="small text-muted">{{ richiesta.lessico.natura_pdf }}</p>{% endif %}
+{% include "referti/_referto_firmato.html" %}
+{% endblock %}

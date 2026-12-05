@@ -1,11 +1,10 @@
 Gentile {{ richiedente.user.get_full_name }},
 
-{{ richiesta.refertatore.nome_completo }} ha esaminato il caso {{ richiesta.codice }} ({{ richiesta.get_tipo_esame_display }}, paziente {{ richiesta.paziente }}) e {{ richiesta.lessico.non_puo_dare }}.
+{{ richiesta.refertatore.nome_completo }} ha esaminato il caso {{ richiesta.codice }} e {{ richiesta.lessico.non_puo_dare }}. Il motivo e' scritto sulla pagina del caso.
 
-Motivo: {{ richiesta.motivo_rifiuto }}
-
-Non ti viene addebitato nulla. Se puoi ripetere l'esame, apri una nuova richiesta dal portale; il caso resta consultabile qui:
+Non ti viene addebitato nulla. Se puoi ripetere l'esame, apri una nuova richiesta dal portale.
 
   {{ link }}
 
+{% include "notifiche/_riservatezza.txt" %}
 VetWay Consulti

@@ -219,7 +219,7 @@
       try {
         if (MAX_CLIP && FILMATO.test(file.name) && file.size > MAX_CLIP) {
           throw new Error('il filmato pesa ' + mb(file.size) + ' MB, il limite e\' ' + mb(MAX_CLIP) +
-                          ' MB: esportane uno piu\' breve (massimo 10 secondi) o in MP4.');
+                          ' MB: esportane uno da 3 a 4 secondi, oppure in MP4.');
         }
         if (file.size > MAX_PEZZI) throw new Error('pesa ' + mb(file.size) + ' MB, il limite e\' ' + mb(MAX_PEZZI) + ' MB.');
         var anteprima = window.ConsultiAnteprime ?

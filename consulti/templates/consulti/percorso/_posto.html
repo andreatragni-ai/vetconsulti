@@ -24,8 +24,9 @@ Parametri: posto = {allegato, proposta, bollino, confermata, genere, icona, voci
       {% elif posto.bollino == 'sicuro' %}<span class="bollino bollino--sicuro"><i class="bi bi-patch-check-fill" aria-hidden="true"></i>Sicuro</span>
       {% elif posto.bollino == 'verifica' %}<span class="bollino bollino--verifica"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Da verificare</span>
       {% elif posto.bollino == 'manuale' %}<span class="bollino bollino--manuale"><i class="bi bi-hand-index-thumb" aria-hidden="true"></i>Scelto da te</span>{% endif %}
-      <span class="posto-meta">{{ a.dimensione|filesizeformat }}</span>
+      <span class="posto-meta">{{ a.dimensione|filesizeformat }}{% if a.durata_s %} · {{ a.durata_s|floatformat:"-1" }} s{% endif %}</span>
     </span>
+    {% if a.avviso_durata %}<span class="posto-meta avviso-durata"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ a.avviso_durata }}</span>{% endif %}
     {% if p.motivo %}<details class="posto-motivo"><summary>Perche'?</summary><p>{{ p.motivo }}{% if p.seconda_scelta and p.seconda_scelta_id != p.proiezione_id %} Seconda ipotesi: «{{ p.seconda_scelta.nome }}».{% endif %}</p></details>{% endif %}
   </div>
   <div class="posto-azioni">

@@ -113,26 +113,26 @@ def _righe_catalogo():
         return json.load(f)['righe']
 
 
-def test_i_filmati_del_catalogo_chiedono_cicli_e_un_massimo():
+def test_i_filmati_del_catalogo_chiedono_da_3_a_4_secondi():
     """Quanto deve durare una clip si dice con le stesse parole ovunque, e le
-    parole vengono dai due numeri di settings (17/11/2026: quattro cicli
-    cardiaci interi, non piu' di cinque secondi). Se un giorno i numeri
-    cambiano, questo test fa cadere anche il catalogo, che va riscritto:
-    e' il punto, perche' le istruzioni le legge chi acquisisce."""
+    parole vengono dai due numeri di settings (5/12/2026: da 3 a 4 secondi,
+    niente piu' cicli). Se un giorno i numeri cambiano, questo test fa cadere
+    anche il catalogo, che va riscritto: e' il punto, perche' le istruzioni
+    le legge chi acquisisce."""
     from django.conf import settings as cfg
-    attesa = (f'Filmato di almeno {cfg.ECO_CLIP_CICLI_MINIMI} cicli cardiaci interi, '
-              f"non piu' di {cfg.ECO_CLIP_SECONDI_MAX} secondi.")
+    attesa = f'Filmato da {cfg.ECO_CLIP_SECONDI_MIN} a {cfg.ECO_CLIP_SECONDI_MAX} secondi.'
     filmati = [r for r in _righe_catalogo() if r['tipo_media'] == 'CLIP']
     assert len(filmati) == 14
     assert all(r['istruzioni'].startswith(attesa) for r in filmati)
     assert not any('circa' in r['istruzioni'] or 'decina' in r['istruzioni'] for r in _righe_catalogo())
+    assert not any('cicli cardiaci interi' in r['istruzioni'] for r in _righe_catalogo())
 
 
 def test_le_zone_e_il_catalogo_dicono_la_stessa_regola():
     from consulti.regole import frase_durata_clip
     from consulti.views_percorso import TESTI_ZONA
     frase = frase_durata_clip()
-    assert 'cicli cardiaci interi' in frase and 'secondi' in frase
+    assert frase == 'da 3 a 4 secondi'
     assert frase in TESTI_ZONA['CLIP'][2] and frase in TESTI_ZONA['ENTRAMBI'][2]
     assert not any('circa' in t for testi in TESTI_ZONA.values() for t in testi)
 
@@ -181,9 +181,12 @@ def test_misura_scrive_durata_e_codec(mondo, tmp_path, monkeypatch):
     allegato.refresh_from_db()
     assert allegato.codec == 'msmpeg4v3' and float(allegato.durata_s) == 7.5
     # 7,5 s sono piu' del massimo: la pagina lo dice, nessuno blocca niente.
-    assert allegato.durata_oltre_il_massimo
+    assert 'Piu\' lunga di 4 secondi' in allegato.avviso_durata
+    allegato.durata_s = 3.5
+    assert allegato.avviso_durata == ''
+    # 1,6 s (quello che il Mindray esporta di serie) e' troppo corto: si avvisa.
     allegato.durata_s = 1.6
-    assert not allegato.durata_oltre_il_massimo
+    assert 'Piu\' corta di 3 secondi' in allegato.avviso_durata
 
 
 @pytest.mark.django_db
@@ -196,7 +199,7 @@ def test_la_durata_non_riguarda_le_immagini(mondo):
     statica = Allegato.da_upload(caso, SimpleUploadedFile('i.png', b'\x89PNG', 'image/png'),
                                  CategoriaAllegato.ECO_STATICA, mondo.richiedente.user)
     statica.durata_s = 99
-    assert not statica.durata_oltre_il_massimo
+    assert statica.avviso_durata == ''
 
 
 @pytest.mark.django_db

@@ -78,7 +78,7 @@ GIUDIZIO = {
                        'indagini al momento.',
 }
 RISERVA = 'Manca il color Doppler sull\'apicale 4 camere: senza non si valuta il rigurgito mitralico. ' \
-          'Rifallo quando puoi, bastano quattro cicli.'
+          'Rifallo quando puoi, bastano 3-4 secondi.'
 CODICE_INTEGRAZIONE = 'SX1_C'
 
 
@@ -297,7 +297,7 @@ class Command(BaseCommand):
             durata = f'{float(a.durata_s):.1f} s' if a.durata_s else 'durata non misurata'
             self._legge(f'clip «{a.nome_originale}»: {a.get_stato_display().lower()}, {durata}, '
                         f'{"si apre nel browser" if apribile else "da scaricare (il browser non la apre)"}'
-                        + (' — piu\' lunga del necessario' if a.durata_oltre_il_massimo else ''))
+                        + (f' — {a.avviso_durata}' if a.avviso_durata else ''))
 
         if con_riserva:
             self._vai('post', reverse('consulti:prendi_in_carico', args=[caso.pk]),

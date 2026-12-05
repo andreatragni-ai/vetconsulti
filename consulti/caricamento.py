@@ -22,8 +22,8 @@ liberi eco (righe `libera` del catalogo) vogliono in piu' la nota «cosa
 mostra / cosa chiedi», obbligatoria. Una riga di proiezione
 accetta cio' che il catalogo si aspetta (`tipo_media`): filmato, immagine o
 entrambi; un DICOM prende la categoria della riga. Le clip hanno un limite
-di peso (ECO_CLIP_MAX_BYTE): la durata (5-10 secondi) senza ffmpeg
-non si misura, quindi si scrive nelle istruzioni e si frena sul peso.
+di peso (ECO_CLIP_MAX_BYTE); la durata (3-4 secondi) la misura ffprobe
+dopo il caricamento e fuori intervallo avvisa soltanto.
 
 ## Due strade, una regola
 
@@ -256,7 +256,7 @@ def _verifica_dimensione(categoria, dimensione):
     if categoria == CategoriaAllegato.ECO_CLIP and dimensione and dimensione > settings.ECO_CLIP_MAX_BYTE:
         raise CaricamentoNonValido(
             f'Il filmato pesa {_mb(dimensione)} MB: il limite per una clip e\' {_mb(settings.ECO_CLIP_MAX_BYTE)} MB. '
-            f'Esporta dall\'ecografo un filmato piu\' breve ({regole.frase_durata_clip()}) o in MP4.')
+            f'Esporta dall\'ecografo un filmato {regole.frase_durata_clip()}, oppure in MP4.')
 
 
 def _verifica_doppione(richiesta, slot, impronta, nome):

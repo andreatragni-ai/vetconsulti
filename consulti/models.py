@@ -632,13 +632,20 @@ class Allegato(models.Model):
         return reverse('anteprima_allegato', args=[self.pk])
 
     @property
-    def durata_oltre_il_massimo(self):
-        """Vero per una clip eco piu' lunga di ECO_CLIP_SECONDI_MAX. Non
-        blocca niente: la pagina lo dice e basta (decisione del 17/11/2026,
-        da rivedere con i colleghi)."""
+    def avviso_durata(self):
+        """La frase dell'avviso per una clip eco fuori da ECO_CLIP_SECONDI_MIN-
+        MAX, o '' se va bene, se non e' una clip o se ffprobe non l'ha
+        misurata. Non blocca niente: la pagina lo dice e basta (5/12/2026)."""
         if self.categoria != CategoriaAllegato.ECO_CLIP or not self.durata_s:
-            return False
-        return float(self.durata_s) > getattr(settings, 'ECO_CLIP_SECONDI_MAX', 5)
+            return ''
+        durata = float(self.durata_s)
+        minimo, massimo = settings.ECO_CLIP_SECONDI_MIN, settings.ECO_CLIP_SECONDI_MAX
+        if durata < minimo:
+            return (f"Piu' corta di {minimo} secondi: al collega potrebbero mancare dei battiti. "
+                    f"Se puoi, allunga la clip sull'ecografo. Si invia lo stesso.")
+        if durata > massimo:
+            return f"Piu' lunga di {massimo} secondi: pesa di piu', ma si invia lo stesso."
+        return ''
 
     @property
     def genere(self):

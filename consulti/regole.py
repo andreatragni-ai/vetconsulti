@@ -53,15 +53,11 @@ from .models import CategoriaAllegato, StatoRichiesta
 
 
 def frase_durata_clip():
-    """«almeno 4 cicli cardiaci interi, non piu' di 5 secondi»: la regola
-    delle clip a parole, dai due numeri di settings, perche' non finisca
-    riscritta a mano in cinque template che poi non si aggiornano insieme.
-
-    I cicli sono la regola clinica e il portale non li sa contare: li chiede.
-    I secondi li misura ffprobe dopo il caricamento, e oltre il massimo
-    avvisa soltanto (decisione del 17/11/2026, da rivedere coi colleghi)."""
-    return (f'almeno {settings.ECO_CLIP_CICLI_MINIMI} cicli cardiaci interi, '
-            f"non piu' di {settings.ECO_CLIP_SECONDI_MAX} secondi")
+    """«da 3 a 4 secondi»: la durata delle clip a parole, dai due numeri di
+    settings, perche' non finisca riscritta a mano in cinque template che poi
+    non si aggiornano insieme. La misura ffprobe dopo il caricamento; fuori
+    intervallo si avvisa e basta (`Allegato.avviso_durata`, 5/12/2026)."""
+    return f'da {settings.ECO_CLIP_SECONDI_MIN} a {settings.ECO_CLIP_SECONDI_MAX} secondi'
 
 
 @dataclass(frozen=True)

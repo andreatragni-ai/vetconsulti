@@ -63,7 +63,7 @@
     });
   }
   function eFilmato(file) {
-    return /^video\//.test(file.type) || /\.(mp4|m4v|mov|avi|webm|mkv|wmv|mpe?g|ogv|dcm|dicom)$/i.test(file.name);
+    return /^video\//.test(file.type) || /\.(mp4|m4v|mov|avi|webm|mkv|wmv|mpe?g|ogv)$/i.test(file.name);
   }
   function attendi(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   async function leggiJson(risposta) {

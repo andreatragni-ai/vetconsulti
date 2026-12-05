@@ -411,11 +411,14 @@ def test_eco_la_riga_accetta_cio_che_si_aspetta(loggato, bozza_eco, catalogo):
     assert risposta.status_code == 400 and 'va un\'immagine' in risposta.json()['errore']
     risposta = _carica(loggato, bozza_eco, 'proiezione', _file('x.png', PNG), proiezione=clip.pk)
     assert risposta.status_code == 400 and 'va un filmato' in risposta.json()['errore']
-    # Un DICOM prende la categoria della riga.
-    assert _carica(loggato, bozza_eco, 'proiezione', _file('x.dcm', b'DICM'), proiezione=statica.pk).status_code == 200
-    assert _carica(loggato, bozza_eco, 'proiezione', _file('y.dcm', b'DICM'), proiezione=clip.pk).status_code == 200
-    categorie = dict(ProiezioneCaricata.objects.values_list('proiezione__codice', 'allegato__categoria'))
-    assert categorie == {'PDS': 'ECO_STATICA', 'PDC': 'ECO_CLIP'}
+    # Il DICOM non si accetta (5/12/2026): si dice di esportare in MP4 o AVI.
+    for riga in (statica, clip):
+        risposta = _carica(loggato, bozza_eco, 'proiezione', _file('x.dcm', b'DICM'), proiezione=riga.pk)
+        assert risposta.status_code == 400 and 'DICOM non si caricano' in risposta.json()['errore']
+    assert not ProiezioneCaricata.objects.filter(richiesta=bozza_eco).exists()
+    # E la pagina non lo promette piu'.
+    pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[bozza_eco.pk])))
+    assert 'DICOM' not in pagina and '.dcm' not in pagina
 
 
 def test_eco_una_riga_un_file_e_sostituzione(loggato, bozza_eco, catalogo):

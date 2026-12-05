@@ -10,7 +10,7 @@
      avere poco colore proprio a meta', e lo smistamento decide B-mode o
      color dai pixel della miniatura (eco/smistamento/colore.py, stesse
      soglie qui sotto).
-   - Tutto il resto (AVI, WMV, DICOM, PDF) o un filmato che non si apre
+   - Tutto il resto (AVI, WMV, PDF) o un filmato che non si apre
      entro 12 secondi: null. Il file parte lo stesso; la miniatura, se c'e'
      ffmpeg, la fa il server.
    Il server la rifa' comunque con Pillow (consulti/anteprime.py): qui conta

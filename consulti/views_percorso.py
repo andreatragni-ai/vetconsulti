@@ -296,8 +296,8 @@ def _file_per_categorie(allegati, categorie):
 TESTI_ZONA = {
     # tipo_media -> (testo con il mouse, testo al tocco, sottotesto)
     'CLIP': ('Trascina qui il filmato', 'Tocca per scegliere il filmato',
-             f'MP4, AVI, MOV o DICOM · {regole.frase_durata_clip()}'),
-    'STATICA': ('Trascina qui l\'immagine', 'Tocca per scegliere l\'immagine', 'JPG, PNG o DICOM'),
+             f'MP4, AVI o MOV · {regole.frase_durata_clip()}'),
+    'STATICA': ('Trascina qui l\'immagine', 'Tocca per scegliere l\'immagine', 'JPG o PNG'),
     'ENTRAMBI': ('Trascina qui il filmato o l\'immagine', 'Tocca per scegliere il file',
                  f'Un file: filmato ({regole.frase_durata_clip()}) oppure immagine'),
 }

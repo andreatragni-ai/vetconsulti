@@ -343,7 +343,8 @@ def test_smistamento_in_corso_si_mostra_e_non_si_raddoppia(loggato, esame_carica
 def test_categoria_per_la_cartella():
     assert caricamento.categoria_per('cartella', 'a.PDF') == CategoriaAllegato.ALTRO
     assert caricamento.categoria_per('cartella', 'a.avi') == CategoriaAllegato.ECO_CLIP
-    assert caricamento.categoria_per('cartella', 'a.dcm') == CategoriaAllegato.ECO_CLIP
+    with pytest.raises(caricamento.CaricamentoNonValido, match='DICOM non si caricano'):
+        caricamento.categoria_per('cartella', 'a.dcm')
     assert caricamento.categoria_per('cartella', 'a.jpeg') == CategoriaAllegato.ECO_STATICA
 
 

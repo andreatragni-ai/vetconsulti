@@ -53,8 +53,9 @@
     if (testo) testo.textContent = 'Scegli tutti i file dell\'esame insieme';
   }
 
-  var UTILI = /\.(pdf|jpe?g|png|gif|bmp|webp|tiff?|heic|heif|mp4|m4v|mov|avi|webm|mkv|wmv|mpe?g|ogv|dcm|dicom)$/i;
-  var FILMATO = /\.(mp4|m4v|mov|avi|webm|mkv|wmv|mpe?g|ogv|dcm|dicom)$/i;
+  // Niente DICOM (5/12/2026): un .dcm della cartella si scarta come formato inutile.
+  var UTILI = /\.(pdf|jpe?g|png|gif|bmp|webp|tiff?|heic|heif|mp4|m4v|mov|avi|webm|mkv|wmv|mpe?g|ogv)$/i;
+  var FILMATO = /\.(mp4|m4v|mov|avi|webm|mkv|wmv|mpe?g|ogv)$/i;
   var ordineNaturale = new Intl.Collator('it', {numeric: true, sensitivity: 'base'});
 
   function perche_scartato(nome, percorso) {

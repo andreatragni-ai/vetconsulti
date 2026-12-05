@@ -21,7 +21,8 @@ eccezione il tracciato ECG (si aggiungono pagine o derivazioni). I filmati
 liberi eco (righe `libera` del catalogo) vogliono in piu' la nota «cosa
 mostra / cosa chiedi», obbligatoria. Una riga di proiezione
 accetta cio' che il catalogo si aspetta (`tipo_media`): filmato, immagine o
-entrambi; un DICOM prende la categoria della riga. Le clip hanno un limite
+entrambi. Il DICOM non si accetta (5/12/2026, SPEC_teleconsulto_v3): si
+chiede di esportare il filmato in MP4 o AVI. Le clip hanno un limite
 di peso (ECO_CLIP_MAX_BYTE); la durata (3-4 secondi) la misura ffprobe
 dopo il caricamento e fuori intervallo avvisa soltanto.
 
@@ -41,7 +42,7 @@ toglie anche la sua ProiezioneCaricata. Entrambe le cose lasciano l'audit.
 
 La zona unica in cima al passo 3 dell'eco (`SLOT_CARTELLA`) riceve tutti i
 file dell'esame. La categoria viene dal tipo di file (filmato ECO_CLIP,
-immagine ECO_STATICA, DICOM ECO_CLIP finche' non trova la sua riga); un PDF
+immagine ECO_STATICA); un PDF
 entra come ALTRO e diventa il referto dell'ecografo solo quando chi carica
 conferma lo smistamento. Nessuna ProiezioneCaricata: ogni file nasce «da
 smistare» (eco/smistamento/tavolo.py) e lo smistamento automatico propone
@@ -103,7 +104,11 @@ SLOT_UNICI = (SLOT_HOLTER_REFERTO, SLOT_HOLTER_FILE, SLOT_ECO_REFERTO)
 
 ESTENSIONI_IMMAGINE = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.tif', '.tiff', '.heic', '.heif'}
 ESTENSIONI_VIDEO = {'.mp4', '.m4v', '.mov', '.avi', '.webm', '.mkv', '.wmv', '.mpg', '.mpeg', '.ogv'}
+# Il DICOM non si accetta (5/12/2026): nessun pydicom sul server, e i browser
+# non lo aprono. Si riconosce solo per dire a chi carica cosa fare invece.
 ESTENSIONI_DICOM = {'.dcm', '.dicom'}
+FRASE_DICOM = ('I file DICOM non si caricano: esporta dall\'ecografo il filmato in MP4 o AVI, '
+               'oppure l\'immagine in JPG o PNG.')
 
 # Cosa accetta il selettore file di ogni zona (attributo accept): e' solo un
 # aiuto, la regola vera e' categoria_per().
@@ -112,11 +117,11 @@ ACCETTA = {
     SLOT_HOLTER_REFERTO: '.pdf,application/pdf',
     SLOT_HOLTER_FILE: '',
     SLOT_ECO_REFERTO: '.pdf,application/pdf',
-    SLOT_PROIEZIONE: 'video/*,image/*,.dcm,.avi,.mov,.mkv,.wmv',
-    SLOT_CARTELLA: '.pdf,application/pdf,video/*,image/*,.dcm,.avi,.mov,.mkv,.wmv',
+    SLOT_PROIEZIONE: 'video/*,image/*,.avi,.mov,.mkv,.wmv',
+    SLOT_CARTELLA: '.pdf,application/pdf,video/*,image/*,.avi,.mov,.mkv,.wmv',
 }
-ACCETTA_CLIP = 'video/*,.mp4,.mov,.avi,.mkv,.wmv,.dcm'
-ACCETTA_STATICA = 'image/*,.dcm'
+ACCETTA_CLIP = 'video/*,.mp4,.mov,.avi,.mkv,.wmv'
+ACCETTA_STATICA = 'image/*'
 
 
 def accetta_per(proiezione):
@@ -140,6 +145,7 @@ class GiaCaricato(CaricamentoNonValido):
 
 def genere_file(nome, mime=''):
     """'pdf', 'immagine', 'video', 'dicom' o 'altro'. Prima l'estensione
+    ('dicom' serve solo a rifiutarlo con la frase giusta: FRASE_DICOM)
     (i browser dichiarano MIME diversi per lo stesso file), poi il MIME."""
     ext = os.path.splitext(nome or '')[1].lower()
     mime = (mime or mimetypes.guess_type(nome or '')[0] or '').lower()
@@ -162,9 +168,11 @@ def categoria_per(slot, nome, mime='', proiezione=None):
     """La categoria dell'allegato per un file caricato in quello slot, o
     CaricamentoNonValido con la frase che dice cosa serve. Per le proiezioni
     conta anche cosa si aspetta la riga (`tipo_media`): un filmato in una
-    riga «immagine» si rifiuta. Un DICOM prende la categoria della riga."""
+    riga «immagine» si rifiuta. Un DICOM si rifiuta ovunque."""
     genere = genere_file(nome, mime)
     nome_breve = os.path.basename(nome or '') or 'il file'
+    if genere == 'dicom':
+        raise CaricamentoNonValido(FRASE_DICOM)
     if slot == SLOT_ECG:
         if genere == 'pdf':
             return CategoriaAllegato.ECG_PDF
@@ -190,12 +198,12 @@ def categoria_per(slot, nome, mime='', proiezione=None):
     if slot == SLOT_CARTELLA:
         if genere == 'pdf':
             return CategoriaAllegato.ALTRO
-        if genere in ('video', 'dicom'):
+        if genere == 'video':
             return CategoriaAllegato.ECO_CLIP
         if genere == 'immagine':
             return CategoriaAllegato.ECO_STATICA
         raise CaricamentoNonValido(
-            f'«{nome_breve}» non e\' un file dell\'esame: servono il referto in PDF, i filmati e le immagini.')
+            f'«{nome_breve}» non e\' un file dell\'esame: servono il PDF delle misure, i filmati e le immagini.')
     if slot == SLOT_PROIEZIONE:
         from eco.models import TipoMedia
         media = proiezione.tipo_media if proiezione is not None else TipoMedia.ENTRAMBI
@@ -205,16 +213,14 @@ def categoria_per(slot, nome, mime='', proiezione=None):
             return CategoriaAllegato.ECO_CLIP
         if genere == 'immagine' and vuole_statica:
             return CategoriaAllegato.ECO_STATICA
-        if genere == 'dicom':
-            return CategoriaAllegato.ECO_CLIP if vuole_clip else CategoriaAllegato.ECO_STATICA
         if genere == 'immagine':
             raise CaricamentoNonValido(
-                f'In questa riga va un filmato (MP4, AVI, MOV o DICOM): «{nome_breve}» e\' un\'immagine.')
+                f'In questa riga va un filmato (MP4, AVI o MOV): «{nome_breve}» e\' un\'immagine.')
         if genere == 'video':
             raise CaricamentoNonValido(
-                f'In questa riga va un\'immagine (JPG, PNG o DICOM): «{nome_breve}» e\' un filmato.')
+                f'In questa riga va un\'immagine (JPG o PNG): «{nome_breve}» e\' un filmato.')
         raise CaricamentoNonValido(
-            f'Per una proiezione carica un filmato (MP4, AVI, MOV, DICOM) o un\'immagine (JPG, PNG): '
+            f'Per una proiezione carica un filmato (MP4, AVI, MOV) o un\'immagine (JPG, PNG): '
             f'«{nome_breve}» non e\' ne\' l\'uno ne\' l\'altro.')
     raise CaricamentoNonValido('Zona di caricamento sconosciuta: ricarica la pagina e riprova.')
 

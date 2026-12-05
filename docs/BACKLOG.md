@@ -16,8 +16,8 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   email solo con il codice del caso e senza PDF allegati, consulto eco
   senza PDF (TC3-07/08, branch `feat/mail-generiche`).
   Conversione delle clip fuori da gunicorn, con recupero e fascia alta
-  oscurata (branch `feat/conversione-in-coda`): l'altezza della fascia
-  (0,08) va verificata su un fotogramma vero del Mindray.
+  oscurata (branch `feat/conversione-in-coda`): fascia a 0,10, misurata
+  su una clip vera del Mindray M9CV; Esaote e altri al primo caso vero.
   Prossimo: TC3-01 «aggiungere» (anteprime in loop, «+ proiezione»),
   TC3-02, TC3-03.
   Sul server, al prossimo deploy: `carica_catalogo_eco` (istruzioni a 3-4

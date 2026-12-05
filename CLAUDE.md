@@ -50,7 +50,7 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   Le clip si convertono fuori da gunicorn: nascono DA_CONVERTIRE e le
   converte `manage.py converti_clip` (cron ogni minuto, con `flock`), che fa
   anche da recupero; la conversione copre di nero la fascia alta
-  (`ECO_OSCURA_FASCIA_ALTA`, 0,08 da verificare su un fotogramma vero) e
+  (`ECO_OSCURA_FASCIA_ALTA`, 0,10: misurata sul Mindray M9CV, gli altri ecografi al primo caso vero) e
   rifa' la miniatura dal MP4.
 - **Eco a tre filmati, deciso con Andre il 15/11/2026**: il consulto eco si
   fonda su tre clip B-mode (asse lungo dx, asse corto dx, apicale

@@ -168,11 +168,12 @@ FFMPEG_BIN = os.environ.get('FFMPEG_BIN', 'ffmpeg')
 
 # La fascia alta dei fotogrammi che la transcodifica copre di nero, come
 # frazione dell'altezza: l'ecografo ci stampa nome del cliente, del medico e
-# ID esame (Mindray M9, prova del 17/11/2026). 0 la spegne. Il valore di
-# partenza e' quello del taglio che lo smistamento AI usava sulle miniature
-# (CONSULTI_SMISTAMENTO_TAGLIO_ALTO): DA VERIFICARE su un fotogramma vero di
-# ogni ecografo prima dei colleghi veri.
-ECO_OSCURA_FASCIA_ALTA = float(os.environ.get('ECO_OSCURA_FASCIA_ALTA', '0.08'))
+# ID esame. 0 la spegne. Misurato il 5/12/2026 su una clip vera del Mindray
+# M9CV (1260x910): l'intestazione su due righe (medico, data, cliente,
+# paziente, ID esame/specie) finisce alla riga 85, il 9,3 %; 0,10 copre
+# tutto e si ferma prima della riga AP/MI/HR. Esaote e gli altri ecografi
+# vanno misurati al primo caso vero.
+ECO_OSCURA_FASCIA_ALTA = float(os.environ.get('ECO_OSCURA_FASCIA_ALTA', '0.10'))
 
 # Limite sul totale di un caricamento a pezzi (file Holter grezzi, clip eco).
 UPLOAD_MAX_BYTE = int(os.environ.get('UPLOAD_MAX_BYTE', 300 * 1024 * 1024))

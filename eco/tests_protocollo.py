@@ -30,7 +30,7 @@ def test_protocollo_per_gli_autenticati_nell_ordine_di_acquisizione(client, mond
         < pagina.index('Sottoxifoidea — B-mode') < pagina.index('Anello mitralico — TDI con misure') \
         < pagina.index('Filmato libero 1')
     assert '@media print' in pagina and 'break-before: page' in pagina
-    assert pagina.count('class="protocollo-riga"') == 27
+    assert pagina.count('class="protocollo-riga"') == 26  # 25 proiezioni + un filmato libero
 
 
 def test_protocollo_pdf(client, mondo, catalogo_vero, weasyprint_vero):

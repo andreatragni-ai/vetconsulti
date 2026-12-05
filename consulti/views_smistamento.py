@@ -114,7 +114,7 @@ def conferma(request, pk):
         righe, da_smistare = tavolo.conferma(richiesta, request.user, note)
     except tavolo.SmistamentoNonValido as e:
         messages.error(request, str(e))
-        return _al_tavolo(richiesta, 'filmati-liberi')
+        return _al_tavolo(richiesta, 'proiezioni')
     if request.POST.get('poi') == 'riepilogo':
         from . import percorso
         return redirect(percorso.url_passo(richiesta, 4))
@@ -123,6 +123,46 @@ def conferma(request, pk):
         frase += f' {da_smistare} file restano fra gli extra: il consulente li vede in fondo, fuori dalle righe.'
     messages.success(request, frase)
     return _al_tavolo(richiesta)
+
+
+@login_required
+@require_POST
+def aggiungi_riga(request, pk):
+    """«+ Aggiungi un'altra proiezione»: una voce del catalogo o «Altro» con
+    il testo (eco/righe.py). Anche durante un'integrazione."""
+    from eco import righe
+    richiesta = _bozza_eco(request, pk)
+    if not richiesta.apre_al_caricamento:
+        messages.error(request, 'La richiesta non e\' piu\' in bozza: le righe non cambiano.')
+        return redirect('consulti:dettaglio', pk=pk)
+    valore = request.POST.get('proiezione') or ''
+    try:
+        proiezione_id = int(valore) if valore else None
+    except ValueError:
+        proiezione_id = -1
+    try:
+        riga = righe.aggiungi(richiesta, request.user, proiezione_id=proiezione_id,
+                              testo=request.POST.get('testo', ''))
+    except righe.RigaNonValida as e:
+        messages.error(request, str(e))
+        return _al_tavolo(richiesta, 'aggiungi-proiezione')
+    return _al_tavolo(richiesta, f'proiezione_{riga.proiezione_id}')
+
+
+@login_required
+@require_POST
+def togli_riga(request, pk):
+    """«Togli la riga»: solo una riga aggiunta, e solo se e' vuota."""
+    from eco import righe
+    richiesta = _bozza_eco(request, pk)
+    if not richiesta.apre_al_caricamento:
+        messages.error(request, 'La richiesta non e\' piu\' in bozza: le righe non cambiano.')
+        return redirect('consulti:dettaglio', pk=pk)
+    try:
+        righe.togli(richiesta, int(request.POST.get('proiezione') or 0))
+    except (ValueError, righe.RigaNonValida) as e:
+        messages.error(request, str(e) if isinstance(e, righe.RigaNonValida) else 'Riga non trovata.')
+    return _al_tavolo(richiesta, 'proiezioni')
 
 
 # ── Contesto del tavolo per il passo 3 (views_percorso.contesto_caricamento) ──
@@ -135,7 +175,8 @@ def contesto_tavolo(richiesta, ctx):
     prepara referto, file da smistare, stato dell'ultimo smistamento e
     quante proposte aspettano la conferma."""
     from consulti.caricamento import genere_file
-    from eco.models import ProiezioneCatalogo, PropostaSmistamento, in_ordine
+    from eco import righe
+    from eco.models import PropostaSmistamento
     from eco.smistamento import esecuzione, tavolo
     from eco.smistamento.motore import chiave_naturale
 
@@ -143,26 +184,25 @@ def contesto_tavolo(richiesta, ctx):
     proposte = list(PropostaSmistamento.objects.filter(richiesta=richiesta)
                     .select_related('allegato', 'proiezione', 'seconda_scelta'))
     confermate, referti = tavolo.stato_confermato(richiesta)
-    catalogo = in_ordine(ProiezioneCatalogo.objects.filter(attiva=True))
+    # «Sposta in...» elenca solo le righe che si vedono (eco/righe.py).
+    catalogo = righe.proiezioni_visibili(richiesta)
+    etichette = {r['proiezione'].pk: r['titolo'] for r in ctx.get('righe_aggiunte', [])}
 
     def posto(p):
         confermata = tavolo.e_confermata(p, confermate, referti)
         genere = genere_file(p.allegato.nome_originale or p.allegato.file.name, p.allegato.mime)
         return {'proposta': p, 'allegato': p.allegato, 'confermata': confermata, 'genere': genere,
                 'icona': ICONE.get(genere, 'file-earmark'), 'bollino': tavolo.bollino(p, confermata),
-                'voci': tavolo.destinazioni(richiesta, p.allegato, catalogo)}
+                'voci': tavolo.destinazioni(richiesta, p.allegato, catalogo, etichette)}
 
     per_riga = {p.proiezione_id: posto(p) for p in proposte if p.proiezione_id}
     vuote = 0
-    for g in ctx.get('gruppi_eco', []):
-        g['pieni'] = 0
-        for r in g['obbligatorie'] + g['facoltative']:
-            r['posto'] = per_riga.get(r['proiezione'].id)
-            if r['proiezione'].obbligatoria:
-                g['pieni'] += bool(r['posto'])
-                vuote += not r['posto']
-    for r in ctx.get('righe_libere', []):
+    for r in ctx.get('righe_base', []):
         r['posto'] = per_riga.get(r['proiezione'].id)
+        vuote += not r['posto']
+    for r in ctx.get('righe_aggiunte', []):
+        r['posto'] = per_riga.get(r['proiezione'].id)
+    ctx['n_aggiunte_piene'] = sum(1 for r in ctx.get('righe_aggiunte', []) if r['posto'] or r['fatta'])
     da_smistare = sorted((p for p in proposte if p.da_smistare),
                          key=lambda p: (chiave_naturale(p.percorso_originale or p.allegato.nome_originale), p.pk))
     referto = next((p for p in proposte if p.referto), None)
@@ -177,6 +217,7 @@ def contesto_tavolo(richiesta, ctx):
         'n_sicure': sum(1 for p in da_confermare if p.sicura and not p.da_smistare),
         'n_da_verificare': sum(1 for p in da_confermare if not p.da_smistare and not p.sicura),
         'righe_vuote_obbligatorie': vuote,
+        'n_righe_base_piene': len(ctx.get('righe_base', [])) - vuote,
         'smistamento': ultimo,
         'smistamento_in_corso': esecuzione.in_corso(richiesta),
         'modifiche_da_confermare': len(da_confermare),

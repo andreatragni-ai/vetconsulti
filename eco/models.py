@@ -14,9 +14,10 @@ l'invio (SPEC_teleconsulto_v3); il nome del campo resta per non migrare.
 
 Ogni voce del catalogo e' una riga del passo «Carica gli esami» e riceve un
 file solo: B-mode e color Doppler, Doppler pulsato e continuo sono voci
-separate. I **filmati liberi** (`libera=True`, per esempio LIBERO_1 e
-LIBERO_2) sono facoltativi e chiedono a chi carica una nota breve («cosa
-mostra / cosa chiedi»), salvata in ProiezioneCaricata.nota.
+separate. Dal 5/12/2026 il passo 3 mostra solo le righe di base; le altre
+le aggiunge il collega (RigaAggiunta, eco/righe.py). I **filmati liberi**
+(`libera=True`, LIBERO_1...LIBERO_6) sono le righe «Altro»: il testo scritto
+aggiungendole vale da nota («cosa mostra»), salvata in ProiezioneCaricata.nota.
 
 ## Testi di una riga
 
@@ -145,6 +146,30 @@ class ProiezioneCaricata(models.Model):
 
     def __str__(self):
         return f'{self.richiesta.codice} — {self.proiezione.nome}'
+
+
+class RigaAggiunta(models.Model):
+    """Una riga che il collega ha aggiunto al passo 3 («+ Aggiungi un'altra
+    proiezione»): oltre alle tre di base si vedono solo queste (eco/righe.py).
+
+    Una voce del catalogo, oppure «Altro»: un filmato libero (`libera=True`,
+    il primo non ancora usato in questa richiesta) con `testo` = cosa mostra.
+    Si toglie solo finche' e' vuota."""
+
+    richiesta = models.ForeignKey(Richiesta, on_delete=models.CASCADE, related_name='righe_aggiunte')
+    proiezione = models.ForeignKey(ProiezioneCatalogo, on_delete=models.PROTECT, related_name='+')
+    testo = models.CharField(max_length=200, blank=True, help_text='Solo per «Altro»: cosa mostra.')
+    aggiunta_il = models.DateTimeField(auto_now_add=True)
+    aggiunta_da = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+
+    class Meta:
+        verbose_name = 'Riga aggiunta'
+        verbose_name_plural = 'Righe aggiunte'
+        ordering = ['pk']
+        constraints = [models.UniqueConstraint(fields=['richiesta', 'proiezione'], name='riga_aggiunta_unica')]
+
+    def __str__(self):
+        return f'{self.richiesta.codice} — {self.testo or self.proiezione.nome}'
 
 
 # ── Smistamento automatico (eco/smistamento/) ────────────────────────────────

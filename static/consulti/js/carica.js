@@ -317,6 +317,28 @@
     });
   }
 
+  // «+ Aggiungi un'altra proiezione»: la ricerca filtra le voci (nome e
+  // finestra) e nasconde i titoli di finestra rimasti senza voci.
+  var cerca = document.querySelector('[data-cerca-proiezione]');
+  if (cerca) {
+    var scelta = cerca.parentElement.querySelector('.scelta-catalogo');
+    cerca.addEventListener('input', function () {
+      var parole = cerca.value.toLowerCase().split(/\s+/).filter(Boolean);
+      var visibili = 0, titolo = null, nelGruppo = 0;
+      var chiudi = function () { if (titolo) titolo.hidden = nelGruppo === 0; };
+      Array.prototype.forEach.call(scelta.children, function (el) {
+        if (el.hasAttribute('data-gruppo')) { chiudi(); titolo = el; nelGruppo = 0; return; }
+        if (!el.hasAttribute('data-voce')) return;
+        var testo = el.getAttribute('data-voce');
+        var ok = parole.every(function (p) { return testo.indexOf(p) !== -1; });
+        el.hidden = !ok;
+        if (ok) { visibili++; nelGruppo++; }
+      });
+      chiudi();
+      scelta.querySelector('[data-cerca-vuoto]').hidden = visibili > 0;
+    });
+  }
+
   // Su telefono una lista lunga starebbe tutta sopra le zone: si parte chiusi.
   var elenco = document.querySelector('.elenco-controllo');
   if (elenco && window.matchMedia('(max-width: 767.98px)').matches &&

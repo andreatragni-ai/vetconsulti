@@ -9,8 +9,9 @@ blocca=True (tracciato ECG, referto Holter) fermano «Avanti» (perche_fermo);
 per l'eco nulla blocca, cio' che manca e' solo un avviso (consigliati_mancanti,
 SPEC_teleconsulto_v3 del 5/12/2026). Sotto,
 le zone: ECG un tracciato (anche piu' file); Holter referto PDF + file
-dell'apparecchio facoltativo; eco PDF delle misure + una riga per proiezione del
-catalogo, raggruppate per finestra acustica, e in fondo i filmati liberi.
+dell'apparecchio facoltativo; eco PDF delle misure + la card «Proiezioni»: le
+tre di base, quelle aggiunte dal collega e «+ Aggiungi un'altra proiezione»
+(una voce del catalogo o «Altro»: eco/righe.py, TC3-01).
 «Avanti» e' spento solo se manca qualcosa che blocca (mai per l'eco).
 Eco: in cima la zona unica per la cartella intera (_zona_cartella.html) e,
 dopo lo smistamento automatico, il «tavolo»: ogni riga con il file proposto
@@ -54,7 +55,7 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
     <div class="ovic-card"><div class="card-header-ovic">{% if richiesta.tipo_esame == 'ECO' %}Cosa e' suggerito{% else %}Cosa serve per inviare{% endif %}</div><div class="card-body-ovic">
       <details class="elenco-controllo" open>
         <summary class="contatore-obbligatori">
-          {{ fatti }} di {{ totale }} caricat{{ totale|pluralize:"o,i" }}
+          {% if richiesta.tipo_esame == 'ECO' %}{{ fatti }} di {{ totale }} di base{% if righe_aggiunte %} · +{{ righe_aggiunte|length }} aggiunt{{ righe_aggiunte|length|pluralize:"a,e" }}{% endif %}{% else %}{{ fatti }} di {{ totale }} caricat{{ totale|pluralize:"o,i" }}{% endif %}
           <div class="progress" role="progressbar" aria-label="Elementi caricati" aria-valuemin="0" aria-valuemax="{{ totale }}" aria-valuenow="{{ fatti }}">
             <div class="progress-bar bg-success" style="width: {% widthratio fatti totale 100 %}%"></div>
           </div>
@@ -70,6 +71,17 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
           {% endfor %}
         </ul>
         {% endfor %}
+        {% if righe_aggiunte %}
+        <div class="lista-controllo-gruppo"><span>Aggiunte da te</span><span>{{ n_aggiunte_piene }}/{{ righe_aggiunte|length }}</span></div>
+        <ul class="lista-controllo">
+          {% for r in righe_aggiunte %}{% with piena=r.posto|default:r.fatta %}
+          <li class="{% if piena %}fatto{% else %}da-fare{% endif %}">
+            <i class="bi {% if piena %}bi-check-square-fill{% else %}bi-square{% endif %}" aria-hidden="true"></i>
+            <span class="voce"><span class="visually-hidden">{% if piena %}Con il file: {% else %}Vuota: {% endif %}</span><a href="#proiezione_{{ r.proiezione.pk }}">{{ r.titolo }}</a></span>
+          </li>
+          {% endwith %}{% endfor %}
+        </ul>
+        {% endif %}
       </details>
     </div></div>
   </div>
@@ -138,42 +150,18 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
       {% endif %}
     </div></div>
 
-    {% for g in gruppi_eco %}
-    <details class="ovic-card gruppo-finestra" id="finestra-{{ g.finestra|lower }}"{% if not g.completa %} open{% endif %}>
-      <summary class="card-header-ovic">
-        <span>{{ g.etichetta }}</span>
-        <span class="conteggio">{% if g.totale %}{% if tavolo and g.pieni != g.fatte %}{{ g.pieni }} di {{ g.totale }} con un file ({{ g.fatte }} confermat{{ g.fatte|pluralize:"o,i" }}){% else %}{{ g.fatte }} di {{ g.totale }}{% endif %}{% if g.completa %} <i class="bi bi-check-circle-fill" aria-hidden="true"></i>{% endif %}{% else %}facoltative{% endif %}{% if g.facoltative_caricate %} · +{{ g.facoltative_caricate }} facoltativ{{ g.facoltative_caricate|pluralize:"a,e" }}{% endif %}</span>
-        <i class="bi bi-chevron-down" aria-hidden="true"></i>
-      </summary>
+    <div class="ovic-card" id="proiezioni">
+      <div class="card-header-ovic d-flex justify-content-between"><span>Proiezioni</span>
+        <span class="conteggio">{{ righe_base|length }} di base{% if righe_aggiunte %} · +{{ righe_aggiunte|length }} aggiunt{{ righe_aggiunte|length|pluralize:"a,e" }}{% endif %}</span></div>
       <div class="card-body-ovic">
-        {% for riga in g.obbligatorie %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endfor %}
-        {% if g.facoltative %}
-          {% if g.obbligatorie %}
-          <details class="gruppo-facoltative"{% if g.facoltative_caricate %} open{% endif %}>
-            <summary><i class="bi bi-chevron-down" aria-hidden="true"></i>Altre proiezioni · facoltative ({{ g.facoltative|length }})</summary>
-            {% for riga in g.facoltative %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endfor %}
-          </details>
-          {% else %}
-            {% for riga in g.facoltative %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endfor %}
-          {% endif %}
+        {% for riga in righe_base %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endfor %}
+        {% if righe_aggiunte %}
+        <div class="sezione-sottotitolo mt-3">Aggiunte da te</div>
+        {% for riga in righe_aggiunte %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endfor %}
         {% endif %}
+        {% include "consulti/percorso/_aggiungi_proiezione.html" %}
       </div>
-    </details>
-    {% endfor %}
-
-    {% if righe_libere %}
-    <details class="ovic-card gruppo-finestra" id="filmati-liberi"{% if liberi_caricati %} open{% endif %}>
-      <summary class="card-header-ovic">
-        <span>{{ etichetta_liberi }} · facoltativi</span>
-        <span class="conteggio">{% if liberi_caricati %}{{ liberi_caricati }} caricat{{ liberi_caricati|pluralize:"o,i" }}{% endif %}</span>
-        <i class="bi bi-chevron-down" aria-hidden="true"></i>
-      </summary>
-      <div class="card-body-ovic">
-        <p class="small text-muted mb-1">Qualcosa che le righe sopra non coprono: un reperto da far vedere, una finestra in piu'. Scrivi in breve cosa mostra il filmato o cosa chiedi.</p>
-        {% for riga in righe_libere %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endfor %}
-      </div>
-    </details>
-    {% endif %}
+    </div>
   {% endif %}
 
   {% if altri_file %}

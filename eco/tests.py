@@ -43,11 +43,11 @@ def test_carica_catalogo_eco_dal_repo_e_idempotente():
     ProiezioneCatalogo.objects.create(codice='VECCHIA', nome='Voce della bozza', obbligatoria=True)
     out = StringIO()
     call_command('carica_catalogo_eco', stdout=out)
-    assert ProiezioneCatalogo.objects.filter(attiva=True).count() == len(righe) == 27
+    assert ProiezioneCatalogo.objects.filter(attiva=True).count() == len(righe) == 31
     # Tre dal 15/11/2026 (erano 25): le altre restano nel catalogo, facoltative.
     assert ProiezioneCatalogo.objects.filter(attiva=True, obbligatoria=True).count() == 3
     assert list(ProiezioneCatalogo.objects.filter(libera=True).values_list('codice', flat=True)) == [
-        'LIBERO_1', 'LIBERO_2']
+        'LIBERO_1', 'LIBERO_2', 'LIBERO_3', 'LIBERO_4', 'LIBERO_5', 'LIBERO_6']
     # 74 dall'11/09 sera: sottoxifoidea, misura LAD, vasi polmonari in M-mode e
     # polmonare da sinistra hanno avuto le loro immagini (tutte le obbligatorie ne hanno).
     assert ImmagineRiferimento.objects.count() == collegamenti == 73
@@ -63,7 +63,7 @@ def test_carica_catalogo_eco_dal_repo_e_idempotente():
     assert [i.didascalia for i in sub.immagini.all()] == [
         'Scansione sottoxifoidea', 'Posizione della sonda: dietro lo sterno']
     call_command('carica_catalogo_eco', stdout=StringIO())
-    assert ProiezioneCatalogo.objects.count() == 28 and ImmagineRiferimento.objects.count() == 73
+    assert ProiezioneCatalogo.objects.count() == 32 and ImmagineRiferimento.objects.count() == 73
 
 
 @pytest.mark.django_db
@@ -122,7 +122,7 @@ def test_i_filmati_del_catalogo_chiedono_da_3_a_4_secondi():
     from django.conf import settings as cfg
     attesa = f'Filmato da {cfg.ECO_CLIP_SECONDI_MIN} a {cfg.ECO_CLIP_SECONDI_MAX} secondi.'
     filmati = [r for r in _righe_catalogo() if r['tipo_media'] == 'CLIP']
-    assert len(filmati) == 14
+    assert len(filmati) == 18  # 12 proiezioni + 6 filmati liberi (le righe «Altro»)
     assert all(r['istruzioni'].startswith(attesa) for r in filmati)
     assert not any('circa' in r['istruzioni'] or 'decina' in r['istruzioni'] for r in _righe_catalogo())
     assert not any('cicli cardiaci interi' in r['istruzioni'] for r in _righe_catalogo())

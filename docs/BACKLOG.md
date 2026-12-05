@@ -18,10 +18,14 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   Conversione delle clip fuori da gunicorn, con recupero e fascia alta
   oscurata (branch `feat/conversione-in-coda`): fascia a 0,10, misurata
   su una clip vera del Mindray M9CV; Esaote e altri al primo caso vero.
-  Prossimo: TC3-01 «aggiungere» (anteprime in loop, «+ proiezione»),
-  TC3-02, TC3-03.
-  Sul server, al prossimo deploy: `carica_catalogo_eco` (istruzioni a 3-4
-  s), `CONSULTI_SMISTAMENTO_AI=False` in `/etc/consulti/env`, la riga
+  TC3-01 «aggiungere» (branch `feat/passo3-aggiungi-proiezione`): passo 3
+  con le 3 di base, «+ Aggiungi un'altra proiezione» (catalogo con ricerca,
+  «Altro» con il testo), anteprime in loop, «Sposta in…» solo sulle righe
+  visibili. Prossimo: «+ Chiedi un'altra proiezione» del consulente, TC3-02,
+  TC3-03.
+  Sul server, al prossimo deploy: `migrate` (eco 0005) e
+  `carica_catalogo_eco` (istruzioni a 3-4 s, LIBERO_3...6),
+  `CONSULTI_SMISTAMENTO_AI=False` in `/etc/consulti/env`, la riga
   `converti_clip` nel crontab (deploy/INSTALLAZIONE.md, sezione Cron).
   Dettaglio del **«+» delle proiezioni (29/11/2026, Andre durante la prova della
   demo)**: un componente solo, usato dai due lati. Apre l'elenco delle

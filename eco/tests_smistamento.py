@@ -99,6 +99,7 @@ def test_tracciato_e_colore_di_tutte_le_righe_del_catalogo():
         'SUB_LVOT_CW': ('CW', None), 'SX1_B': ('2D', 'bmode'), 'SX1_C': ('2D', 'color'), 'SX2_B': ('2D', 'bmode'),
         'SX2_C': ('2D', 'color'), 'SX4_AP_PW': ('PW', None), 'SX4_AP_CW': ('CW', None), 'D1_MIT_PW': ('PW', None),
         'D1_MIT_CW': ('CW', None), 'D1_TDI': ('TDI', None), 'LIBERO_1': ('2D', None), 'LIBERO_2': ('2D', None),
+        'LIBERO_3': ('2D', None), 'LIBERO_4': ('2D', None), 'LIBERO_5': ('2D', None), 'LIBERO_6': ('2D', None),
     }
     trovati = {r['codice']: (righe.tracciato_di(r['nome']), righe.colore_di(r['nome'], r['tipo_media']))
                for r in catalogo}

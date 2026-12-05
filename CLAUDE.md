@@ -21,11 +21,13 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
 - Obiettivo: poche cliniche amiche entro 1-2 mesi (ottobre-novembre 2026).
   Priorita': F2 (caricamento per tipo) e F3 (refertazione). F4 (fatturazione)
   puo' aspettare. Il lavoro e' in `docs/BACKLOG.md`.
-- Il catalogo delle proiezioni eco e' quello di Andre (11/09/2026): 27 righe,
+- Il catalogo delle proiezioni eco e' quello di Andre (11/09/2026): 31 righe,
   3 di base (campo `obbligatoria`, ma solo suggerite: dal 5/12/2026 non
-  bloccano) + 22 facoltative + 2 filmati liberi, in `eco/catalogo/catalogo_eco.json` con le
+  bloccano) + 22 facoltative + 6 filmati liberi, in `eco/catalogo/catalogo_eco.json` con le
   immagini di riferimento in `eco/catalogo/img/` (dalla sua presentazione). Si
-  ricarica con `manage.py carica_catalogo_eco`. Le decisioni e i punti aperti
+  ricarica con `manage.py carica_catalogo_eco`. Il passo 3 mostra solo le 3 di
+  base: le altre il collega le aggiunge con «+ Aggiungi un'altra proiezione», i
+  filmati liberi sono le righe «Altro» (`eco/righe.py`, `RigaAggiunta`). Le decisioni e i punti aperti
   stanno nella sua nota Obsidian "Telemedicina" (vault Second brain).
 - F2 (richiesta guidata, smistamento eco, dettatura), F3 (refertazione),
   iscrizione e Gestione sono in `main` dal 13/09/2026 (fast-forward di

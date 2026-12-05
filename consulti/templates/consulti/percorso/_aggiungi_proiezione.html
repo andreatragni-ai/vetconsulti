@@ -1,0 +1,36 @@
+{% comment %}
+«+ Aggiungi un'altra proiezione» in fondo alla card «Proiezioni» del passo 3
+(SPEC_teleconsulto_v3, TC3-01). Le voci del catalogo non ancora in vista,
+per finestra acustica, con la prima immagine di riferimento: un clic ne
+aggiunge una (consulti/views_smistamento.py: aggiungi_riga). La ricerca filtra
+l'elenco (static/consulti/js/carica.js, data-cerca-proiezione); senza JS
+l'elenco c'e' tutto. «Altro» aggiunge un filmato libero con il suo testo.
+{% endcomment %}
+<details class="aggiungi-proiezione" id="aggiungi-proiezione">
+  <summary class="btn-nuova btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Aggiungi un'altra proiezione</summary>
+  <span class="small text-muted ms-2 aggiungi-perche">Se hai visto qualcosa che sostiene la tua ipotesi. Non e' mai un obbligo.</span>
+  {% if voci_da_aggiungere %}
+  <input type="search" class="form-control form-control-sm mt-2" data-cerca-proiezione
+         placeholder="Cerca: doppler, apicale, efflusso…" aria-label="Cerca una proiezione">
+  <form method="post" action="{% url 'consulti:riga_aggiungi' richiesta.pk %}" class="scelta-catalogo">{% csrf_token %}
+    {% for g in voci_da_aggiungere %}
+    <div class="scelta-gruppo" data-gruppo>{{ g.etichetta }}</div>
+    {% for p in g.voci %}
+    <div class="scelta-voce" data-voce="{{ p.nome|lower }} {{ g.etichetta|lower }}">
+      {% with im=p.immagini.all.0 %}{% if im %}<img src="{% url 'immagine_riferimento' im.pk %}" alt="" loading="lazy">{% else %}<span class="scelta-senza" aria-hidden="true"><i class="bi bi-image"></i></span>{% endif %}{% endwith %}
+      <span class="nome">{{ p.nome }}</span>
+      <button type="submit" name="proiezione" value="{{ p.pk }}" class="btn btn-outline-secondary btn-sm"
+              aria-label="Aggiungi {{ p.nome }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Aggiungi</button>
+    </div>
+    {% endfor %}
+    {% endfor %}
+    <p class="small text-muted mt-2 mb-0" data-cerca-vuoto hidden>Nessuna proiezione con queste parole: usa «Altro» qui sotto.</p>
+  </form>
+  {% endif %}
+  <div class="scelta-gruppo">Non e' nell'elenco</div>
+  <form method="post" action="{% url 'consulti:riga_aggiungi' richiesta.pk %}" class="altro-riga">{% csrf_token %}
+    <input type="text" name="testo" class="form-control form-control-sm" maxlength="200" required
+           placeholder="Altro: scrivi in breve cosa mostra (es. versamento pericardico)" aria-label="Cosa mostra il filmato">
+    <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Aggiungi «Altro»</button>
+  </form>
+</details>

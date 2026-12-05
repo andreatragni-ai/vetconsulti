@@ -10,9 +10,12 @@ il file caricato o la zona: una riga = un file. Con il tavolo di smistamento
 (eco, `tavolo` nel contesto) al posto del file c'e' il file proposto con il
 suo bollino (_posto.html), la riga e' un bersaglio per il trascinamento
 (`data-destinazione`) e una suggerita vuota e' in evidenza.
+Una riga aggiunta dal collega (`riga.aggiunta`, eco/righe.py) ha il bollino
+«Aggiunta da te» e, finche' e' vuota, «Togli la riga»; una riga «Altro»
+(filmato libero) ha per nome il suo testo, che vale anche da nota.
 {% endcomment %}
 {% with p=riga.proiezione chiusa=riga.posto|default:riga.fatta %}
-<div class="riga-proiezione{% if riga.fatta %} fatta{% endif %}{% if tavolo and not riga.posto and p.obbligatoria %} vuota-obbligatoria{% endif %}" id="proiezione_{{ p.pk }}"
+<div class="riga-proiezione{% if riga.fatta %} fatta{% endif %}{% if riga.in_aggiunte %} riga-aggiunta{% endif %}{% if tavolo and not riga.posto and p.obbligatoria %} vuota-obbligatoria{% endif %}" id="proiezione_{{ p.pk }}"
      {% if tavolo %}data-destinazione="proiezione:{{ p.pk }}"{% endif %}>
   <div class="riferimento-galleria" data-galleria="{{ p.nome }}">
     {% if riga.prima %}
@@ -31,14 +34,20 @@ suo bollino (_posto.html), la riga e' un bersaglio per il trascinamento
       </div>
       {% endif %}
     {% else %}
-      <div class="riferimento"><div class="riferimento-segnaposto" aria-hidden="true"><i class="bi bi-image"></i><span class="testo-segnaposto">{{ p.nome }}</span></div></div>
+      <div class="riferimento"><div class="riferimento-segnaposto" aria-hidden="true"><i class="bi bi-image"></i><span class="testo-segnaposto">{{ riga.titolo|default:p.nome }}</span></div></div>
     {% endif %}
   </div>
   <div class="testa-riga">
-    <h6 class="nome-proiezione">{% if riga.fatta %}<i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i><span class="visually-hidden">Caricata: </span>{% endif %}{{ p.nome }}</h6>
+    <h6 class="nome-proiezione">{% if riga.fatta %}<i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i><span class="visually-hidden">Caricata: </span>{% endif %}{{ riga.titolo|default:p.nome }}</h6>
     <div class="dati">
-      {% if p.obbligatoria %}<span class="pill-stato pill-stato--corso">Suggerita</span>{% else %}<span class="pill-stato">Facoltativa</span>{% endif %}
+      {% if p.obbligatoria %}<span class="pill-stato pill-stato--corso">Suggerita</span>{% elif riga.aggiunta %}<span class="pill-stato pill-aggiunta">Aggiunta da te</span>{% else %}<span class="pill-stato">Facoltativa</span>{% endif %}
       <span><i class="bi bi-{{ riga.icona_atteso }} me-1" aria-hidden="true"></i>{{ riga.atteso }}</span>
+      {% if riga.aggiunta and not riga.posto and not riga.fatta %}
+      <form method="post" action="{% url 'consulti:riga_togli' richiesta.pk %}" class="d-inline">{% csrf_token %}
+        <input type="hidden" name="proiezione" value="{{ p.pk }}">
+        <button type="submit" class="btn btn-link link-danger p-0 togli-riga"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Togli la riga</button>
+      </form>
+      {% endif %}
     </div>
   </div>
   <div class="testi-riga">
@@ -62,18 +71,18 @@ suo bollino (_posto.html), la riga e' un bersaglio per il trascinamento
       {% if p.libera %}
       <label class="form-label small fw-semibold mt-2 mb-1" for="nota-libera-{{ p.pk }}">Cosa mostra / cosa chiedi <span class="text-body-secondary fw-normal">(facoltativo)</span></label>
       <input type="text" name="nota_{{ p.pk }}" id="nota-libera-{{ p.pk }}" form="form-conferma" class="form-control" maxlength="200"
-             value="{{ riga.posto.proposta.nota }}" placeholder="es. «jet sospetto sulla valvola aortica, lo vedi anche tu?»">
+             value="{{ riga.posto.proposta.nota|default:riga.testo_altro }}" placeholder="es. «jet sospetto sulla valvola aortica, lo vedi anche tu?»">
       {% endif %}
     {% else %}
       {% if p.obbligatoria %}<p class="riga-vuota-avviso"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>Nessun file: trascinane uno qui dagli «Extra», oppure caricalo.</p>{% endif %}
-      {% include "consulti/percorso/_zona.html" with slot="proiezione" proiezione=p testo=riga.testo testo_tocco=riga.testo_tocco sottotesto=riga.sottotesto accetta=riga.accetta a_pezzi=riga.filmato nota=p.libera max_byte=max_clip compatta=True %}
+      {% include "consulti/percorso/_zona.html" with slot="proiezione" proiezione=p testo=riga.testo testo_tocco=riga.testo_tocco sottotesto=riga.sottotesto accetta=riga.accetta a_pezzi=riga.filmato nota=riga.chiede_nota max_byte=max_clip compatta=True %}
     {% endif %}
   {% else %}
     {% for pc in riga.caricate %}
       {% include "consulti/percorso/_file.html" with a=pc.allegato slot="proiezione" proiezione=p nota=pc.nota accetta=riga.accetta a_pezzi=riga.filmato max_byte=max_clip %}
     {% endfor %}
     {% if riga.zona_aperta %}
-      {% include "consulti/percorso/_zona.html" with slot="proiezione" proiezione=p testo=riga.testo testo_tocco=riga.testo_tocco sottotesto=riga.sottotesto accetta=riga.accetta a_pezzi=riga.filmato nota=p.libera max_byte=max_clip compatta=True %}
+      {% include "consulti/percorso/_zona.html" with slot="proiezione" proiezione=p testo=riga.testo testo_tocco=riga.testo_tocco sottotesto=riga.sottotesto accetta=riga.accetta a_pezzi=riga.filmato nota=riga.chiede_nota max_byte=max_clip compatta=True %}
     {% endif %}
   {% endif %}
   </div>

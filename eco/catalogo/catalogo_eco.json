@@ -531,6 +531,66 @@
       "immagini_riferimento": [],
       "nota_riferimento": "",
       "ordine": 270
+    },
+    {
+      "codice": "LIBERO_3",
+      "finestra": "ALTRO",
+      "nome": "Filmato libero 3",
+      "tipo_media": "CLIP",
+      "obbligatoria": false,
+      "libera": true,
+      "scheda_guida": "",
+      "istruzioni": "Filmato da 3 a 4 secondi. Per una richiesta specifica: scrivi cosa mostra e cosa chiedi.",
+      "deve_essere_visibile": "",
+      "serve_per": "",
+      "immagini_riferimento": [],
+      "nota_riferimento": "",
+      "ordine": 280
+    },
+    {
+      "codice": "LIBERO_4",
+      "finestra": "ALTRO",
+      "nome": "Filmato libero 4",
+      "tipo_media": "CLIP",
+      "obbligatoria": false,
+      "libera": true,
+      "scheda_guida": "",
+      "istruzioni": "Filmato da 3 a 4 secondi. Per una richiesta specifica: scrivi cosa mostra e cosa chiedi.",
+      "deve_essere_visibile": "",
+      "serve_per": "",
+      "immagini_riferimento": [],
+      "nota_riferimento": "",
+      "ordine": 290
+    },
+    {
+      "codice": "LIBERO_5",
+      "finestra": "ALTRO",
+      "nome": "Filmato libero 5",
+      "tipo_media": "CLIP",
+      "obbligatoria": false,
+      "libera": true,
+      "scheda_guida": "",
+      "istruzioni": "Filmato da 3 a 4 secondi. Per una richiesta specifica: scrivi cosa mostra e cosa chiedi.",
+      "deve_essere_visibile": "",
+      "serve_per": "",
+      "immagini_riferimento": [],
+      "nota_riferimento": "",
+      "ordine": 300
+    },
+    {
+      "codice": "LIBERO_6",
+      "finestra": "ALTRO",
+      "nome": "Filmato libero 6",
+      "tipo_media": "CLIP",
+      "obbligatoria": false,
+      "libera": true,
+      "scheda_guida": "",
+      "istruzioni": "Filmato da 3 a 4 secondi. Per una richiesta specifica: scrivi cosa mostra e cosa chiedi.",
+      "deve_essere_visibile": "",
+      "serve_per": "",
+      "immagini_riferimento": [],
+      "nota_riferimento": "",
+      "ordine": 310
     }
   ]
 }

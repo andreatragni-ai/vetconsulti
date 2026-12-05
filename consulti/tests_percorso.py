@@ -464,7 +464,9 @@ def test_eco_filmati_liberi_con_nota_uno_per_riga(loggato, bozza_eco, catalogo):
     pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[bozza_eco.pk])))
     # Sul tavolo di smistamento la nota del filmato libero si legge (e si
     # corregge) nella casella accanto al file.
-    assert 'Filmati liberi · facoltativi' in pagina and 'value="versamento?"' in pagina
+    # Con un file, un filmato libero si vede fra le «Aggiunte da te» anche
+    # senza essere stato aggiunto (eco/righe.py: nessun file in una riga nascosta).
+    assert 'Aggiunte da te' in pagina and 'value="versamento?"' in pagina
 
 
 def test_eco_clip_troppo_pesante_rifiutata_con_messaggio(loggato, bozza_eco, catalogo, settings):
@@ -500,7 +502,7 @@ def test_eco_avanti_sempre_attivo_e_avvisa_di_cio_che_manca(loggato, bozza_eco, 
     riepilogo = reverse('consulti:passo_riepilogo', args=[bozza_eco.pk])
     pagina = _t(loggato.get(url))
     elementi = regole.elementi_obbligatori(bozza_eco)
-    assert '0 di 4 caricati' in pagina and "Cosa e' suggerito" in pagina
+    assert '0 di 4 di base' in pagina and "Cosa e' suggerito" in pagina
     for e in elementi:
         assert f'href="#{e.chiave}">{e.etichetta}</a>' in pagina
     assert regole.perche_non_puoi_inviare(bozza_eco) is None
@@ -510,12 +512,12 @@ def test_eco_avanti_sempre_attivo_e_avvisa_di_cio_che_manca(loggato, bozza_eco, 
     _carica(loggato, bozza_eco, 'eco_referto', _file('r.pdf'))
     _carica(loggato, bozza_eco, 'proiezione', _file('a.mp4', MP4), proiezione=catalogo['pd_clip'].pk)
     pagina = _t(loggato.get(url))
-    assert '2 di 4 caricati' in pagina and 'Mancano 2 elementi suggeriti' in pagina
+    assert '2 di 4 di base' in pagina and 'Mancano 2 elementi suggeriti' in pagina
 
     _carica(loggato, bozza_eco, 'proiezione', _file('b.png', PNG), proiezione=catalogo['pd_statica'].pk)
     _carica(loggato, bozza_eco, 'proiezione', _file('c.mp4', MP4), proiezione=catalogo['ap_clip'].pk)
     pagina = _t(loggato.get(url))
-    assert '4 di 4 caricati' in pagina
+    assert '4 di 4 di base' in pagina
     assert 'elementi suggeriti' not in pagina and regole.consigliati_mancanti(bozza_eco) == []
 
 
@@ -528,24 +530,106 @@ def test_ecg_avanti_spento_senza_tracciato(loggato, bozza_ecg):
     assert 'class="btn-nuova" disabled' in pagina
 
 
-def test_eco_righe_per_finestra_filmati_prima_e_liberi_in_fondo(loggato, bozza_eco, catalogo):
+def test_eco_solo_le_righe_di_base_le_altre_si_aggiungono(loggato, bozza_eco, catalogo):
+    """Il passo 3 mostra le proiezioni di base, in ordine di finestra; le
+    altre voci stanno nel «+ Aggiungi un'altra proiezione», per finestra; i
+    filmati liberi non sono voci, si aggiungono con «Altro» (TC3-01)."""
     pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[bozza_eco.pk])))
-    posizioni = [pagina.index(f'id="proiezione_{catalogo[k].pk}"')
-                 for k in ('pd_clip', 'pd_statica', 'pd_facoltativa', 'ap_clip', 'libero', 'libero2')]
+    posizioni = [pagina.index(f'id="proiezione_{catalogo[k].pk}"') for k in ('pd_clip', 'pd_statica', 'ap_clip')]
     assert posizioni == sorted(posizioni)
-    assert (pagina.index('Parasternale destra') < pagina.index('Parasternale sinistra, apicale e craniale')
-            < pagina.index('Filmati liberi'))
-    assert 'Sottoxifoidea' not in pagina  # finestra senza righe: niente gruppo vuoto
-    assert '0 di 2' in pagina and 'Altre proiezioni · facoltative (1)' in pagina
+    for k in ('pd_facoltativa', 'libero', 'libero2'):
+        assert f'id="proiezione_{catalogo[k].pk}"' not in pagina
+    assert '3 di base' in pagina and 'Aggiunte da te' not in pagina
+    scelta = pagina[pagina.index('id="aggiungi-proiezione"'):]
+    assert f'name="proiezione" value="{catalogo["pd_facoltativa"].pk}"' in scelta
+    assert 'Parasternale destra' in scelta and 'Arteria polmonare' in scelta
+    assert f'value="{catalogo["libero"].pk}"' not in scelta and 'Aggiungi «Altro»' in scelta
+    assert 'Sottoxifoidea' not in pagina  # finestra senza voci: niente titolo vuoto
     # Segnaposto sobrio finche' la riga non ha immagini di riferimento.
     assert 'riferimento-segnaposto' in pagina
     # La lista delle obbligatorie segue lo stesso ordine delle righe.
     assert [e.proiezione_id for e in regole.elementi_obbligatori(bozza_eco)][1:] == [
         catalogo['pd_clip'].id, catalogo['pd_statica'].id, catalogo['ap_clip'].id]
-    # Una finestra con tutte le obbligatorie caricate si presenta chiusa.
-    _carica(loggato, bozza_eco, 'proiezione', _file('c.mp4', MP4), proiezione=catalogo['ap_clip'].pk)
-    pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[bozza_eco.pk])))
-    assert 'id="finestra-parasternale_sinistra">' in pagina and 'id="finestra-parasternale_destra" open>' in pagina
+
+
+def _aggiungi(client, richiesta, follow=False, **dati):
+    return client.post(reverse('consulti:riga_aggiungi', args=[richiesta.pk]), dati, follow=follow)
+
+
+def test_eco_aggiungi_una_proiezione_e_toglierla(loggato, mondo, bozza_eco, catalogo):
+    url = reverse('consulti:passo_carica', args=[bozza_eco.pk])
+    facoltativa = catalogo['pd_facoltativa']
+    _carica(loggato, bozza_eco, 'proiezione', _file('a.mp4', MP4), proiezione=catalogo['ap_clip'].pk)
+    # «Sposta in...» elenca solo le righe visibili.
+    pagina = _t(loggato.get(url))
+    assert f'value="proiezione:{facoltativa.pk}"' not in pagina
+    assert f'value="proiezione:{catalogo["pd_clip"].pk}"' in pagina
+
+    r = _aggiungi(loggato, bozza_eco, proiezione=facoltativa.pk)
+    assert r.status_code == 302 and r['Location'].endswith(f'#proiezione_{facoltativa.pk}')
+    riga = bozza_eco.righe_aggiunte.get()
+    assert riga.proiezione == facoltativa and riga.aggiunta_da == mondo.richiedente.user
+    pagina = _t(loggato.get(url))
+    assert f'id="proiezione_{facoltativa.pk}"' in pagina and 'Aggiunta da te' in pagina
+    assert 'Togli la riga' in pagina and '3 di base · +1 aggiunta' in pagina
+    assert f'value="proiezione:{facoltativa.pk}"' in pagina
+    scelta = pagina[pagina.index('id="aggiungi-proiezione"'):]
+    assert f'name="proiezione" value="{facoltativa.pk}"' not in scelta  # non piu' fra le voci
+    # Due volte la stessa: no. Una di base: no.
+    assert 'c\'e\' gia\'' in _t(_aggiungi(loggato, bozza_eco, proiezione=facoltativa.pk, follow=True))
+    assert 'c\'e\' gia\'' in _t(_aggiungi(loggato, bozza_eco, proiezione=catalogo['pd_clip'].pk, follow=True))
+    assert bozza_eco.righe_aggiunte.count() == 1
+
+    # Con un file la riga non si toglie.
+    _carica(loggato, bozza_eco, 'proiezione', _file('p.mp4', MP4), proiezione=facoltativa.pk)
+    togli = reverse('consulti:riga_togli', args=[bozza_eco.pk])
+    pagina = _t(loggato.post(togli, {'proiezione': facoltativa.pk}, follow=True))
+    assert 'La riga ha un file' in pagina and bozza_eco.righe_aggiunte.count() == 1
+    # Vuota si'.
+    bozza_eco.allegati.filter(nome_originale='p.mp4').delete()
+    r = loggato.post(togli, {'proiezione': facoltativa.pk})
+    assert r.status_code == 302 and not bozza_eco.righe_aggiunte.exists()
+    assert f'id="proiezione_{facoltativa.pk}"' not in _t(loggato.get(url))
+
+
+def test_eco_altro_prende_un_filmato_libero_con_il_suo_testo(loggato, bozza_eco, catalogo):
+    url = reverse('consulti:passo_carica', args=[bozza_eco.pk])
+    assert 'Scrivi in breve' in _t(_aggiungi(loggato, bozza_eco, testo='  ', follow=True))
+    _aggiungi(loggato, bozza_eco, testo='versamento pericardico')
+    riga = bozza_eco.righe_aggiunte.get()
+    assert riga.proiezione == catalogo['libero'] and riga.testo == 'versamento pericardico'
+    pagina = _t(loggato.get(url))
+    assert 'Altro: versamento pericardico' in pagina
+    # Il testo vale da nota: il file entra senza riscriverla.
+    r = _carica(loggato, bozza_eco, 'proiezione', _file('v.mp4', MP4), proiezione=catalogo['libero'].pk)
+    assert r.status_code == 200
+    assert bozza_eco.proiezioni.get(proiezione=catalogo['libero']).nota == 'versamento pericardico'
+    # Il secondo «Altro» prende il filmato libero dopo; finiti quelli, un messaggio.
+    _aggiungi(loggato, bozza_eco, testo='trombo in atrio')
+    assert bozza_eco.righe_aggiunte.get(testo='trombo in atrio').proiezione == catalogo['libero2']
+    assert 'tutte le righe «Altro»' in _t(_aggiungi(loggato, bozza_eco, testo='terzo', follow=True))
+    assert bozza_eco.righe_aggiunte.count() == 2
+
+
+def test_eco_conferma_usa_il_testo_di_altro_come_nota(loggato, mondo, bozza_eco, catalogo):
+    from eco.smistamento import tavolo
+    _aggiungi(loggato, bozza_eco, testo='versamento pericardico')
+    _carica(loggato, bozza_eco, 'cartella', _file('x.mp4', MP4))
+    allegato = bozza_eco.allegati.get()
+    tavolo.sposta(bozza_eco, allegato, f'proiezione:{catalogo["libero"].pk}')
+    tavolo.conferma(bozza_eco, mondo.richiedente.user, {})
+    assert ProiezioneCaricata.objects.get(allegato=allegato).nota == 'versamento pericardico'
+
+
+def test_eco_righe_aggiunte_solo_sul_proprio_caso_e_in_bozza(client, mondo, bozza_eco, catalogo):
+    altro = User.objects.create_user('altro', 'a@x.it', 'pw')
+    client.force_login(altro)
+    assert _aggiungi(client, bozza_eco, proiezione=catalogo['pd_facoltativa'].pk).status_code == 404
+    bozza_eco.stato = StatoRichiesta.INVIATA
+    bozza_eco.save(update_fields=['stato'])
+    client.force_login(mondo.richiedente.user)
+    r = _aggiungi(client, bozza_eco, proiezione=catalogo['pd_facoltativa'].pk)
+    assert r.status_code == 302 and not bozza_eco.righe_aggiunte.exists()
 
 
 def test_eco_riga_con_testi_e_immagini_di_riferimento(loggato, bozza_eco, catalogo):

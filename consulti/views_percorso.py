@@ -322,42 +322,31 @@ def _riga_proiezione(p, caricate):
             'icona_atteso': icona, 'atteso': atteso}
 
 
-def _gruppi_eco(per_proiezione):
-    """Le righe del catalogo raggruppate per finestra acustica (nell'ordine
-    di eco.models.ORDINE_FINESTRE), dentro la finestra prima le obbligatorie
-    e poi le facoltative, ciascuna con i filmati prima delle immagini; i
-    filmati liberi a parte, in fondo. Una finestra con tutte le obbligatorie
-    caricate si presenta chiusa."""
-    from eco.models import ORDINE_FINESTRE, Finestra, ProiezioneCatalogo, in_ordine
-    catalogo = ProiezioneCatalogo.objects.filter(attiva=True).prefetch_related('immagini')
-    righe = [_riga_proiezione(p, per_proiezione.get(p.id, [])) for p in in_ordine(catalogo)]
-    gruppi = []
-    for finestra in ORDINE_FINESTRE:
-        della = [r for r in righe if r['proiezione'].finestra == finestra and not r['proiezione'].libera]
-        if not della:
-            continue
-        obbligatorie = [r for r in della if r['proiezione'].obbligatoria]
-        facoltative = [r for r in della if not r['proiezione'].obbligatoria]
-        fatte = sum(1 for r in obbligatorie if r['fatta'])
-        facoltative_caricate = sum(1 for r in facoltative if r['fatta'])
-        gruppi.append({
-            # ALTRO si chiama «Filmati liberi» (che pero' stanno nel loro gruppo in
-            # fondo): proiezioni non libere senza finestra sono «Altre proiezioni».
-            'finestra': finestra,
-            'etichetta': 'Altre proiezioni' if finestra == Finestra.ALTRO else Finestra(finestra).label,
-            'obbligatorie': obbligatorie, 'facoltative': facoltative,
-            'fatte': fatte, 'totale': len(obbligatorie), 'facoltative_caricate': facoltative_caricate,
-            'completa': fatte == len(obbligatorie),
-        })
-    liberi = [r for r in righe if r['proiezione'].libera]
-    return {'gruppi_eco': gruppi, 'righe_libere': liberi,
+def _righe_eco(richiesta, per_proiezione):
+    """Le righe del passo 3 (eco/righe.py): le proiezioni di base, poi
+    quelle aggiunte dal collega («Aggiunte da te»: una voce del catalogo o
+    «Altro», un filmato libero con il testo), poi le voci che si possono
+    ancora aggiungere, per finestra, per il «+ Aggiungi un'altra proiezione»."""
+    from eco import righe
+    base, aggiunte = righe.visibili(richiesta)
+    righe_base = [_riga_proiezione(p, per_proiezione.get(p.id, [])) for p in base]
+    righe_aggiunte = []
+    for p, aggiunta in aggiunte:
+        r = _riga_proiezione(p, per_proiezione.get(p.id, []))
+        testo = aggiunta.testo if aggiunta else ''
+        r.update({'aggiunta': aggiunta, 'in_aggiunte': True, 'testo_altro': testo,
+                  # «Cosa mostra» si chiede solo a un filmato libero senza testo.
+                  'chiede_nota': p.libera and not testo,
+                  'titolo': (f'Altro: {testo}' if testo else 'Altro') if p.libera else p.nome})
+        righe_aggiunte.append(r)
+    for r in righe_base:
+        r['titolo'] = r['proiezione'].nome
+    return {'righe_base': righe_base, 'righe_aggiunte': righe_aggiunte,
+            'voci_da_aggiungere': righe.da_aggiungere(richiesta),
             # I nomi dei filmati di base per l'avviso in cima (_che_serve_eco.html):
             # dal catalogo, non scritti a mano in un template.
-            'proiezioni_base': [r['proiezione'] for r in righe
-                                if r['proiezione'].obbligatoria and not r['proiezione'].libera],
+            'proiezioni_base': base,
             'frase_durata_clip': regole.frase_durata_clip(),
-            'etichetta_liberi': Finestra.ALTRO.label,
-            'liberi_caricati': sum(1 for r in liberi if r['fatta']),
             'max_clip_mb': settings.ECO_CLIP_MAX_BYTE // (1024 * 1024),
             'max_clip': settings.ECO_CLIP_MAX_BYTE}
 
@@ -414,7 +403,7 @@ def contesto_caricamento(richiesta):
         for pc in richiesta.proiezioni.select_related('allegato').order_by('allegato__caricato_il', 'pk'):
             per_proiezione.setdefault(pc.proiezione_id, []).append(pc)
             mostrati.add(pc.allegato_id)
-        ctx.update(_gruppi_eco(per_proiezione))
+        ctx.update(_righe_eco(richiesta, per_proiezione))
         # Il tavolo di smistamento: ogni file dell'eco sta in una riga, nel
         # referto o fra i «da smistare» (consulti/views_smistamento.py).
         from .views_smistamento import contesto_tavolo

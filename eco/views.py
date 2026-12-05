@@ -59,7 +59,9 @@ def contesto_protocollo(per_pdf=False):
         if della:
             gruppi.append({'etichetta': 'Altre proiezioni' if finestra == Finestra.ALTRO else Finestra(finestra).label,
                            'righe': [riga(p) for p in della]})
-    liberi = [riga(p) for p in catalogo if p.libera]
+    # Un filmato libero solo: al passo 3 sono le righe «Altro», il catalogo ne
+    # tiene sei (eco/righe.py) ma sul foglio basta dire che si puo'.
+    liberi = [riga(p) for p in [p for p in catalogo if p.libera][:1]]
     from consulti.regole import frase_durata_clip
     return {'gruppi': gruppi, 'liberi': liberi, 'consiglio': CONSIGLIO,
             'totale': sum(len(g['righe']) for g in gruppi),

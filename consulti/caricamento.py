@@ -226,6 +226,12 @@ def categoria_per(slot, nome, mime='', proiezione=None):
     raise CaricamentoNonValido('Zona di caricamento sconosciuta: ricarica la pagina e riprova.')
 
 
+def _testo_altro(richiesta, proiezione_id):
+    """Il testo di una riga «Altro» (eco.models.RigaAggiunta): vale gia' come
+    nota «cosa mostra» del filmato libero, il collega non lo riscrive."""
+    return richiesta.righe_aggiunte.filter(proiezione_id=proiezione_id).values_list('testo', flat=True).first() or ''
+
+
 def _verifica(richiesta, slot, proiezione_id, sostituisci_id, nota=''):
     """Controlla slot, proiezione, posto libero nella riga e allegato da
     sostituire prima di toccare lo storage. Ritorna (proiezione, vecchio)."""
@@ -251,7 +257,7 @@ def _verifica(richiesta, slot, proiezione_id, sostituisci_id, nota=''):
         if richiesta.proiezioni.filter(proiezione=proiezione).exists():
             raise CaricamentoNonValido(
                 f'«{proiezione.nome}» ha gia\' il suo file: per cambiarlo usa «Sostituisci».')
-        if proiezione.libera and not (nota or '').strip():
+        if proiezione.libera and not (nota or '').strip() and not _testo_altro(richiesta, proiezione.pk):
             raise CaricamentoNonValido('Scrivi in breve cosa mostra il filmato o cosa chiedi al collega.')
     elif slot in SLOT_UNICI and richiesta.allegati.filter(categoria__in=CATEGORIE_PER_SLOT[slot]).exists():
         raise CaricamentoNonValido('Qui c\'e\' gia\' un file: per cambiarlo usa «Sostituisci».')
@@ -307,6 +313,8 @@ def allega(richiesta, file_obj, nome, slot, utente, *, proiezione_id=None, sosti
             impronta = _impronta(file_obj)
         _verifica_doppione(richiesta, slot, impronta, nome)
     nota = (nota or '').strip()[:200]
+    if not nota and proiezione is not None and proiezione.libera:
+        nota = _testo_altro(richiesta, proiezione.pk)
     if not nota and vecchio is not None and proiezione is not None:
         nota = vecchio.proiezioni.filter(proiezione=proiezione).values_list('nota', flat=True).first() or ''
     with transaction.atomic():

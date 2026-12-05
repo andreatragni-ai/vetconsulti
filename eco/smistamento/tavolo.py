@@ -123,16 +123,18 @@ def _compatibile(allegato, proiezione=None, referto=False):
     return None
 
 
-def destinazioni(richiesta, allegato, righe):
+def destinazioni(richiesta, allegato, righe, etichette=None):
     """Le voci del menu «Sposta in...» per un file: [(valore, etichetta)]
-    solo dove il file puo' andare. `righe`: ProiezioneCatalogo in ordine."""
+    solo dove il file puo' andare. `righe`: ProiezioneCatalogo in ordine;
+    `etichette`: {proiezione_id: nome da mostrare} (le righe «Altro»)."""
+    etichette = etichette or {}
     voci = []
     if _compatibile(allegato, referto=True) is None:
-        voci.append(('referto', 'Referto dell\'ecografo (PDF)'))
+        voci.append(('referto', 'PDF misure dell\'ecografo'))
     for p in righe:
         if _compatibile(allegato, proiezione=p) is None:
-            voci.append((f'proiezione:{p.pk}', p.nome))
-    voci.append(('nessuna', 'Da smistare (togli dalla riga)'))
+            voci.append((f'proiezione:{p.pk}', etichette.get(p.pk, p.nome)))
+    voci.append(('nessuna', 'Extra (togli dalla riga)'))
     return voci
 
 
@@ -206,9 +208,14 @@ def conferma(richiesta, utente, note=None):
     note = note or {}
     proposte = list(PropostaSmistamento.objects.filter(richiesta=richiesta)
                     .select_related('allegato', 'proiezione'))
+    # Una riga «Altro» porta gia' il suo testo (eco.models.RigaAggiunta): fa
+    # da nota se il collega non ne ha scritta un'altra.
+    testi_altro = dict(richiesta.righe_aggiunte.exclude(testo='').values_list('proiezione_id', 'testo'))
     for p in proposte:
         if p.proiezione_id and p.proiezione_id in note:
             p.nota = (note[p.proiezione_id] or '').strip()[:200]
+        if p.proiezione_id in testi_altro and not p.nota:
+            p.nota = testi_altro[p.proiezione_id]
         # La nota di un filmato libero e' FACOLTATIVA (decisione di Andre del
         # 12/09): un filmato libero non e' obbligatorio, e pretendere la nota
         # lo rendeva tale — chi aveva messo un file li' non poteva confermare

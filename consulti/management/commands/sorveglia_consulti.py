@@ -5,7 +5,9 @@ Sorveglianza dei casi aperti (cron, ogni ora). Due compiti:
    referta: e' malato, ha dimenticato, non era il suo. Il caso resta
    bloccato. Cio' che e' PRESA_IN_CARICO da oltre CONSULTI_ORE_PRESA_IN_CARICO
    ore torna INVIATA, con traccia nell'audit, e il refertatore riceve
-   l'avviso del rilascio.
+   l'avviso del rilascio. Non e' fermo il caso che aspetta il collega
+   (integrazione aperta), e quando i file arrivano le ore ripartono da li':
+   rilasciarlo chiuderebbe il caricamento a integrazione ancora aperta.
 
 2. **Sollecito a meta' tempo.** Per ogni caso INVIATA o PRESA_IN_CARICO,
    passata la meta' del tempo di risposta (`regole.ore_risposta`: 4 ore per un
@@ -22,10 +24,11 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from consulti import regole
-from consulti.models import Richiesta, StatoRichiesta
+from consulti.models import Integrazione, Richiesta, StatoRichiesta
 
 
 def sollecito_gia_partito(richiesta):
@@ -48,7 +51,12 @@ class Command(BaseCommand):
     def _rilascia(self, ore, prova):
         from notifiche.servizi import avvisa_presa_rilasciata
         soglia = timezone.now() - timedelta(hours=ore)
-        ferme = Richiesta.objects.filter(stato=StatoRichiesta.PRESA_IN_CARICO, presa_in_carico_il__lt=soglia)
+        # Aspetta il collega (aperta) o ha appena ricevuto i suoi file (evasa dopo la soglia).
+        in_attesa = Integrazione.objects.filter(richiesta=OuterRef('pk')).filter(
+            Q(evasa_il__isnull=True) | Q(evasa_il__gte=soglia))
+        ferme = (Richiesta.objects
+                 .filter(stato=StatoRichiesta.PRESA_IN_CARICO, presa_in_carico_il__lt=soglia)
+                 .exclude(Exists(in_attesa)))
         fatte = set()
         if not ferme.exists():
             self.stdout.write(f'Nessuna presa in carico ferma da oltre {ore} ore.')

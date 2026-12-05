@@ -77,3 +77,34 @@ def test_rilascio_delle_prese_in_carico_scadute(caso_in_carico, settings):
     assert not InvioEmail.objects.filter(tipo=TipoInvio.SOLLECITO).exists()
 
 
+
+
+# ── Rilascio e integrazioni (bug trovato all'audit TC3-00, 5/12/2026) ───────
+# Il caso preso in carico che aspetta i file del collega non e' «fermo»: se
+# tornasse INVIATA, `apre_al_caricamento` diventerebbe falso, il collega non
+# potrebbe piu' caricare e l'integrazione resterebbe aperta per sempre.
+
+def test_rilascio_risparmia_il_caso_con_integrazione_aperta(caso_in_carico, mondo, settings):
+    settings.CONSULTI_ORE_PRESA_IN_CARICO = 24
+    caso_in_carico.chiedi_integrazione('Serve il transmitralico.', mondo.ref.user)
+    _indietro(caso_in_carico, 30, 'presa_in_carico_il')
+    _sorveglia()
+    caso_in_carico.refresh_from_db()
+    assert caso_in_carico.stato == StatoRichiesta.PRESA_IN_CARICO
+    assert caso_in_carico.apre_al_caricamento
+    assert not caso_in_carico.audit.filter(azione='RILASCIATA').exists()
+    assert not InvioEmail.objects.filter(tipo=TipoInvio.RILASCIO).exists()
+
+
+def test_rilascio_conta_le_ore_da_quando_l_integrazione_e_arrivata(caso_in_carico, mondo, settings):
+    settings.CONSULTI_ORE_PRESA_IN_CARICO = 24
+    caso_in_carico.chiedi_integrazione('Serve il transmitralico.', mondo.ref.user)
+    _indietro(caso_in_carico, 30, 'presa_in_carico_il')
+    caso_in_carico.evadi_integrazioni(mondo.richiedente.user)
+    _sorveglia()                                      # i file sono appena arrivati: l'esperto ha 24 h
+    caso_in_carico.refresh_from_db()
+    assert caso_in_carico.stato == StatoRichiesta.PRESA_IN_CARICO
+    with mock.patch('django.utils.timezone.now', return_value=timezone.now() + timedelta(hours=25)):
+        _sorveglia()
+    caso_in_carico.refresh_from_db()
+    assert caso_in_carico.stato == StatoRichiesta.INVIATA

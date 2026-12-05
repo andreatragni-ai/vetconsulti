@@ -5,7 +5,8 @@ Zona unica in cima al passo 3 dell'eco: la cartella intera dell'esame
 cartella» (webkitdirectory); «Scegli i file» vale ovunque e su iPad/iPhone
 (dove i browser non aprono cartelle) e' l'unico pulsante. File di sistema e
 formati inutili si scartano e si dice quanti. Ogni file parte con la sua
-miniatura; alla fine parte lo smistamento automatico.
+miniatura; alla fine parte lo smistamento (dal 5/12/2026 senza AI: mette a
+posto il PDF, i filmati restano fra gli extra finche' non li si trascina).
 Senza JavaScript restano le zone riga per riga qui sotto.
 Contesto: richiesta, n_file_eco, max_clip.
 {% endcomment %}
@@ -20,7 +21,7 @@ Contesto: richiesta, n_file_eco, max_clip.
         <span class="solo-mouse" data-testo-mouse>Trascina qui la cartella dell'esame, oppure scegli i file</span>
         <span class="solo-tocco">Tocca «Scegli i file» e prendi tutti i file dell'esame (dall'app File o da Foto)</span>
       </span>
-      <span class="sottotesto">Referto in PDF, filmati (MP4, MOV, AVI) e immagini (JPG, PNG), tutti insieme: li mettiamo noi nelle righe, tu controlli e confermi.</span>
+      <span class="sottotesto">PDF delle misure, filmati (MP4, MOV, AVI) e immagini (JPG, PNG), tutti insieme. Poi trascini ogni filmato sulla sua riga; quelli senza riga restano come extra, e il {{ richiesta.lessico.ruolo }} li vede lo stesso.</span>
       <span class="cartella-pulsanti">
         <label class="cta" data-solo-cartella>
           <input type="file" class="visually-hidden" webkitdirectory directory multiple data-input-cartella>
@@ -43,5 +44,4 @@ Contesto: richiesta, n_file_eco, max_clip.
     </div>
     <div class="zona-carica-stato" aria-live="polite" data-stato></div>
   </div>
-  <p class="small text-muted mt-2 mb-0"><i class="bi bi-printer me-1" aria-hidden="true"></i>Se acquisisci nell'ordine del <a href="{% url 'eco:protocollo' %}" target="_blank" rel="noopener">protocollo stampabile</a>, lo smistamento automatico e' piu' preciso.</p>
 </div></div>

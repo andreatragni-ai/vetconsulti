@@ -207,7 +207,10 @@ CONSULTI_DETTATURA_TIMEOUT = float(os.environ.get('CONSULTI_DETTATURA_TIMEOUT', 
 # ANTHROPIC_API_KEY (ambiente; MAI nel repo). Senza chiave, o con
 # CONSULTI_SMISTAMENTO_AI=False, lo smistamento si ferma a formato e colore
 # e le righe le sceglie chi carica.
-CONSULTI_SMISTAMENTO_AI = os.environ.get('CONSULTI_SMISTAMENTO_AI', 'True') == 'True'
+# SPENTO di serie dal 5/12/2026 (deciso il 15/11, SPEC_teleconsulto_v3): con
+# tre filmati suggeriti chi carica sa dove vanno, e il codice resta per
+# riaccenderlo se un giorno si misura che serve.
+CONSULTI_SMISTAMENTO_AI = os.environ.get('CONSULTI_SMISTAMENTO_AI', 'False') == 'True'
 # Modello con visione: Claude Opus 5. Misure e costi per esame sul banco di
 # prova: `manage.py valuta_smistamento` (docstring del comando e docs/BACKLOG.md).
 CONSULTI_MODELLO_SMISTAMENTO = os.environ.get('CONSULTI_MODELLO_SMISTAMENTO', 'claude-opus-5')

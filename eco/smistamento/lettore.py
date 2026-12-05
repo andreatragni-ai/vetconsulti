@@ -391,7 +391,7 @@ def da_settings():
     spento (CONSULTI_SMISTAMENTO_AI = False)."""
     from django.conf import settings
     from . import esemplari as modulo_esemplari
-    if not getattr(settings, 'CONSULTI_SMISTAMENTO_AI', True):
+    if not getattr(settings, 'CONSULTI_SMISTAMENTO_AI', False):
         return None
     return LettoreClaude(
         settings.CONSULTI_MODELLO_SMISTAMENTO,

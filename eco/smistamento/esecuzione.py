@@ -50,7 +50,7 @@ def avvia(richiesta, utente):
     if gia is not None:
         return gia
     tavolo.assicura_proposte(richiesta)
-    ai = getattr(settings, 'CONSULTI_SMISTAMENTO_AI', True)
+    ai = getattr(settings, 'CONSULTI_SMISTAMENTO_AI', False)
     s = Smistamento.objects.create(
         richiesta=richiesta, avviato_da=utente, n_file=richiesta.proposte_smistamento.count(),
         modello=settings.CONSULTI_MODELLO_SMISTAMENTO if ai else '')

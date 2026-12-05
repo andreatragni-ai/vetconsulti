@@ -24,8 +24,12 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
 {% if integrazione_aperta %}
 <div class="alert alert-warning">
   <i class="bi bi-envelope-paper me-1" aria-hidden="true"></i>
-  <strong>{{ richiesta.refertatore }} ha chiesto delle integrazioni:</strong> «{{ integrazione_aperta.testo }}»<br>
-  Aggiungi qui i file che mancano — il caso resta dove si trova — e poi premi «Ho caricato le integrazioni».
+  <strong>{{ richiesta.refertatore }} ha chiesto delle integrazioni:</strong>
+  {% with chieste=integrazione_aperta.righe.all %}
+  {% if chieste %}<ul class="mb-1 mt-1">{% for r in chieste %}<li><a href="#proiezione_{{ r.proiezione_id }}">{% if r.testo %}Altro: {{ r.testo }}{% else %}{{ r.proiezione.nome }}{% endif %}</a></li>{% endfor %}</ul>{% endif %}
+  {% if integrazione_aperta.note %}«{{ integrazione_aperta.note|linebreaksbr }}»<br>{% endif %}
+  {% if chieste %}Carica i file nelle righe qui sotto{% else %}Aggiungi qui i file che mancano{% endif %} — il caso resta dove si trova — e poi premi «Ho caricato le integrazioni».
+  {% endwith %}
 </div>
 {% endif %}
 {% include "consulti/percorso/_testata.html" %}
@@ -55,7 +59,7 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
     <div class="ovic-card"><div class="card-header-ovic">{% if richiesta.tipo_esame == 'ECO' %}Cosa e' suggerito{% else %}Cosa serve per inviare{% endif %}</div><div class="card-body-ovic">
       <details class="elenco-controllo" open>
         <summary class="contatore-obbligatori">
-          {% if richiesta.tipo_esame == 'ECO' %}{{ fatti }} di {{ totale }} di base{% if righe_aggiunte %} · +{{ righe_aggiunte|length }} aggiunt{{ righe_aggiunte|length|pluralize:"a,e" }}{% endif %}{% else %}{{ fatti }} di {{ totale }} caricat{{ totale|pluralize:"o,i" }}{% endif %}
+          {% if richiesta.tipo_esame == 'ECO' %}{{ fatti }} di {{ totale }} di base{% if n_righe_chieste %} · {{ n_righe_chieste }} chiest{{ n_righe_chieste|pluralize:"a,e" }} dal consulente{% endif %}{% if n_righe_mie %} · +{{ n_righe_mie }} aggiunt{{ n_righe_mie|pluralize:"a,e" }}{% endif %}{% else %}{{ fatti }} di {{ totale }} caricat{{ totale|pluralize:"o,i" }}{% endif %}
           <div class="progress" role="progressbar" aria-label="Elementi caricati" aria-valuemin="0" aria-valuemax="{{ totale }}" aria-valuenow="{{ fatti }}">
             <div class="progress-bar bg-success" style="width: {% widthratio fatti totale 100 %}%"></div>
           </div>
@@ -72,7 +76,7 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
         </ul>
         {% endfor %}
         {% if righe_aggiunte %}
-        <div class="lista-controllo-gruppo"><span>Aggiunte da te</span><span>{{ n_aggiunte_piene }}/{{ righe_aggiunte|length }}</span></div>
+        <div class="lista-controllo-gruppo"><span>{% if n_righe_mie %}Aggiunte{% else %}Chieste dal consulente{% endif %}</span><span>{{ n_aggiunte_piene }}/{{ righe_aggiunte|length }}</span></div>
         <ul class="lista-controllo">
           {% for r in righe_aggiunte %}{% with piena=r.posto|default:r.fatta %}
           <li class="{% if piena %}fatto{% else %}da-fare{% endif %}">
@@ -152,12 +156,16 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
 
     <div class="ovic-card" id="proiezioni">
       <div class="card-header-ovic d-flex justify-content-between"><span>Proiezioni</span>
-        <span class="conteggio">{{ righe_base|length }} di base{% if righe_aggiunte %} · +{{ righe_aggiunte|length }} aggiunt{{ righe_aggiunte|length|pluralize:"a,e" }}{% endif %}</span></div>
+        <span class="conteggio">{{ righe_base|length }} di base{% if n_righe_chieste %} · {{ n_righe_chieste }} chiest{{ n_righe_chieste|pluralize:"a,e" }} dal consulente{% endif %}{% if n_righe_mie %} · +{{ n_righe_mie }} aggiunt{{ n_righe_mie|pluralize:"a,e" }}{% endif %}</span></div>
       <div class="card-body-ovic">
         {% for riga in righe_base %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endfor %}
-        {% if righe_aggiunte %}
+        {% if n_righe_chieste %}
+        <div class="sezione-sottotitolo mt-3" id="righe-chieste">Chieste dal consulente</div>
+        {% for riga in righe_aggiunte %}{% if riga.chiesta %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endif %}{% endfor %}
+        {% endif %}
+        {% if n_righe_mie %}
         <div class="sezione-sottotitolo mt-3">Aggiunte da te</div>
-        {% for riga in righe_aggiunte %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endfor %}
+        {% for riga in righe_aggiunte %}{% if not riga.chiesta %}{% include "consulti/percorso/_riga_proiezione.html" %}{% endif %}{% endfor %}
         {% endif %}
         {% include "consulti/percorso/_aggiungi_proiezione.html" %}
       </div>

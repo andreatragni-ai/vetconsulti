@@ -15,7 +15,7 @@ Una riga aggiunta dal collega (`riga.aggiunta`, eco/righe.py) ha il bollino
 (filmato libero) ha per nome il suo testo, che vale anche da nota.
 {% endcomment %}
 {% with p=riga.proiezione chiusa=riga.posto|default:riga.fatta %}
-<div class="riga-proiezione{% if riga.fatta %} fatta{% endif %}{% if riga.in_aggiunte %} riga-aggiunta{% endif %}{% if tavolo and not riga.posto and p.obbligatoria %} vuota-obbligatoria{% endif %}" id="proiezione_{{ p.pk }}"
+<div class="riga-proiezione{% if riga.fatta %} fatta{% endif %}{% if riga.in_aggiunte or riga.chiesta %} riga-aggiunta{% endif %}{% if tavolo and not riga.posto and p.obbligatoria %} vuota-obbligatoria{% endif %}" id="proiezione_{{ p.pk }}"
      {% if tavolo %}data-destinazione="proiezione:{{ p.pk }}"{% endif %}>
   <div class="riferimento-galleria" data-galleria="{{ p.nome }}">
     {% if riga.prima %}
@@ -40,9 +40,9 @@ Una riga aggiunta dal collega (`riga.aggiunta`, eco/righe.py) ha il bollino
   <div class="testa-riga">
     <h6 class="nome-proiezione">{% if riga.fatta %}<i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i><span class="visually-hidden">Caricata: </span>{% endif %}{{ riga.titolo|default:p.nome }}</h6>
     <div class="dati">
-      {% if p.obbligatoria %}<span class="pill-stato pill-stato--corso">Suggerita</span>{% elif riga.aggiunta %}<span class="pill-stato pill-aggiunta">Aggiunta da te</span>{% else %}<span class="pill-stato">Facoltativa</span>{% endif %}
+      {% if riga.chiesta %}<span class="pill-stato pill-chiesta">Chiesta dal consulente</span>{% elif p.obbligatoria %}<span class="pill-stato pill-stato--corso">Suggerita</span>{% elif riga.aggiunta %}<span class="pill-stato pill-aggiunta">Aggiunta da te</span>{% else %}<span class="pill-stato">Facoltativa</span>{% endif %}
       <span><i class="bi bi-{{ riga.icona_atteso }} me-1" aria-hidden="true"></i>{{ riga.atteso }}</span>
-      {% if riga.aggiunta and not riga.posto and not riga.fatta %}
+      {% if riga.aggiunta and not riga.chiesta and not riga.posto and not riga.fatta %}
       <form method="post" action="{% url 'consulti:riga_togli' richiesta.pk %}" class="d-inline">{% csrf_token %}
         <input type="hidden" name="proiezione" value="{{ p.pk }}">
         <button type="submit" class="btn btn-link link-danger p-0 togli-riga"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Togli la riga</button>

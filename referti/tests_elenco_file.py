@@ -87,7 +87,8 @@ def test_miniature_per_le_immagini_icone_per_filmati_e_pdf(eco_inviata):
     assert immagine['miniatura'] == reverse('scarica_allegato', args=[immagine['allegato'].pk]) + '?inline=1'
     assert voci['pd_clip1.mp4']['miniatura'] is None and voci['pd_clip1.mp4']['filmato']
     assert voci['referto.pdf']['miniatura'] is None and voci['referto.pdf']['genere'] == 'pdf'
-    assert voci['libero.mp4']['nota'] == 'jet?' and voci['pd_img.png']['proiezione'] == 'LA/Ao'
+    # Un filmato libero e' una riga «Altro»: il nome e' la sua nota.
+    assert voci['libero.mp4']['proiezione'] == 'Altro: jet?' and voci['pd_img.png']['proiezione'] == 'LA/Ao'
 
 
 def test_pagina_del_refertatore_nell_ordine_del_catalogo(client, mondo, eco_inviata):
@@ -99,7 +100,7 @@ def test_pagina_del_refertatore_nell_ordine_del_catalogo(client, mondo, eco_invi
                                           'Parasternale sinistra, apicale e craniale', 'Filmati liberi', 'Altri file']
     nomi = re.findall(r'<span class="nome">([^<]+)</span>', elenco)
     assert nomi == ['Referto ecografo (PDF)', '4 camere B-mode', '4 camere color', 'LA/Ao', 'LVOT pulsato',
-                    'Apicale 4 camere', 'Transmitralico pulsato', 'Filmato libero 1', 'Altro']
+                    'Apicale 4 camere', 'Transmitralico pulsato', 'Altro: jet?', 'Altro']
     assert elenco.count('<img src=') == 3 and elenco.count('bi-camera-reels') == 4
     assert elenco.count('bi-file-earmark-pdf') == 1
     # Aperto all'arrivo: il referto dell'ecografo, e l'anteprima grande resta.

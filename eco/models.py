@@ -154,9 +154,15 @@ class RigaAggiunta(models.Model):
 
     Una voce del catalogo, oppure «Altro»: un filmato libero (`libera=True`,
     il primo non ancora usato in questa richiesta) con `testo` = cosa mostra.
-    Si toglie solo finche' e' vuota."""
+    Si toglie solo finche' e' vuota.
+
+    Con `integrazione` la riga l'ha chiesta il consulente («+ Chiedi un'altra
+    proiezione», eco/righe.py: chiedi): il collega la trova da riempire e non
+    la puo' togliere."""
 
     richiesta = models.ForeignKey(Richiesta, on_delete=models.CASCADE, related_name='righe_aggiunte')
+    integrazione = models.ForeignKey('consulti.Integrazione', on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name='righe')
     proiezione = models.ForeignKey(ProiezioneCatalogo, on_delete=models.PROTECT, related_name='+')
     testo = models.CharField(max_length=200, blank=True, help_text='Solo per «Altro»: cosa mostra.')
     aggiunta_il = models.DateTimeField(auto_now_add=True)

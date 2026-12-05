@@ -32,6 +32,7 @@ from consulti.motivi import FRASI_DECLINA
 from consulti.permessi import (caso_del_refertatore, e_refertatore_assegnato, e_richiedente,
                                puo_leggere_referto, registra_accesso_staff, registra_accesso_storico)
 from consulti.racconto import racconta
+from core.tipi import TipoEsame
 from core.views_media import consegna
 from . import pdf
 from .blocchi import classificazione_leggibile
@@ -46,10 +47,22 @@ def _voci_visore(richiesta):
     finestra acustica (consulti/elenco_file.py). Il primo PDF (il referto
     dell'ecografo, il tracciato ECG, il referto Holter) o, se manca, il primo
     file e' quello aperto all'arrivo."""
-    gruppi = gruppi_file(richiesta)
+    gruppi = gruppi_file(richiesta, con_chieste=True)
     voci = [v for g in gruppi for v in g['voci']]
     iniziale = next((v for v in voci if v['genere'] == 'pdf'), voci[0] if voci else None)
     return gruppi, voci, iniziale
+
+
+def _chiedi_proiezioni(richiesta):
+    """«+ Chiedi un'altra proiezione» (solo eco, finche' si decide o si
+    referta): le voci del catalogo che il caso non ha ancora e l'id del
+    pannello che il «+» sotto le miniature apre."""
+    pannelli = {StatoRichiesta.INVIATA: 'prendi-con-riserva', StatoRichiesta.PRESA_IN_CARICO: 'chiedi-integrazioni'}
+    if richiesta.tipo_esame != TipoEsame.ECO or richiesta.stato not in pannelli:
+        return {}
+    from eco import righe
+    return {'voci_da_chiedere': righe.da_chiedere(richiesta),
+            'puo_chiedere_proiezioni': pannelli[richiesta.stato]}
 
 
 def _frasi_declina(refertatore):
@@ -108,6 +121,7 @@ def refertazione(request, pk):
         'consigliati_totali': len(consigliati),
         'url_prendi': reverse('consulti:prendi_in_carico', args=[richiesta.pk]),
         'url_integrazione': reverse('consulti:chiedi_integrazione', args=[richiesta.pk]),
+        **_chiedi_proiezioni(richiesta),
         # Gli altri casi dello stesso paziente, anche di colleghi: i referti
         # firmati si aprono, le pagine dei casi no (consulti/anagrafica.py).
         'storico': anagrafica.storico_per(request.user, richiesta),

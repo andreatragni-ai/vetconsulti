@@ -21,9 +21,12 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   TC3-01 «aggiungere» (branch `feat/passo3-aggiungi-proiezione`): passo 3
   con le 3 di base, «+ Aggiungi un'altra proiezione» (catalogo con ricerca,
   «Altro» con il testo), anteprime in loop, «Sposta in…» solo sulle righe
-  visibili. Prossimo: «+ Chiedi un'altra proiezione» del consulente, TC3-02,
-  TC3-03.
-  Sul server, al prossimo deploy: `migrate` (eco 0005) e
+  visibili. «+ Chiedi un'altra proiezione» del consulente (branch
+  `feat/chiedi-proiezione`): le righe chieste stanno nell'integrazione
+  (RigaAggiunta.integrazione), il collega le trova nel passo 3 e non le
+  toglie, il consulente le vede «in attesa» nel visore; anche con la
+  riserva. Prossimo: TC3-02, TC3-03.
+  Sul server, al prossimo deploy: `migrate` (eco 0005 e 0006) e
   `carica_catalogo_eco` (istruzioni a 3-4 s, LIBERO_3...6),
   `CONSULTI_SMISTAMENTO_AI=False` in `/etc/consulti/env`, la riga
   `converti_clip` nel crontab (deploy/INSTALLAZIONE.md, sezione Cron).

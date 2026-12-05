@@ -330,18 +330,25 @@ def _righe_eco(richiesta, per_proiezione):
     from eco import righe
     base, aggiunte = righe.visibili(richiesta)
     righe_base = [_riga_proiezione(p, per_proiezione.get(p.id, [])) for p in base]
+    # Le righe chieste dal consulente (RigaAggiunta con integrazione, anche una
+    # di base): «Chiesta dal consulente», non si tolgono, vengono per prime.
+    chieste = set(richiesta.righe_aggiunte.filter(integrazione__isnull=False).values_list('proiezione_id', flat=True))
     righe_aggiunte = []
     for p, aggiunta in aggiunte:
         r = _riga_proiezione(p, per_proiezione.get(p.id, []))
         testo = aggiunta.testo if aggiunta else ''
-        r.update({'aggiunta': aggiunta, 'in_aggiunte': True, 'testo_altro': testo,
+        r.update({'aggiunta': aggiunta, 'in_aggiunte': True, 'testo_altro': testo, 'chiesta': p.id in chieste,
                   # «Cosa mostra» si chiede solo a un filmato libero senza testo.
                   'chiede_nota': p.libera and not testo,
                   'titolo': (f'Altro: {testo}' if testo else 'Altro') if p.libera else p.nome})
         righe_aggiunte.append(r)
+    righe_aggiunte.sort(key=lambda r: not r['chiesta'])  # stabile: dentro, l'ordine di prima
     for r in righe_base:
         r['titolo'] = r['proiezione'].nome
+        r['chiesta'] = r['proiezione'].id in chieste
+    n_chieste = sum(1 for r in righe_aggiunte if r['chiesta'])
     return {'righe_base': righe_base, 'righe_aggiunte': righe_aggiunte,
+            'n_righe_chieste': n_chieste, 'n_righe_mie': len(righe_aggiunte) - n_chieste,
             'voci_da_aggiungere': righe.da_aggiungere(richiesta),
             # I nomi dei filmati di base per l'avviso in cima (_che_serve_eco.html):
             # dal catalogo, non scritti a mano in un template.

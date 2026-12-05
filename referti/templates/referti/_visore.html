@@ -15,6 +15,12 @@ schermo stretto tornano una sopra l'altra, scena prima. I file si scorrono
 anche con le frecce della tastiera e con i due bottoni sulla scena: il
 contatore «7 di 26» dice a che punto sei.
 
+Per l'eco, sotto le schede di ogni finestra, le righe chieste al collega
+e ancora vuote (`g.chieste`, consulti/elenco_file.py); in fondo alla colonna
+«+ Chiedi un'altra proiezione» (resta in vista mentre l'elenco scorre): apre
+il pannello delle integrazioni a destra, `puo_chiedere_proiezioni` = id del
+<details> da aprire.
+
 Ogni scheda ha una miniatura (le immagini: il file stesso, piccolo e
 caricato solo quando si vede) o un'icona (filmati, PDF, altro).
 I file passano SEMPRE da scarica_allegato (mai statici): ?inline=1 li mostra
@@ -48,7 +54,7 @@ non parte finche' non la si guarda.
     <div class="visore-elenco">
       {% for g in gruppi_visore %}
       <div class="visore-blocco{% if g.chiave %} blocco-{{ g.chiave }}{% endif %}{% if not g.etichetta %} senza-titolo{% endif %}">
-      {% if g.etichetta %}<div class="visore-gruppo" id="visore-gruppo-{{ forloop.counter }}">{{ g.etichetta }} <span class="conta">{{ g.voci|length }}</span></div>{% endif %}
+      {% if g.etichetta %}<div class="visore-gruppo" id="visore-gruppo-{{ forloop.counter }}">{{ g.etichetta }}{% if g.voci %} <span class="conta">{{ g.voci|length }}</span>{% endif %}</div>{% endif %}
       <div class="visore-schede" role="tablist"{% if g.etichetta %} aria-labelledby="visore-gruppo-{{ forloop.counter }}"{% else %} aria-label="Allegati del caso"{% endif %}>
         {% for v in g.voci %}
         <button type="button" role="tab" data-visore="vis-{{ v.allegato.pk }}"
@@ -62,9 +68,19 @@ non parte finche' non la si guarda.
           </span>
         </button>
         {% endfor %}
+        {% for nome in g.chieste %}
+        <div class="visore-scheda chiesta" title="Chiesta al collega">
+          <span class="miniatura" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
+          <span class="testo"><span class="nome">{{ nome }}</span><span class="tipo">Chiesta · in attesa del collega</span></span>
+        </div>
+        {% endfor %}
       </div>
       </div>{# /visore-blocco #}
       {% endfor %}
+      {% if puo_chiedere_proiezioni %}
+      <button type="button" class="chiedi-proiezione" data-chiedi-proiezione="{{ puo_chiedere_proiezioni }}">
+        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Chiedi un'altra proiezione</button>
+      {% endif %}
     </div>
     </div>
     <div class="d-flex justify-content-between flex-wrap gap-2 small mt-2">

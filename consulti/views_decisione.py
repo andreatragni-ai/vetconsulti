@@ -81,7 +81,8 @@ def prendi_in_carico(request, pk):
     try:
         integrazione = richiesta.prendi_in_carico(
             request.user.refertatore, request.user, riserva=riserva,
-            motivo_riserva=form.cleaned_data['testo'] if riserva else '')
+            motivo_riserva=form.cleaned_data['testo'] if riserva else '',
+            proiezioni=form.proiezioni if riserva else (), altri=form.altri if riserva else ())
     except TransizioneNonValida as e:
         messages.error(request, str(e))
         return redirect('referti:refertazione', pk=pk)
@@ -106,7 +107,8 @@ def chiedi_integrazione(request, pk):
         messages.error(request, f'Richiesta di integrazioni: {errori}')
         return redirect('referti:refertazione', pk=pk)
     try:
-        integrazione = richiesta.chiedi_integrazione(form.cleaned_data['testo'], request.user)
+        integrazione = richiesta.chiedi_integrazione(form.cleaned_data['testo'], request.user,
+                                                     proiezioni=form.proiezioni, altri=form.altri)
     except TransizioneNonValida as e:
         messages.error(request, str(e))
         return redirect('referti:refertazione', pk=pk)

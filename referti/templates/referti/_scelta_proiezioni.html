@@ -1,0 +1,36 @@
+{% comment %}
+«+ Chiedi un'altra proiezione»: dentro il form d'integrazione del consulente
+(_form_integrazione.html), le voci del catalogo che il caso non ha ancora,
+per finestra, con la prima immagine di riferimento e una casella da
+spuntare (`proiezione`, ripetuto). «Altro» e' un testo (`altro`): senza JS
+se ne manda uno; con JS (static/consulti/js/chiedi_proiezione.js) «+ Altro»
+lo mette fra le scelte e se ne possono aggiungere altri. Ricerca e
+etichette delle scelte sono solo JS. Contesto: voci_da_chiedere (eco/righe.py:
+da_aggiungere), campo_id.
+{% endcomment %}
+<div class="scelta-proiezioni" data-scelta-proiezioni>
+  <div class="form-label mb-0">Proiezioni da aggiungere al caso</div>
+  <div class="form-text mt-0">Il collega le ritrova come righe da riempire nel passo 3; tu ritrovi i file a sinistra, al loro posto.</div>
+  <div class="scelte" data-scelte aria-live="polite"></div>
+  <input type="search" class="form-control form-control-sm" data-cerca-proiezione
+         placeholder="Cerca: doppler, apicale, efflusso…" aria-label="Cerca una proiezione">
+  <div class="scelta-catalogo">
+    {% for g in voci_da_chiedere %}
+    <div class="scelta-gruppo" data-gruppo>{{ g.etichetta }}</div>
+    {% for p in g.voci %}
+    <label class="scelta-voce" data-voce="{{ p.nome|lower }} {{ g.etichetta|lower }}">
+      <input type="checkbox" class="form-check-input" name="proiezione" value="{{ p.pk }}" data-nome="{{ p.nome }}">
+      {% with im=p.immagini.all.0 %}{% if im %}<img src="{% url 'immagine_riferimento' im.pk %}" alt="" loading="lazy">{% else %}<span class="scelta-senza" aria-hidden="true"><i class="bi bi-image"></i></span>{% endif %}{% endwith %}
+      <span>{{ p.nome }}</span>
+    </label>
+    {% endfor %}
+    {% endfor %}
+    <p class="small text-muted my-2" data-cerca-vuoto hidden>Nessuna proiezione con queste parole: usa «Altro».</p>
+  </div>
+  <div class="altro-riga">
+    <input type="text" name="altro" class="form-control form-control-sm" maxlength="200" data-altro
+           placeholder="Altro: cosa vuoi vedere (es. vena cava caudale)" aria-label="Altro: cosa vuoi vedere">
+    <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-aggiungi-altro hidden>
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Altro</button>
+  </div>
+</div>

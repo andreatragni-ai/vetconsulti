@@ -214,16 +214,18 @@ class Richiesta(models.Model):
         from . import anagrafica
         anagrafica.registra(self)
 
-    def prendi_in_carico(self, refertatore, utente=None, riserva=False, motivo_riserva=''):
+    def prendi_in_carico(self, refertatore, utente=None, riserva=False, motivo_riserva='',
+                         proiezioni=(), altri=()):
         """`riserva=True`: l'esperto accetta un esame che non e' completo e
-        dice cosa gli serve (`motivo_riserva`, obbligatorio). Il caso resta
-        suo, segnato «con riserva», e nasce un'Integrazione aperta che
-        riapre il caricamento al richiedente."""
+        dice cosa gli serve (`motivo_riserva`, oppure le proiezioni da
+        aggiungere: vedi chiedi_integrazione). Il caso resta suo, segnato
+        «con riserva», e nasce un'Integrazione aperta che riapre il
+        caricamento al richiedente."""
         self._pretendi_stato(StatoRichiesta.INVIATA)
         if not refertatore.referta(self.tipo_esame):
             raise TransizioneNonValida(
                 f'{refertatore} non e\' referente per {self.get_tipo_esame_display()}.')
-        if riserva and not (motivo_riserva or '').strip():
+        if riserva and not (motivo_riserva or '').strip() and not proiezioni and not any(altri):
             raise TransizioneNonValida(
                 'Per accettare con riserva scrivi cosa manca o cosa rifare: lo legge chi ha chiesto.')
         self.refertatore = refertatore
@@ -234,21 +236,43 @@ class Richiesta(models.Model):
         self.registra('PRESA_IN_CARICO', utente or refertatore.user,
                       refertatore=refertatore.id, riserva=bool(riserva))
         if riserva:
-            return self.chiedi_integrazione(motivo_riserva, utente or refertatore.user)
+            return self.chiedi_integrazione(motivo_riserva, utente or refertatore.user,
+                                            proiezioni=proiezioni, altri=altri)
         return None
 
     # ── Integrazioni: cosa l'esperto chiede in piu' ──────────────────
 
-    def chiedi_integrazione(self, testo, utente=None):
+    def chiedi_integrazione(self, testo, utente=None, proiezioni=(), altri=()):
         """L'esperto chiede altri file o un esame rifatto. Finche' e' aperta,
-        il richiedente puo' caricare sul caso gia' inviato (`apre_al_caricamento`)."""
+        il richiedente puo' caricare sul caso gia' inviato (`apre_al_caricamento`).
+
+        Per l'eco puo' chiedere anche delle righe (eco/righe.py: chiedi):
+        `proiezioni` id del catalogo, `altri` testi «Altro». Il testo allora
+        e' facoltativo: l'integrazione elenca le righe e poi le note."""
         self._pretendi_stato(StatoRichiesta.PRESA_IN_CARICO)
         testo = (testo or '').strip()
-        if not testo:
+        altri = [a.strip() for a in altri if (a or '').strip()]
+        chiede_righe = bool(proiezioni or altri) and self.tipo_esame == TipoEsame.ECO
+        if not testo and not chiede_righe:
             raise TransizioneNonValida('Scrivi che cosa serve: la frase arriva a chi ha chiesto il consulto.')
-        integrazione = Integrazione.objects.create(richiesta=self, testo=testo,
-                                                   chiesta_da=self.refertatore)
-        self.registra('INTEGRAZIONE_CHIESTA', utente, integrazione=integrazione.id, testo=testo[:300])
+        from django.db import transaction
+        with transaction.atomic():
+            integrazione = Integrazione.objects.create(richiesta=self, testo=testo or '-',
+                                                       chiesta_da=self.refertatore)
+            if chiede_righe:
+                from eco import righe
+                try:
+                    nomi = righe.chiedi(self, integrazione, utente, proiezioni, altri)
+                except righe.RigaNonValida as e:
+                    raise TransizioneNonValida(str(e))
+                if nomi:
+                    elenco = Integrazione.PREFISSO_RIGHE + '; '.join(nomi) + '.'
+                    integrazione.testo = f'{elenco}\n{testo}' if testo else elenco
+                    integrazione.save(update_fields=['testo'])
+                elif not testo:
+                    raise TransizioneNonValida('Le proiezioni scelte ci sono gia\' nel caso: scrivi cosa serve.')
+        self.registra('INTEGRAZIONE_CHIESTA', utente, integrazione=integrazione.id,
+                      testo=integrazione.testo[:300])
         return integrazione
 
     def integrazione_aperta(self):
@@ -719,6 +743,17 @@ class Integrazione(models.Model):
     def __str__(self):
         stato = 'aperta' if self.evasa_il is None else 'evasa'
         return f'{self.richiesta.codice} — integrazione {stato} del {self.chiesta_il:%d/%m/%Y}'
+
+    PREFISSO_RIGHE = 'Proiezioni da aggiungere: '
+
+    @property
+    def note(self):
+        """Il testo senza la riga che elenca le proiezioni chieste (quelle si
+        mostrano dalle righe, eco.models.RigaAggiunta.integrazione)."""
+        righe = self.testo.split('\n', 1)
+        if righe[0].startswith(self.PREFISSO_RIGHE):
+            return righe[1].strip() if len(righe) > 1 else ''
+        return '' if self.testo == '-' else self.testo
 
     @property
     def aperta(self):

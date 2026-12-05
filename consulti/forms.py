@@ -286,21 +286,36 @@ class EsameForm(forms.ModelForm):
 class IntegrazioneForm(forms.Form):
     """Cosa l'esperto chiede in piu': con la riserva all'accettazione, o
     durante la presa in carico. Lo legge il richiedente nell'email e sul
-    caso, e finche' non evade puo' caricare altri file."""
+    caso, e finche' non evade puo' caricare altri file.
+
+    Per l'eco porta anche le righe da aggiungere (`proiezione`, ripetuto, e
+    `altro`, ripetuto): con almeno una il testo diventa facoltativo."""
 
     testo = forms.CharField(
-        label='Cosa serve', widget=forms.Textarea(attrs={'rows': 3}), max_length=2000,
+        label='Cosa serve', widget=forms.Textarea(attrs={'rows': 3}), max_length=2000, required=False,
         help_text='Quali proiezioni mancano o vanno rifatte, e come. Lo legge chi ha chiesto il consulto.')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _bootstrap(self)
+        dati = self.data
+        self.proiezioni = []
+        for v in (dati.getlist('proiezione') if hasattr(dati, 'getlist') else []):
+            try:
+                self.proiezioni.append(int(v))
+            except (TypeError, ValueError):
+                continue
+        self.altri = [a.strip()[:200] for a in (dati.getlist('altro') if hasattr(dati, 'getlist') else [])
+                      if a.strip()]
 
-    def clean_testo(self):
-        testo = self.cleaned_data['testo'].strip()
-        if len(testo) < 3:
-            raise forms.ValidationError('Scrivi cosa serve: lo legge chi ha chiesto il consulto.')
-        return testo
+    def clean(self):
+        dati = super().clean()
+        testo = (dati.get('testo') or '').strip()
+        if not self.proiezioni and not self.altri and len(testo) < 3:
+            self.add_error('testo', 'Scrivi cosa serve, o scegli le proiezioni da aggiungere: '
+                                    'lo legge chi ha chiesto il consulto.')
+        dati['testo'] = testo
+        return dati
 
 
 class DeclinaForm(forms.Form):

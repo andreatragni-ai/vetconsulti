@@ -26,10 +26,10 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   (RigaAggiunta.integrazione), il collega le trova nel passo 3 e non le
   toglie, il consulente le vede «in attesa» nel visore; anche con la
   riserva. Prossimo: TC3-02, TC3-03.
-  Sul server, al prossimo deploy: `migrate` (eco 0005 e 0006) e
-  `carica_catalogo_eco` (istruzioni a 3-4 s, LIBERO_3...6),
-  `CONSULTI_SMISTAMENTO_AI=False` in `/etc/consulti/env`, la riga
-  `converti_clip` nel crontab (deploy/INSTALLAZIONE.md, sezione Cron).
+  Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
+  righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
+  minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di
+  Andre, come caso di prova della catena video.
   Dettaglio del **«+» delle proiezioni (29/11/2026, Andre durante la prova della
   demo)**: un componente solo, usato dai due lati. Apre l'elenco delle
   proiezioni del catalogo che ancora non ci sono (nome e definizione, a

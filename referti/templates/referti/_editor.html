@@ -13,7 +13,7 @@ data-rotta-firma dice al JS quale, per salvare prima di confermare.
       data-rotta-firma="{{ url_firma }}">{% csrf_token %}
   {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   {% if modo == "rettifica" %}{% include "_campo_form.html" with campo=form.motivo_rettifica %}{% endif %}
-  {# Le tre caselle si possono dettare: microfono del browser + «Ripulisci» (_campo_dettatura.html). #}
+  {# Le tre caselle si possono dettare con il microfono del browser (_campo_dettatura.html). #}
   {% include "_campo_dettatura.html" with campo=form.descrizione caso=richiesta.pk %}
   {% include "_campo_dettatura.html" with campo=form.conclusioni caso=richiesta.pk %}
   {% include "_campo_dettatura.html" with campo=form.raccomandazioni caso=richiesta.pk %}

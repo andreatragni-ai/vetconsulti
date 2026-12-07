@@ -238,7 +238,9 @@ def test_i_pulsanti_sono_nei_tre_campi_del_passo_due(client, bozza):
     risposta = client.get(reverse('consulti:passo_esame', args=[bozza.pk]))
     assert _campi_con_dettatura(risposta) == {'id_quesito', 'id_anamnesi', 'id_terapia'}
     testo = risposta.content.decode()
-    assert 'data-microfono' in testo and 'data-ripulisci' in testo and 'data-annulla' in testo
+    assert 'data-microfono' in testo
+    # «Ripulisci» tolto il 7/12/2026 (Andre): resta solo il microfono.
+    assert 'data-ripulisci' not in testo and 'data-annulla' not in testo and 'Ripulisci' not in testo
     assert 'consulti/js/dettatura.js' in testo
 
 
@@ -251,8 +253,3 @@ def test_i_pulsanti_sono_nelle_tre_caselle_del_referto(client, caso_in_carico, m
     assert 'consulti/js/dettatura.js' in risposta.content.decode()
 
 
-def test_senza_chiave_ai_resta_il_microfono_ma_non_ripulisci(client, bozza, settings):
-    settings.CONSULTI_DETTATURA_AI = False
-    testo = client.get(reverse('consulti:passo_esame', args=[bozza.pk])).content.decode()
-    assert 'data-microfono' in testo
-    assert 'data-ripulisci' not in testo

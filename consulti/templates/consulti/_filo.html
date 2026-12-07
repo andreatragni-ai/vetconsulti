@@ -1,0 +1,53 @@
+{% comment %}
+Il filo del caso (consulti/filo.py, TC3-06): fatti del caso in grigio,
+messaggi a fumetto, richieste di integrazione in giallo con «Carica i file»
+per chi ha chiesto. Sotto, il riquadro per scrivere. Per il consulente, con
+il caso preso in carico, la spunta «E' una richiesta di integrazione» (e per
+l'eco la scelta delle proiezioni, _scelta_proiezioni.html).
+Contesto: richiesta, filo, puo_scrivere, scrivi_a, consulente (bool),
+voci_da_chiedere (solo consulente, eco).
+{% endcomment %}
+<div class="ovic-card" id="messaggi"><div class="card-header-ovic">Messaggi</div><div class="card-body-ovic">
+  <div class="filo" data-filo>
+    {% for v in filo %}
+    {% if v.primo_nuovo %}<div class="nonletti">Nuovi</div>{% endif %}
+    {% if v.tipo == 'evento' %}
+    <div class="evento">{% if v.chi %}{{ v.chi }} {% endif %}{{ v.testo }} · {{ v.quando|date:"d/m H:i" }}</div>
+    {% elif v.tipo == 'integrazione' %}
+    <div class="msg integrazione">
+      <span class="titolo"><i class="bi bi-plus-square me-1"></i>Integrazione richiesta · {{ v.chi }}</span>
+      {{ v.testo|linebreaksbr }}
+      <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+        {% if v.aperta and not consulente and richiesta.apre_al_caricamento %}<a class="btn-nuova" href="{% url 'consulti:passo_carica' richiesta.pk %}"><i class="bi bi-plus-lg me-1"></i>Carica i file</a>
+        {% elif v.evasa_il %}<span class="small text-muted"><i class="bi bi-check2 me-1"></i>File caricati il {{ v.evasa_il|date:"d/m H:i" }}</span>
+        {% elif v.aperta %}<span class="small text-muted">In attesa dei file</span>{% endif %}
+        <span class="ora">{{ v.quando|date:"d/m H:i" }}</span>
+      </div>
+    </div>
+    {% else %}
+    <div class="msg {% if v.mio %}mio{% else %}altro{% endif %}"><span class="chi">{{ v.chi }}</span>{{ v.testo|linebreaksbr }}<span class="ora">{{ v.quando|date:"d/m H:i" }}</span></div>
+    {% endif %}
+    {% empty %}
+    <div class="evento">Ancora niente.</div>
+    {% endfor %}
+  </div>
+  {% if puo_scrivere %}
+  <form class="componi" method="post" action="{% url 'consulti:scrivi_messaggio' richiesta.pk %}">{% csrf_token %}
+    <label class="visually-hidden" for="testo-messaggio">Messaggio</label>
+    <textarea class="form-control" name="testo" id="testo-messaggio" rows="2" maxlength="4000"
+              placeholder="Scrivi{% if scrivi_a %} a {{ scrivi_a }}{% endif %}…"></textarea>
+    {% include "_dettatura_barra.html" with campo_id="testo-messaggio" caso=richiesta.pk %}
+    {% if consulente and richiesta.stato == 'PRESA_IN_CARICO' %}
+    <div class="form-check mt-2">
+      <input class="form-check-input" type="checkbox" name="integrazione" value="si" id="messaggio-integrazione" data-mostra="#messaggio-proiezioni">
+      <label class="form-check-label" for="messaggio-integrazione"><strong>E' una richiesta di integrazione</strong>: il caso diventa «Integrazione richiesta» e il collega puo' caricare file su questo caso.</label>
+    </div>
+    {% if voci_da_chiedere %}<div id="messaggio-proiezioni" class="mt-2" hidden>{% include "referti/_scelta_proiezioni.html" with campo_id="testo-messaggio" %}</div>{% endif %}
+    {% endif %}
+    <div class="d-flex justify-content-between align-items-center mt-2 gap-2 flex-wrap">
+      <span class="nota"><i class="bi bi-envelope me-1"></i>{% if scrivi_a %}{{ scrivi_a }} riceve{% else %}Arriva{% endif %} una email che dice solo che c'e' un messaggio nuovo, senza il testo.</span>
+      <button class="btn-nuova" type="submit"><i class="bi bi-send me-1"></i>Invia{% if voci_da_chiedere %} <span data-scelte-conta></span>{% endif %}</button>
+    </div>
+  </form>
+  {% endif %}
+</div></div>

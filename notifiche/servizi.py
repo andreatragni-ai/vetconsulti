@@ -219,6 +219,21 @@ def avvisa_integrazione_arrivata(richiesta, quante=0):
                   link=_link_refertazione(richiesta))
 
 
+def avvisa_messaggio(richiesta, autore, destinatario):
+    """Un messaggio nel filo del caso (TC3-06): una email per messaggio
+    (decisione di Andre del 7/12/2026), con chi ha scritto e il link, mai il
+    testo: resta sul portale (TC3-07)."""
+    if destinatario is None:
+        return False
+    al_consulente = richiesta.refertatore_id and richiesta.refertatore.user_id == destinatario.id
+    link = _link_refertazione(richiesta) if al_consulente else _link_richiesta(richiesta)
+    return _invia(TipoInvio.MESSAGGIO, destinatario.email,
+                  f'[VetWay Consulti] Nuovo messaggio: {_caso(richiesta)}',
+                  'notifiche/messaggio_nuovo.txt',
+                  {'destinatario': destinatario, 'autore': autore.get_full_name() or autore.get_username()},
+                  richiesta, link=link)
+
+
 # ── Iscrizione: al gestore e al richiedente ─────────────────────────────────
 
 def avvisa_gestore_iscrizione(richiedente, invitante=None):

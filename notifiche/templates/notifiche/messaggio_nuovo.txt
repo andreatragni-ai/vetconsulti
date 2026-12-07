@@ -1,0 +1,8 @@
+Gentile {{ destinatario.get_full_name|default:destinatario.username }},
+
+{{ autore }} ti ha scritto un messaggio sul caso {{ richiesta.codice }}. Lo leggi, e rispondi, sulla pagina del caso:
+
+  {{ link }}
+
+{% include "notifiche/_riservatezza.txt" %}
+VetWay Consulti

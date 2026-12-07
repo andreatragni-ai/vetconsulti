@@ -26,6 +26,7 @@ urlpatterns = [
     path('<int:pk>/righe/togli/', views_smistamento.togli_riga, name='riga_togli'),
     path('<int:pk>/', views.dettaglio, name='dettaglio'),
     path('<int:pk>/allegato/', views.carica_allegato, name='carica_allegato'),
+    path('<int:pk>/messaggio/', views.scrivi_messaggio, name='scrivi_messaggio'),
     path('<int:pk>/allegato/<int:allegato_pk>/elimina/', views.elimina_allegato, name='elimina_allegato'),
     path('<int:pk>/invia/', views.invia, name='invia'),
     path('<int:pk>/annulla/', views.annulla, name='annulla'),

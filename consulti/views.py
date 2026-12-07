@@ -23,7 +23,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.models import Refertatore
-from . import anagrafica, caricamento, percorso, regole, upload_chunk
+from . import anagrafica, caricamento, filo, percorso, regole, upload_chunk
 from .elenco_file import voci_in_ordine
 from .models import Allegato, Richiesta, StatoRichiesta, TransizioneNonValida
 from .permessi import caso_del_richiedente, e_refertatore_assegnato, registra_accesso_staff
@@ -101,8 +101,10 @@ def mie_richieste(request):
                                   -r.creata_il.timestamp()))
 
     giorni = settings.CONSULTI_RECENTI_GIORNI
-    recenti = richieste.filter(stato__in=(StatoRichiesta.REFERTATA, StatoRichiesta.NON_REFERTABILE),
-                               chiusa_il__gte=timezone.now() - timedelta(days=giorni)).order_by('-chiusa_il')
+    recenti = list(richieste.filter(stato__in=(StatoRichiesta.REFERTATA, StatoRichiesta.NON_REFERTABILE),
+                                    chiusa_il__gte=timezone.now() - timedelta(days=giorni)).order_by('-chiusa_il'))
+    # «N messaggi nuovi» accanto al paziente (TC3-06).
+    filo.segna_non_letti(in_attesa + recenti, request.user)
     return render(request, 'consulti/mie_richieste.html', {
         'in_attesa': in_attesa,
         'recenti': recenti,
@@ -127,8 +129,10 @@ def dettaglio(request, pk):
     if e_richiedente and richiesta.modificabile:
         return redirect(percorso.url_passo(richiesta, percorso.passo_da_riprendere(richiesta)))
     registra_accesso_staff(request.user, richiesta, 'caso')
+    voci_filo = filo.costruisci(richiesta, request.user, per_staff=request.user.is_staff)
     if e_richiedente:
         richiesta.segna_risposta_letta()      # toglie «Nuovo» in «I miei casi»
+        filo.segna_letto(richiesta, request.user)
     intestatario = richiesta.intestatario()
     intestatario_label = intestatario.denominazione + ('' if richiesta.clinica_id else ' (libero professionista)')
     referto = getattr(richiesta, 'referto', None)
@@ -141,6 +145,9 @@ def dettaglio(request, pk):
         # Nell'ordine del catalogo, come nel visore del refertatore (elenco_file.py).
         'voci_file': voci_in_ordine(richiesta),
         'racconto': racconta(richiesta.audit.select_related('utente'), per_staff=request.user.is_staff),
+        'filo': voci_filo,
+        'puo_scrivere': filo.puo_scrivere(request.user, richiesta),
+        'scrivi_a': richiesta.refertatore.user.get_full_name() if richiesta.refertatore_id else '',
         'e_richiedente': e_richiedente,
         'ultima': ultima,
         'versioni': versioni,
@@ -431,3 +438,33 @@ def upload_concludi(request, pk):
                                        if isinstance(e, caricamento.GiaCaricato) else {}))
     upload_chunk.abbandona(impronta)
     return JsonResponse({'allegato': allegato.id, 'nome': allegato.nome_originale})
+
+
+@login_required
+@require_POST
+def scrivi_messaggio(request, pk):
+    """Un messaggio nel filo del caso (consulti/filo.py). Il consulente, con
+    la spunta «E' una richiesta di integrazione», manda invece una richiesta
+    di integrazione: stessa strada di prima (views_decisione)."""
+    from notifiche.servizi import avvisa_messaggio
+
+    richiesta = get_object_or_404(Richiesta.objects.select_related('richiedente__user', 'refertatore__user'), pk=pk)
+    del_consulente = e_refertatore_assegnato(request.user, richiesta)
+    if not (del_consulente or richiesta.richiedente.user_id == request.user.id):
+        raise Http404
+    pagina = (reverse('referti:refertazione', args=[pk]) if del_consulente
+              else reverse('consulti:dettaglio', args=[pk])) + '#messaggi'
+    if del_consulente and request.POST.get('integrazione'):
+        from .views_decisione import chiedi_integrazione
+        return chiedi_integrazione(request, pk)
+    testo = (request.POST.get('testo') or '').strip()
+    if not filo.puo_scrivere(request.user, richiesta):
+        messages.error(request, 'Su questo caso non si scrivono messaggi.')
+    elif not testo:
+        messages.error(request, 'Il messaggio e\' vuoto.')
+    elif len(testo) > filo.MAX_CARATTERI:
+        messages.error(request, f'Il messaggio e\' troppo lungo: al massimo {filo.MAX_CARATTERI} caratteri.')
+    else:
+        filo.scrivi(richiesta, request.user, testo)
+        avvisa_messaggio(richiesta, request.user, filo.destinatario(richiesta, request.user))
+    return redirect(pagina)

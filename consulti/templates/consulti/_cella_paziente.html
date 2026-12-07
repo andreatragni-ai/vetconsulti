@@ -2,7 +2,8 @@
 Colonna principale degli elenchi (Le mie richieste, Casi ricevuti): il
 paziente, come lo ricorda un veterinario, con il codice piccolo sotto.
 Contesto: r (Richiesta con paziente), url_caso; nuovo (facoltativo) mette
-il segnale «Nuovo» di una risposta non ancora aperta (I miei casi, TC3-04).
+il segnale «Nuovo» di una risposta non ancora aperta (I miei casi, TC3-04);
+r.messaggi_nuovi (consulti/filo.py:segna_non_letti) i messaggi non letti (TC3-06).
 {% endcomment %}
-<a href="{{ url_caso }}"><strong>{{ r.paziente.nome|default:r.codice }}</strong></a>{% if r.urgenza %} <i class="bi bi-lightning-fill text-danger" title="Urgenza"></i><span class="visually-hidden">urgente</span>{% endif %}{% if nuovo %}<span class="badge-nuovo">Nuovo</span>{% endif %}
+<a href="{{ url_caso }}"><strong>{{ r.paziente.nome|default:r.codice }}</strong></a>{% if r.urgenza %} <i class="bi bi-lightning-fill text-danger" title="Urgenza"></i><span class="visually-hidden">urgente</span>{% endif %}{% if nuovo %}<span class="badge-nuovo">Nuovo</span>{% endif %}{% if r.messaggi_nuovi %}<span class="badge-messaggi"><i class="bi bi-chat-dots me-1"></i>{{ r.messaggi_nuovi }} {% if r.messaggi_nuovi == 1 %}messaggio nuovo{% else %}messaggi nuovi{% endif %}</span>{% endif %}
 <br><span class="codice-caso">{{ r.codice }}{% if r.paziente %} · {{ r.paziente.get_specie_display }}{% if r.paziente.razza %}, {{ r.paziente.razza }}{% endif %}{% endif %}</span>

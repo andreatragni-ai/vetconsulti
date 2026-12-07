@@ -64,18 +64,6 @@ sono rotte diverse: la firma passa dalla modale di conferma del pacchetto.
       {% include "referti/_editor.html" with modo="firma" %}
     </div></div>
     <div class="ovic-card"><div class="card-body-ovic">
-      <details class="azioni-secondarie" id="chiedi-integrazioni"{% if integrazione_aperta %} open{% endif %}>
-        <summary><i class="bi bi-envelope-paper me-1"></i>Chiedi integrazioni al collega</summary>
-        {% if integrazione_aperta %}
-        <div class="alert alert-warning py-2 small mb-2">
-          Chieste il {{ integrazione_aperta.chiesta_il|date:"d/m/Y H:i" }} e non ancora consegnate:
-          «{{ integrazione_aperta.testo|linebreaksbr }}»<br>
-          Finche' sono aperte il collega puo' caricare file sul caso, e sarai avvisato quando avra' finito.
-        </div>
-        {% endif %}
-        {% include "referti/_form_integrazione.html" with azione=url_integrazione riserva=False campo_id="testo-integrazione" etichetta="Chiedi le integrazioni" %}
-      </details>
-      <hr>
       <details class="azioni-secondarie">
         <summary><i class="bi bi-slash-circle me-1"></i>{{ richiesta.lessico.non_si_puo }}</summary>
         <form method="post" action="{% url 'consulti:non_refertabile' richiesta.pk %}"
@@ -128,12 +116,7 @@ sono rotte diverse: la firma passa dalla modale di conferma del pacchetto.
 
     {% include "consulti/_storico_paziente.html" %}
 
-    <div class="ovic-card"><div class="card-body-ovic">
-      <details class="azioni-secondarie">
-        <summary><i class="bi bi-clock-history me-1"></i>Cronologia del caso</summary>
-        {% include "consulti/_racconto.html" %}
-      </details>
-    </div></div>
+    {% include "consulti/_filo.html" with consulente=True %}
   </div>
 </div>
 {% endblock %}
@@ -142,6 +125,7 @@ sono rotte diverse: la firma passa dalla modale di conferma del pacchetto.
 {# Dettatura vocale delle tre caselle del referto e del motivo del declino. #}
 <script src="{% vw_static 'consulti/js/dettatura.js' %}" defer></script>
 {% if puo_chiedere_proiezioni %}<script src="{% vw_static 'consulti/js/chiedi_proiezione.js' %}" defer></script>{% endif %}
+<script src="{% vw_static 'consulti/js/filo.js' %}" defer></script>
 <script>
 (function () {
   'use strict';

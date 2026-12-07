@@ -51,7 +51,7 @@
 3. TC3-07 email generiche e niente PDF eco (TC3-08): tocca la privacy, va prima dei colleghi veri. **Fatto il 5/12/2026, branch `feat/mail-generiche`** (resta la mail «nuovo messaggio», che arriva con la chat).
 4. Transcodifica fuori dal thread + recupero + oscuramento della fascia. **Fatto il 5/12/2026, branch `feat/conversione-in-coda`** (fascia a 0,10, misurata sul Mindray M9CV).
 5. TC3-01 «aggiungere» (loop, «+ proiezione», extra), TC3-02 ordine e «Nessuna preferenza», TC3-03 PDF. **TC3-01 «aggiungere» fatto il 5/12/2026, branch `feat/passo3-aggiungi-proiezione`** «+ Chiedi un'altra proiezione» lato consulente fatto lo stesso giorno, branch `feat/chiedi-proiezione`. **TC3-02 fatto il 7/12/2026, branch `feat/nuovo-caso-ordine`**: ordine e urgenza solo segnale; «Nessuna preferenza» rimandata a TC3-10 (Andre). **TC3-03 fatto il 7/12/2026, branch `feat/ecg-holter-pdf`**: ECG un solo PDF; Holter referto PDF + file grezzo facoltativo (Andre).
-6. Chat (TC3-06) e dashboard (TC3-04, TC3-08). **TC3-04 fatto il 7/12/2026, branch `feat/dashboard-collega`** (il segnale «messaggi nuovi» arriva con la chat).
+6. Chat (TC3-06) e dashboard (TC3-04, TC3-08). **TC3-04 fatto il 7/12/2026, branch `feat/dashboard-collega`** (il segnale «messaggi nuovi» arriva con la chat). **TC3-06 fatto il 7/12/2026, branch `feat/chat-caso`**: filo con messaggi, integrazioni e fatti; email per messaggio senza testo; «messaggi nuovi» negli elenchi.
 7. Iscrizione (TC3-05), consulenti (TC3-09), amministrazione (TC3-10).
 8. Pagamento (TC3-11), sprint a parte.
 

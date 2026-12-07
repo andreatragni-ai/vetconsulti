@@ -10,9 +10,9 @@ Sorveglianza dei casi aperti (cron, ogni ora). Due compiti:
    rilasciarlo chiuderebbe il caricamento a integrazione ancora aperta.
 
 2. **Sollecito a meta' tempo.** Per ogni caso INVIATA o PRESA_IN_CARICO,
-   passata la meta' del tempo di risposta (`regole.ore_risposta`: 4 ore per un
-   caso urgente, quindi il promemoria dopo 2; altrimenti le ore dichiarate
-   dall'esperto, 48 se non le ha dette) parte UN promemoria. Idempotente:
+   passata la meta' del tempo di risposta (`regole.ore_risposta`: le ore
+   dichiarate dall'esperto, 48 se non le ha dette; l'urgenza non le cambia)
+   parte UN promemoria. Idempotente:
    il promemoria lascia un evento SOLLECITO nell'audit e non si ripete
    finche' il caso non viene rinviato (una riassegnazione riparte da zero,
    con il nuovo esperto).

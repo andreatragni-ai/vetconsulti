@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% comment %}
-Passo 1 della richiesta guidata: il paziente (consulti/views_percorso.py:
-nuova_paziente per una richiesta nuova, passo_paziente per una bozza).
+Passo 1 della richiesta guidata: in cima il tipo di esame (form_tipo,
+TC3-02: prima l'esame, poi l'animale), sotto il paziente
+(consulti/views_percorso.py: nuova_paziente per una richiesta nuova,
+passo_paziente per una bozza).
 Obbligatori solo nome, specie (cane o gatto) e sesso; l'eta' e' la data
 di nascita OPPURE gli anni. La razza e' un elenco filtrato che cambia con
 la specie (consulti/razze.py, static/consulti/js/elenco_filtrato.js): una
@@ -14,7 +16,7 @@ Mentre si scrive il nome, htmx chiede all'archivio pazienti della clinica
 chi somiglia e lo propone in #archivio-proposte (consulti/anagrafica.py):
 «usa questi dati» ricopia tutto tranne il peso, che va scritto ogni volta.
 {% endcomment %}
-{% block title %}{% if richiesta %}{{ richiesta.titolo }} · paziente{% else %}Nuova richiesta{% endif %} — VetWay Consulti{% endblock %}
+{% block title %}{% if richiesta %}{{ richiesta.titolo }} · esame e paziente{% else %}Nuova richiesta{% endif %} — VetWay Consulti{% endblock %}
 {% block content %}
 {% include "consulti/percorso/_testata.html" %}
 {% if not richiesta and not puo_richiedere %}<div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle me-1"></i>Puoi preparare la richiesta, ma per inviarla servono i dati di fatturazione: <a href="{% url 'accounts:profilo_richiedente' %}">completa il profilo</a>.</div>{% endif %}
@@ -25,6 +27,23 @@ chi somiglia e lo propone in #archivio-proposte (consulti/anagrafica.py):
 nascosto per tutto il percorso, cosi' la fotografia resta legata al
 paziente giusto.{% endcomment %}
 {{ form.archivio }}
+<div class="ovic-card"><div class="card-header-ovic">Che esame mandi</div><div class="card-body-ovic">
+  <div class="schede-scelta" role="radiogroup" aria-label="Tipo di esame">
+    {% for t in tipi %}
+    <div>
+      <input type="radio" class="btn-check" name="tipo_esame" id="tipo-{{ t.valore }}" value="{{ t.valore }}"{% if t.scelto %} checked{% endif %} required>
+      <label class="scheda-scelta" for="tipo-{{ t.valore }}">
+        <i class="bi bi-{{ t.icona }} icona" aria-hidden="true"></i>
+        <span><span class="titolo">{{ t.etichetta }}</span><span class="descrizione">Servira': {{ t.cosa }}</span></span>
+        <i class="bi bi-check-circle-fill spunta" aria-hidden="true"></i>
+      </label>
+    </div>
+    {% endfor %}
+  </div>
+  {% for e in form_tipo.tipo_esame.errors %}<div class="text-danger small mt-2">{{ e }}</div>{% endfor %}
+  <p class="small text-muted mt-2 mb-0"><i class="bi bi-printer me-1" aria-hidden="true"></i>Ecocardiografia: il <a href="{% url 'eco:protocollo' %}" target="_blank" rel="noopener">protocollo stampabile delle proiezioni</a>, da tenere accanto all'ecografo mentre acquisisci.</p>
+</div></div>
+
 <div class="ovic-card"><div class="card-header-ovic">Il paziente</div><div class="card-body-ovic">
   {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   <div class="row">

@@ -372,14 +372,12 @@ class Richiesta(models.Model):
         Da INVIATA, PRESA_IN_CARICO o DECLINATA si torna INVIATA al nuovo
         esperto, con il tempo di risposta che riparte da adesso (anche il
         sollecito, che guarda `inviata_il`). Valgono le stesse regole di chi
-        sceglie l'esperto: referente per quel tipo, e disposto alle urgenze
-        se il caso e' urgente. Una bozza di referto non firmata del collega
+        sceglie l'esperto: referente per quel tipo. Una bozza di referto non firmata del collega
         precedente si butta, come nella riassegnazione.
 
         Il motivo e' obbligatorio e resta nell'audit: e' l'unica traccia del
         perche' qualcuno ha tolto un caso a un collega.
         """
-        from . import regole
         self._pretendi_stato(*self.STATI_SPOSTABILI)
         if not (motivo or '').strip():
             raise TransizioneNonValida('Serve un motivo: resta scritto nella storia del caso.')
@@ -390,9 +388,6 @@ class Richiesta(models.Model):
         if not refertatore.referta(self.tipo_esame):
             raise TransizioneNonValida(
                 f'{refertatore} non e\' referente per {self.get_tipo_esame_display()}.')
-        rifiuto = regole.rifiuta_urgenza(refertatore, self.tipo_esame, self.urgenza)
-        if rifiuto:
-            raise TransizioneNonValida(rifiuto)
         precedente = self.refertatore_id
         bozza = getattr(self, 'referto', None)
         if bozza is not None and not bozza.firmato:

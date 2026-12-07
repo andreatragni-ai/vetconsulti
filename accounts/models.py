@@ -305,10 +305,6 @@ class Refertatore(models.Model):
         """True se e' referente attivo per quel tipo."""
         return self.attivo and self.competenze.filter(tipo_esame=tipo_esame, referente=True).exists()
 
-    def accetta_urgenze_per(self, tipo_esame):
-        """True se per quel tipo e' referente e accetta i casi urgenti
-        (risposta entro 4 ore: consulti.regole.ORE_RISPOSTA_URGENZA)."""
-        return self.competenze.filter(tipo_esame=tipo_esame, referente=True, accetta_urgenze=True).exists()
 
     @classmethod
     def referenti_per(cls, tipo_esame):
@@ -330,13 +326,9 @@ class CompetenzaRefertatore(models.Model):
     `tempo_risposta_ore` e' una promessa mostrata accanto al nome, non un SLA
     che il sistema fa rispettare.
 
-    `accetta_urgenze` sta qui, per tipo di esame, e non sul Refertatore:
-    promettere una risposta entro 4 ore e' diverso per un ECG (pochi minuti
-    di lettura) e per un'eco con 27 filmati, e accanto ci sono gia' prezzo e
-    tempo di risposta dello stesso tipo. Parte spento: l'urgenza e' un
-    impegno che l'esperto prende, non gli si assegna. Chi non accetta
-    urgenze compare al passo 2 ma non si sceglie con «Urgente» acceso
-    (consulti.regole.rifiuta_urgenza).
+    `accetta_urgenze` dal 7/12/2026 non conta piu' e non si mostra: l'urgenza
+    e' solo un segnale (SPEC_teleconsulto_v3, TC3-02). Resta nel DB finche'
+    non si decide se toglierlo.
     """
 
     refertatore = models.ForeignKey(

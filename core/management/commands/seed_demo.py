@@ -39,7 +39,7 @@ from consulti.models import (Allegato, CategoriaAllegato, Paziente, Richiesta,
                              Sesso, Specie, StatoRichiesta, TransizioneNonValida)
 from core import demo
 from core.tipi import TipoEsame
-from listino.models import Supplemento, TipoSupplemento, VoceListino
+from listino.models import VoceListino
 
 PASSWORD = 'prova12345'
 # Il segno che distingue i casi dimostrativi (sta in motivo_esame).
@@ -91,21 +91,15 @@ class Command(BaseCommand):
                 defaults={'descrizione': descrizione, 'prezzo': prezzo,
                           'aliquota_iva': Decimal('22.00'),
                           'valido_dal': date(2026, 1, 1)})
-        Supplemento.objects.update_or_create(
-            codice='URGENZA',
-            defaults={'descrizione': 'Risposta entro 4 ore',
-                      'tipo': TipoSupplemento.URGENZA,
-                      'importo': Decimal('25.00'), 'percentuale': None,
-                      'valido_dal': date(2026, 1, 1), 'valido_al': None})
-        self.stdout.write('Listino: 3 voci + supplemento urgenza.')
+        # Niente supplemento urgenza dal 7/12/2026: l'urgenza e' solo un segnale (TC3-02).
+        self.stdout.write('Listino: 3 voci.')
 
     # ── Refertatori ──────────────────────────────────────────────────
 
     def _refertatori(self):
         # Due profili diversi apposta: serve a vedere che l'elenco degli
         # esperti cambia in base al tipo di esame scelto. (referente, prezzo,
-        # ore, accetta urgenze): rferrari accetta le urgenze per l'ECG ma non
-        # per l'Holter, cosi' con «Urgente» acceso si vede «Non accetta urgenze».
+        # ore, accetta urgenze): l'ultimo non conta piu' dal 7/12/2026 (TC3-02).
         persone = [
             ('rferrari', 'Roberto', 'Ferrari', 'Dott.', 'Cardiologia',
              '1234', 'Bergamo',

@@ -154,9 +154,11 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   parte `inviata_incompleta`). L'esperto puo' accettare **con riserva** chiedendo integrazioni
   (`Integrazione`, `consulti/tests_integrazioni.py`). Finche' c'e'
   un'integrazione aperta — e solo allora — il caso gia' inviato riaccetta
-  file: e' `Richiesta.apre_al_caricamento`, non `modificabile`. Un caso urgente scade in 4 ore e va solo a chi accetta le
-  urgenze per quel tipo (`rifiuta_urgenza`, test in
-  `consulti/tests_urgenze.py`).
+  file: e' `Richiesta.apre_al_caricamento`, non `modificabile`. «Urgente» e'
+  solo un segnale dal 7/12/2026 (TC3-02): il caso va in cima alla lista del
+  consulente, senza supplemento, senza 4 ore, nessun consulente escluso
+  (`consulti/tests_urgenze.py`). `CompetenzaRefertatore.accetta_urgenze`
+  resta nel DB ma non conta.
 - `consulti/anagrafica.py`: l'archivio pazienti. Lo scope (clinica o
   libero professionista) si chiede SEMPRE a `archivio_di` / `voce`: un
   filtro scritto a mano altrove, prima o poi, mostra i pazienti di

@@ -86,7 +86,7 @@ def _invia(tipo, destinatario, oggetto, template, contesto, richiesta=None, link
 # ── Al refertatore ──────────────────────────────────────────────────────────
 
 def avvisa_caso_arrivato(richiesta):
-    """Con l'ora entro cui rispondere (consulti.regole: 4 ore se urgente)."""
+    """Con l'ora entro cui rispondere (consulti.regole.scadenza)."""
     from consulti import regole
     ref = richiesta.refertatore
     if ref is None:

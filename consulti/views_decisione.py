@@ -33,7 +33,7 @@ STATI_DA_LAVORARE = (StatoRichiesta.INVIATA, StatoRichiesta.PRESA_IN_CARICO)
 
 
 def _riga(r, adesso):
-    """Una riga dell'elenco: ore e scadenza da regole (4 ore se urgente)."""
+    """Una riga dell'elenco: ore e scadenza da regole."""
     scadenza = regole.scadenza(r)
     return {
         'richiesta': r,

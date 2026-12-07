@@ -126,9 +126,10 @@ def test_criterio_di_fatto_f2(client, settings):
     mail.outbox.clear()
 
     def passi_1_2(nome, tipo, esperto, **esame):
-        client.post(reverse('consulti:nuova'), {'nome': nome, 'specie': 'CANE', 'sesso': 'M', 'eta_anni': '7'})
+        client.post(reverse('consulti:nuova'), {'tipo_esame': tipo, 'nome': nome, 'specie': 'CANE', 'sesso': 'M',
+                                                'eta_anni': '7'})
         risposta = client.post(reverse('consulti:nuova_esame'), {
-            'tipo_esame': tipo, 'refertatore': esperto.pk, 'quesito': f'Quesito per {nome}', 'azione': 'avanti',
+            'refertatore': esperto.pk, 'quesito': f'Quesito per {nome}', 'azione': 'avanti',
             **esame})
         richiesta = Richiesta.objects.filter(paziente__nome=nome).get()
         assert risposta.status_code == 302 and risposta.url == reverse('consulti:passo_carica', args=[richiesta.pk])
@@ -178,15 +179,24 @@ def test_criterio_di_fatto_f2(client, settings):
     assert set(eco.proiezioni.values_list('proiezione_id', flat=True)) >= {p.id for p in obbligatorie}
 
 
-# ── Passo 1: paziente ────────────────────────────────────────────────────────
+# ── Passo 1: esame e paziente ────────────────────────────────────────────────
 
-def test_passo_1_nome_specie_sesso_obbligatori(loggato):
+def test_passo_1_tipo_nome_specie_sesso_obbligatori(loggato):
     risposta = loggato.post(reverse('consulti:nuova'), {'razza': 'Boxer'})
     assert risposta.status_code == 200
     pagina = _t(risposta)
     assert 'Scrivi il nome del paziente.' in pagina and 'Scegli la specie.' in pagina
-    assert 'Scegli il sesso' in pagina
-    assert percorso.SESSIONE_PAZIENTE not in loggato.session
+    assert 'Scegli il sesso' in pagina and 'Scegli il tipo di esame.' in pagina
+    assert percorso.SESSIONE_PAZIENTE not in loggato.session and percorso.SESSIONE_TIPO not in loggato.session
+
+
+def test_passo_1_prima_il_tipo_di_esame_poi_l_animale(loggato):
+    """TC3-02: l'ordine e' tipo di esame, animale, motivo, file."""
+    pagina = _t(loggato.get(reverse('consulti:nuova')))
+    assert pagina.index('Che esame mandi') < pagina.index('Il paziente')
+    for testo in ('Elettrocardiogramma', 'Holter', 'Ecocardiografia', 'protocollo stampabile'):
+        assert testo in pagina, testo
+    assert pagina.index('Esame e paziente') < pagina.index('Motivo e consulente') < pagina.index('Carica gli esami')
 
 
 def test_passo_1_etichette_umane_e_niente_motivo(loggato):
@@ -201,7 +211,8 @@ def test_passo_1_specie_solo_cane_e_gatto(loggato):
     pagina = _t(loggato.get(reverse('consulti:nuova')))
     assert 'value="CANE"' in pagina and 'value="GATTO"' in pagina
     assert 'value="ALTRO"' not in pagina and 'Quale specie?' not in pagina and 'specie_altro' not in pagina
-    risposta = loggato.post(reverse('consulti:nuova'), {'nome': 'Nemo', 'specie': 'ALTRO', 'sesso': 'M'})
+    risposta = loggato.post(reverse('consulti:nuova'), {'tipo_esame': 'ECG', 'nome': 'Nemo', 'specie': 'ALTRO',
+                                                        'sesso': 'M'})
     assert risposta.status_code == 200 and 'scegli una delle due specie' in _t(risposta)
     assert percorso.SESSIONE_PAZIENTE not in loggato.session
     assert [valore for valore, _ in Paziente._meta.get_field('specie').choices] == ['CANE', 'GATTO']
@@ -226,104 +237,121 @@ def test_passo_1_data_nel_futuro_rifiutata(loggato):
 
 
 def test_la_bozza_nasce_solo_alla_fine_del_passo_2(loggato, mondo):
-    loggato.post(reverse('consulti:nuova'), {'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
+    loggato.post(reverse('consulti:nuova'), {'tipo_esame': 'HOLTER', 'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
     assert not Richiesta.objects.exists()
     assert loggato.session[percorso.SESSIONE_PAZIENTE]['nome'] == 'Fido'
+    assert loggato.session[percorso.SESSIONE_TIPO] == 'HOLTER'
     # Senza passo 1 il passo 2 rimanda al passo 1.
     loggato.get(reverse('consulti:nuova') + '?ricomincia=1')
     risposta = loggato.get(reverse('consulti:nuova_esame'))
     assert risposta.status_code == 302 and risposta.url == reverse('consulti:nuova')
 
 
-# ── Passo 2: esame ed esperto ────────────────────────────────────────────────
+# ── Passo 2: motivo e consulente ─────────────────────────────────────────────
 
-def _passo_2(client, **dati):
-    client.post(reverse('consulti:nuova'), {'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
+def _passo_1(client, tipo='ECG'):
+    client.post(reverse('consulti:nuova'), {'tipo_esame': tipo, 'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
+
+
+def _passo_2(client, tipo='ECG', **dati):
+    _passo_1(client, tipo)
     return client.post(reverse('consulti:nuova_esame'), {'azione': 'avanti', **dati})
 
 
 def test_passo_2_quesito_obbligatorio(loggato, mondo):
-    risposta = _passo_2(loggato, tipo_esame='ECG', refertatore=mondo.ref.pk, quesito='  ')
-    assert risposta.status_code == 200 and 'Scrivi il quesito' in _t(risposta)
+    risposta = _passo_2(loggato, refertatore=mondo.ref.pk, quesito='  ')
+    assert risposta.status_code == 200 and 'Scrivi cosa vuoi sapere' in _t(risposta)
     assert not Richiesta.objects.exists()
 
 
-def test_passo_2_esperto_obbligatorio_e_non_referente_rifiutato(loggato, mondo, esperto_eco):
-    risposta = _passo_2(loggato, tipo_esame='ECG', quesito='x')
-    assert 'Scegli l\'esperto' in _t(risposta)
-    risposta = _passo_2(loggato, tipo_esame='ECG', refertatore=esperto_eco.pk, quesito='x')
+def test_passo_2_consulente_obbligatorio_e_non_referente_rifiutato(loggato, mondo, esperto_eco):
+    risposta = _passo_2(loggato, quesito='x')
+    assert 'Scegli il consulente' in _t(risposta)
+    risposta = _passo_2(loggato, refertatore=esperto_eco.pk, quesito='x')
     assert 'non referta il tipo di esame scelto' in _t(risposta)
     assert not Richiesta.objects.exists()
 
 
-def test_passo_2_esperto_assente_si_vede_ma_non_si_sceglie(loggato, mondo):
+def test_passo_2_consulente_assente_si_vede_ma_non_si_sceglie(loggato, mondo):
     mondo.ref2.assente_dal = date.today() - timedelta(days=1)
     mondo.ref2.assente_al = date.today() + timedelta(days=5)
     mondo.ref2.save()
-    schede = _t(loggato.get(reverse('consulti:esperti'), {'tipo_esame': 'ECG'}))
+    _passo_1(loggato)
+    schede = _t(loggato.get(reverse('consulti:nuova_esame')))
     assert 'Bruno Test' in schede and 'rientra il' in schede
     assert f'id="esperto-{mondo.ref2.pk}" value="{mondo.ref2.pk}" disabled' in schede
     assert f'id="esperto-{mondo.ref.pk}" value="{mondo.ref.pk}" required' in schede
-    risposta = _passo_2(loggato, tipo_esame='ECG', refertatore=mondo.ref2.pk, quesito='x')
+    risposta = _passo_2(loggato, refertatore=mondo.ref2.pk, quesito='x')
     assert risposta.status_code == 200 and 'e\' assente fino al' in _t(risposta)
     assert not Richiesta.objects.exists()
 
 
-def test_passo_2_schede_esperti_solo_referenti_con_prezzo_e_urgenza(loggato, mondo, esperto_eco):
-    Supplemento.objects.create(codice='URGENZA', descrizione='Urgenza', tipo=TipoSupplemento.URGENZA,
-                               importo=Decimal('25.00'), valido_dal=date(2020, 1, 1))
-    eco = _t(loggato.get(reverse('consulti:esperti'), {'tipo_esame': 'ECO'}))
+def test_passo_2_schede_solo_referenti_del_tipo_scelto_con_prezzo(loggato, mondo, esperto_eco):
+    _passo_1(loggato, 'ECO')
+    eco = _t(loggato.get(reverse('consulti:nuova_esame')))
     assert 'Laura Monti' in eco and 'Anna Test' not in eco
     assert '€ 103,70' in eco and 'imponibile € 85,00' in eco and 'Risposta in 24 ore' in eco
-    urgente = _t(loggato.get(reverse('consulti:esperti'), {'tipo_esame': 'ECO', 'urgenza': '1'}))
-    assert '€ 134,20' in urgente and 'supplemento urgenza di € 25,00' in urgente
-    nessuno = _t(loggato.get(reverse('consulti:esperti'), {'tipo_esame': 'HOLTER'}))
-    assert 'non c\'e\' ancora nessun esperto' in nessuno
+    _passo_1(loggato, 'HOLTER')
+    nessuno = _t(loggato.get(reverse('consulti:nuova_esame')))
+    assert 'non c\'e\' ancora nessun consulente' in nessuno
 
 
-def test_passo_2_tre_schede_del_tipo_e_testi(loggato, mondo):
-    loggato.post(reverse('consulti:nuova'), {'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
+def test_passo_2_motivo_poi_urgente_poi_consulente(loggato, mondo):
+    _passo_1(loggato)
     pagina = _t(loggato.get(reverse('consulti:nuova_esame')))
-    for testo in ('Elettrocardiogramma', 'Holter', 'Ecocardiografia', 'Quesito per il collega', 'Anamnesi',
-                  'Terapia in corso', 'Urgente'):
-        assert testo in pagina, testo
-    assert 'Motivo' not in pagina
+    ordine = [pagina.index(t) for t in ('Motivo del consulto', 'Cosa vuoi sapere dal consulente', 'Anamnesi',
+                                        'Terapia in corso', 'Urgente', 'A quale consulente')]
+    assert ordine == sorted(ordine)
+    # Il tipo di esame non si sceglie piu' qui: sta al passo 1.
+    assert 'name="tipo_esame"' not in pagina and 'Che esame mandi' not in pagina
 
 
-def test_passo_2_non_cambia_tipo_con_file_gia_caricati(loggato, bozza_ecg, mondo, esperto_eco):
+def test_passo_1_non_cambia_tipo_con_file_gia_caricati(loggato, bozza_ecg, mondo):
     Allegato.da_upload(bozza_ecg, _file('t.pdf'), CategoriaAllegato.ECG_PDF)
-    risposta = loggato.post(reverse('consulti:passo_esame', args=[bozza_ecg.pk]), {
-        'tipo_esame': 'ECO', 'refertatore': esperto_eco.pk, 'quesito': 'x', 'azione': 'avanti'})
+    risposta = loggato.post(reverse('consulti:passo_paziente', args=[bozza_ecg.pk]), {
+        'tipo_esame': 'ECO', 'nome': 'Bruno', 'specie': 'CANE', 'sesso': 'M'})
     assert risposta.status_code == 200 and 'rimuovili dal passo' in _t(risposta)
     bozza_ecg.refresh_from_db()
     assert bozza_ecg.tipo_esame == 'ECG'
 
 
+def test_passo_1_di_una_bozza_cambia_il_tipo_senza_file(loggato, bozza_ecg):
+    risposta = loggato.post(reverse('consulti:passo_paziente', args=[bozza_ecg.pk]), {
+        'tipo_esame': 'HOLTER', 'nome': 'Bruno', 'specie': 'CANE', 'sesso': 'M'})
+    assert risposta.url == reverse('consulti:passo_esame', args=[bozza_ecg.pk])
+    bozza_ecg.refresh_from_db()
+    assert bozza_ecg.tipo_esame == 'HOLTER'
+
+
 # ── Tornare indietro e riprendere ────────────────────────────────────────────
 
 def test_indietro_dal_passo_2_non_perde_nulla(loggato, mondo):
-    loggato.post(reverse('consulti:nuova'), {'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M', 'razza': 'Boxer'})
+    paziente = {'tipo_esame': 'ECG', 'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M', 'razza': 'Boxer'}
+    loggato.post(reverse('consulti:nuova'), paziente)
     risposta = loggato.post(reverse('consulti:nuova_esame'), {
-        'tipo_esame': 'ECG', 'refertatore': mondo.ref.pk, 'quesito': 'Mezzo scritto', 'azione': 'indietro'})
+        'refertatore': mondo.ref.pk, 'quesito': 'Mezzo scritto', 'urgenza': 'on', 'azione': 'indietro'})
     assert risposta.status_code == 302 and risposta.url == reverse('consulti:nuova')
     passo_1 = _t(loggato.get(reverse('consulti:nuova')))
     assert 'value="Boxer"' in passo_1 and 'value="Fido"' in passo_1 and 'Ricomincia da capo' in passo_1
-    loggato.post(reverse('consulti:nuova'), {'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M', 'razza': 'Boxer'})
+    assert 'id="tipo-ECG" value="ECG" checked' in passo_1
+    loggato.post(reverse('consulti:nuova'), paziente)
     passo_2 = _t(loggato.get(reverse('consulti:nuova_esame')))
-    assert 'Mezzo scritto' in passo_2 and 'id="tipo-ECG" value="ECG" checked' in passo_2
+    assert 'Mezzo scritto' in passo_2 and 'id="id_urgenza" checked' in passo_2
     assert f'value="{mondo.ref.pk}" checked' in passo_2
 
 
 def test_indietro_su_una_bozza_salva_e_si_corregge(loggato, bozza_ecg):
     url_2 = reverse('consulti:passo_esame', args=[bozza_ecg.pk])
-    risposta = loggato.post(url_2, {'tipo_esame': 'ECG', 'refertatore': bozza_ecg.refertatore_id,
+    risposta = loggato.post(url_2, {'refertatore': bozza_ecg.refertatore_id,
                                     'quesito': 'Quesito corretto', 'azione': 'indietro'})
     assert risposta.url == reverse('consulti:passo_paziente', args=[bozza_ecg.pk])
     bozza_ecg.refresh_from_db()
     assert bozza_ecg.quesito == 'Quesito corretto'
     passo_1 = _t(loggato.get(risposta.url))
     assert 'value="Bruno"' in passo_1
-    risposta = loggato.post(risposta.url, {'nome': 'Bruno', 'specie': 'CANE', 'sesso': 'MC', 'eta_anni': '9'})
+    assert 'id="tipo-ECG" value="ECG" checked' in passo_1
+    risposta = loggato.post(risposta.url, {'tipo_esame': 'ECG', 'nome': 'Bruno', 'specie': 'CANE', 'sesso': 'MC',
+                                           'eta_anni': '9'})
     assert risposta.url == url_2
     bozza_ecg.paziente.refresh_from_db()
     assert bozza_ecg.paziente.sesso == 'MC' and bozza_ecg.paziente.eta_testo == '9 anni'
@@ -671,8 +699,11 @@ def test_riepilogo_con_prezzo_urgenza_e_modifica(loggato, esperto_eco, catalogo,
     r = crea_bozza(loggato, 'ECO', esperto_eco, paziente={'nome': 'Luna', 'specie': 'GATTO', 'sesso': 'FS'},
                    esame={'urgenza': 'on', 'quesito': 'Soffio 3/6: cardiomiopatia?'})
     pagina = _t(loggato.get(reverse('consulti:passo_riepilogo', args=[r.pk])))
-    assert '€ 134,20' in pagina and 'imponibile € 85,00 + urgenza € 25,00 + IVA 22% € 24,20' in pagina
-    assert 'Soffio 3/6: cardiomiopatia?' in pagina and 'urgente' in pagina
+    # L'urgenza e' solo un segnale (TC3-02): il supplemento a listino non entra nel prezzo.
+    assert '€ 103,70' in pagina and 'imponibile € 85,00 + IVA 22% € 18,70' in pagina and 'urgenza €' not in pagina
+    assert 'Soffio 3/6: cardiomiopatia?' in pagina and 'in cima alla lista del consulente' in pagina
+    ordine = [pagina.index(t) for t in ('Esame e paziente', 'Motivo del consulto', '>Consulente<', 'File caricati')]
+    assert ordine == sorted(ordine)
     for passo in ('passo_paziente', 'passo_esame', 'passo_carica'):
         assert reverse(f'consulti:{passo}', args=[r.pk]) in pagina
     # Mancano i file: per l'eco Invia resta attivo, con l'avviso e nessuna presa d'atto.

@@ -263,7 +263,7 @@ def test_il_passo_1_di_una_bozza_si_precompila_e_tiene_il_legame(client, mondo, 
     pagina = _t(client.get(reverse('consulti:passo_paziente', args=[bozza.pk]), {'archivio': voce.pk}))
     assert 'value="Luna"' in pagina and f'value="{voce.pk}"' in pagina
     client.post(reverse('consulti:passo_paziente', args=[bozza.pk]),
-                {'nome': 'Luna', 'specie': 'CANE', 'sesso': 'F', 'razza': 'Labrador',
+                {'tipo_esame': 'ECG', 'nome': 'Luna', 'specie': 'CANE', 'sesso': 'F', 'razza': 'Labrador',
                  'cognome_proprietario': 'Rossi', 'archivio': str(voce.pk)})
     bozza.paziente.refresh_from_db()
     assert bozza.paziente.archivio == voce

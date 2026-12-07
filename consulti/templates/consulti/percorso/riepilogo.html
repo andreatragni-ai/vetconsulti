@@ -41,15 +41,16 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
 {% if ref and not ref.disponibile_oggi %}
 <div class="alert alert-warning d-flex gap-2 align-items-start">
   <i class="bi bi-calendar-x mt-1" aria-hidden="true"></i>
-  <div>{{ ref }} risulta assente{% if ref.assente_al %} fino al {{ ref.assente_al|date:"j F" }}{% endif %}: vedrebbe il caso al rientro. <a href="{{ url_2 }}">Scegli un altro esperto</a>.</div>
+  <div>{{ ref }} risulta assente{% if ref.assente_al %} fino al {{ ref.assente_al|date:"j F" }}{% endif %}: vedrebbe il caso al rientro. <a href="{{ url_2 }}">Scegli un altro consulente</a>.</div>
 </div>
 {% endif %}
 
 <div class="ovic-card"><div class="card-header-ovic">Controlla e invia</div><div class="card-body-ovic">
 
   <section class="riepilogo-blocco" aria-labelledby="r-paziente">
-    <div class="testa"><h6 id="r-paziente">Paziente</h6><a class="modifica" href="{{ url_1 }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifica<span class="visually-hidden"> il paziente</span></a></div>
+    <div class="testa"><h6 id="r-paziente">Esame e paziente</h6><a class="modifica" href="{{ url_1 }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifica<span class="visually-hidden"> esame e paziente</span></a></div>
     <dl>
+      <dt>Esame</dt><dd>{{ richiesta.get_tipo_esame_display }}</dd>
       <dt>Nome</dt><dd>{{ paziente.nome }}</dd>
       <dt>Specie</dt><dd>{{ paziente.get_specie_display }}{% if paziente.razza %}, {{ paziente.razza }}{% endif %}</dd>
       <dt>Sesso</dt><dd>{{ paziente.get_sesso_display }}</dd>
@@ -59,20 +60,29 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
     </dl>
   </section>
 
+  <section class="riepilogo-blocco" aria-labelledby="r-collega">
+    <div class="testa"><h6 id="r-collega">Motivo del consulto</h6><a class="modifica" href="{{ url_2 }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifica<span class="visually-hidden"> il motivo del consulto</span></a></div>
+    <dl>
+      <dt>Cosa vuoi sapere</dt><dd class="testo-a-capo">{{ richiesta.quesito|default:"—" }}</dd>
+      {% if richiesta.anamnesi %}<dt>Anamnesi</dt><dd class="testo-a-capo fw-normal">{{ richiesta.anamnesi }}</dd>{% endif %}
+      {% if richiesta.terapia %}<dt>Terapia in corso</dt><dd class="testo-a-capo fw-normal">{{ richiesta.terapia }}</dd>{% endif %}
+      {% if richiesta.urgenza %}<dt>Urgente</dt><dd><span class="badge bg-danger">urgente</span> <span class="fw-normal text-muted">in cima alla lista del consulente</span></dd>{% endif %}
+    </dl>
+  </section>
+
   <section class="riepilogo-blocco" aria-labelledby="r-esame">
-    <div class="testa"><h6 id="r-esame">Esame ed esperto</h6><a class="modifica" href="{{ url_2 }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifica<span class="visually-hidden"> esame ed esperto</span></a></div>
+    <div class="testa"><h6 id="r-esame">Consulente</h6><a class="modifica" href="{{ url_2 }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifica<span class="visually-hidden"> il consulente</span></a></div>
     <div class="row g-3 align-items-end">
       <div class="col-md-7">
         <dl>
-          <dt>Esame</dt><dd>{{ richiesta.get_tipo_esame_display }}{% if richiesta.urgenza %} <span class="badge bg-danger ms-1">urgente</span>{% endif %}</dd>
-          <dt>Esperto</dt><dd>{% if ref %}{{ ref }}{% if ref.specializzazione %} <span class="fw-normal text-muted">· {{ ref.specializzazione }}</span>{% endif %}{% else %}—{% endif %}</dd>
-          {% if ore_risposta %}<dt>Risposta</dt><dd>entro {{ ore_risposta }} ore dall'invio{% if richiesta.urgenza %} (urgente){% endif %}</dd>{% endif %}
+          <dt>Consulente</dt><dd>{% if ref %}{{ ref }}{% if ref.specializzazione %} <span class="fw-normal text-muted">· {{ ref.specializzazione }}</span>{% endif %}{% else %}—{% endif %}</dd>
+          {% if ore_risposta %}<dt>Risposta</dt><dd>entro {{ ore_risposta }} ore dall'invio</dd>{% endif %}
         </dl>
       </div>
       <div class="col-md-5 text-md-end">
         {% if prezzo %}
           <div class="riepilogo-prezzo">€ {{ prezzo.totale }} <span class="fs-6 fw-normal">IVA inclusa</span>
-            <small>imponibile € {{ prezzo.imponibile }}{% if prezzo.supplementi %} + urgenza € {{ prezzo.supplementi }}{% endif %} + IVA {{ prezzo.aliquota_iva|floatformat:"-2" }}% € {{ prezzo.iva }}</small>
+            <small>imponibile € {{ prezzo.imponibile }} + IVA {{ prezzo.aliquota_iva|floatformat:"-2" }}% € {{ prezzo.iva }}</small>
             <small>Si paga solo il {{ richiesta.lessico.documento }} firmato.</small>
           </div>
         {% elif ref %}
@@ -80,15 +90,6 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
         {% endif %}
       </div>
     </div>
-  </section>
-
-  <section class="riepilogo-blocco" aria-labelledby="r-collega">
-    <div class="testa"><h6 id="r-collega">Per il collega</h6><a class="modifica" href="{{ url_2 }}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifica<span class="visually-hidden"> quesito e anamnesi</span></a></div>
-    <dl>
-      <dt>Quesito</dt><dd class="testo-a-capo">{{ richiesta.quesito|default:"—" }}</dd>
-      {% if richiesta.anamnesi %}<dt>Anamnesi</dt><dd class="testo-a-capo fw-normal">{{ richiesta.anamnesi }}</dd>{% endif %}
-      {% if richiesta.terapia %}<dt>Terapia in corso</dt><dd class="testo-a-capo fw-normal">{{ richiesta.terapia }}</dd>{% endif %}
-    </dl>
   </section>
 
   <section class="riepilogo-blocco" aria-labelledby="r-file">

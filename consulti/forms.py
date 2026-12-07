@@ -203,53 +203,22 @@ class PazienteForm(forms.ModelForm):
         return paziente
 
 
-class EsameForm(forms.ModelForm):
-    """Tipo di esame, esperto, urgenza e i testi per il collega. L'esperto
-    si sceglie fra i referenti del tipo scelto; chi e' assente si vede ma non
-    si sceglie."""
+class TipoEsameForm(forms.ModelForm):
+    """Il tipo di esame, in cima al passo 1 (SPEC_teleconsulto_v3, TC3-02:
+    prima l'esame, poi l'animale). Su una bozza con file caricati non si
+    cambia: i file sono di quel tipo."""
 
     tipo_esame = forms.ChoiceField(
         label='Tipo di esame', choices=TipoEsame.choices, widget=forms.RadioSelect,
         error_messages={'required': 'Scegli il tipo di esame.'})
-    refertatore = forms.ModelChoiceField(
-        label='Esperto', queryset=Refertatore.objects.none(),
-        error_messages={'required': 'Scegli l\'esperto a cui mandare il caso.',
-                        'invalid_choice': 'Questo esperto non referta il tipo di esame scelto: '
-                                          'scegline uno dall\'elenco.'})
 
     class Meta:
         model = Richiesta
-        fields = ['tipo_esame', 'refertatore', 'urgenza', 'quesito', 'anamnesi', 'terapia']
-        labels = {
-            'urgenza': 'Urgente',
-            'quesito': 'Quesito per il collega',
-            'anamnesi': 'Anamnesi',
-            'terapia': 'Terapia in corso',
-        }
-        help_texts = {
-            'urgenza': 'Risposta entro 4 ore e il caso in cima alla lista del collega; costa un supplemento '
-                       '(i prezzi qui sotto si aggiornano).',
-            'quesito': 'Cosa vuoi sapere. Es. «Aritmia all\'auscultazione prima di una TPLO: '
-                       'e\' idoneo all\'anestesia?»',
-            'anamnesi': 'Sintomi, visita, esami gia\' fatti. Facoltativa.',
-            'terapia': 'Farmaci e dosi, se ne prende. Facoltativa.',
-        }
-        widgets = {
-            'quesito': forms.Textarea(attrs={'rows': 3}),
-            'anamnesi': forms.Textarea(attrs={'rows': 3}),
-            'terapia': forms.Textarea(attrs={'rows': 2}),
-        }
-        error_messages = {'quesito': {'required': 'Scrivi il quesito: e\' la domanda a cui il collega risponde.'}}
+        fields = ['tipo_esame']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['quesito'].required = True
-        _bootstrap(self)
         self.fields['tipo_esame'].widget.attrs['class'] = 'btn-check'
-        self.fields['urgenza'].widget.attrs.update({'role': 'switch'})
-        tipo = self.data.get('tipo_esame') if self.is_bound else None
-        tipo = tipo or self.initial.get('tipo_esame') or getattr(self.instance, 'tipo_esame', None)
-        self.fields['refertatore'].queryset = Refertatore.referenti_per(tipo) if tipo else Refertatore.objects.none()
 
     def clean_tipo_esame(self):
         tipo = self.cleaned_data['tipo_esame']
@@ -263,22 +232,61 @@ class EsameForm(forms.ModelForm):
                     f'oppure apri una nuova richiesta.')
         return tipo
 
+
+class EsameForm(forms.ModelForm):
+    """Passo 2: motivo del consulto (quesito, anamnesi, terapia), la spunta
+    «Urgente» e il consulente. Il tipo di esame arriva dal passo 1 (`tipo`,
+    o quello della bozza): il consulente si sceglie fra i suoi referenti, e
+    chi e' assente si vede ma non si sceglie.
+
+    «Urgente» dal 7/12/2026 e' solo un segnale (SPEC_teleconsulto_v3,
+    TC3-02): il caso va in cima alla lista del consulente. Niente
+    supplemento, niente 4 ore, nessun consulente escluso."""
+
+    refertatore = forms.ModelChoiceField(
+        label='Consulente', queryset=Refertatore.objects.none(),
+        error_messages={'required': 'Scegli il consulente a cui mandare il caso.',
+                        'invalid_choice': 'Questo consulente non referta il tipo di esame scelto: '
+                                          'scegline uno dall\'elenco.'})
+
+    class Meta:
+        model = Richiesta
+        fields = ['quesito', 'anamnesi', 'terapia', 'urgenza', 'refertatore']
+        labels = {
+            'urgenza': 'Urgente',
+            'quesito': 'Cosa vuoi sapere dal consulente',
+            'anamnesi': 'Anamnesi',
+            'terapia': 'Terapia in corso',
+        }
+        help_texts = {
+            'urgenza': 'Facoltativo: il caso va in cima alla lista del consulente.',
+            'quesito': 'Una domanda precisa. Es. «Aritmia all\'auscultazione prima di una TPLO: '
+                       'e\' idoneo all\'anestesia?»',
+            'anamnesi': 'Sintomi, visita, esami gia\' fatti. Facoltativa.',
+            'terapia': 'Farmaci e dosi, se ne prende. Facoltativa.',
+        }
+        widgets = {
+            'quesito': forms.Textarea(attrs={'rows': 3}),
+            'anamnesi': forms.Textarea(attrs={'rows': 3}),
+            'terapia': forms.Textarea(attrs={'rows': 2}),
+        }
+        error_messages = {'quesito': {'required': 'Scrivi cosa vuoi sapere: e\' la domanda a cui il '
+                                                  'consulente risponde.'}}
+
+    def __init__(self, *args, tipo=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['quesito'].required = True
+        _bootstrap(self)
+        self.tipo = tipo or getattr(self.instance, 'tipo_esame', None)
+        self.fields['refertatore'].queryset = (Refertatore.referenti_per(self.tipo) if self.tipo
+                                               else Refertatore.objects.none())
+
     def clean_refertatore(self):
         refertatore = self.cleaned_data['refertatore']
         if refertatore is not None and not refertatore.disponibile_oggi:
             rientro = f' fino al {refertatore.assente_al:%d/%m/%Y}' if refertatore.assente_al else ''
             raise forms.ValidationError(f'{refertatore} e\' assente{rientro}: scegli un altro collega.')
         return refertatore
-
-    def clean(self):
-        # Caso urgente solo a chi accetta urgenze per quel tipo: la stessa
-        # regola (e la stessa frase) che ferma l'invio in consulti.regole.
-        from .regole import rifiuta_urgenza
-        dati = super().clean()
-        motivo = rifiuta_urgenza(dati.get('refertatore'), dati.get('tipo_esame'), dati.get('urgenza'))
-        if motivo:
-            self.add_error('refertatore', motivo)
-        return dati
 
 
 # ── Decisioni del refertatore ────────────────────────────────────────────────

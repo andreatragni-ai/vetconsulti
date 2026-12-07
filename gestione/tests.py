@@ -104,13 +104,12 @@ def test_sposta_vuole_motivo_ed_esperto_giusto(caso_inviato, mondo):
         azione='SPOSTATA_DA_GESTIONE').exists()
 
 
-def test_sposta_un_urgente_solo_a_chi_accetta_urgenze(caso_inviato, mondo):
+def test_sposta_un_urgente_a_qualunque_referente(caso_inviato, mondo):
+    """Dal 7/12/2026 l'urgenza e' solo un segnale (TC3-02): nessuno escluso."""
     Richiesta.objects.filter(pk=caso_inviato.pk).update(urgenza=True)
     caso_inviato.refresh_from_db()
-    with pytest.raises(TransizioneNonValida):
-        caso_inviato.sposta_da_gestione(mondo.ref2, 'motivo', mondo.staff)
-    mondo.ref2.competenze.update(accetta_urgenze=True)
     caso_inviato.sposta_da_gestione(mondo.ref2, 'motivo', mondo.staff)
+    assert caso_inviato.refertatore == mondo.ref2
 
 
 def test_sposta_dalla_pagina_avvisa_tutti(client, caso_in_carico, mondo):
@@ -202,12 +201,12 @@ def test_scheda_refertatore_salva_competenze_e_disponibilita(client, mondo):
     ecg = next(i for i in range(3) if CompetenzaRefertatore.objects.order_by('tipo_esame')
                .filter(refertatore=mondo.ref)[i].tipo_esame == 'ECG')
     risp = client.post(url, _post_refertatore(mondo.ref, **{
-        f'k-{ecg}-prezzo_personalizzato': '55.00', f'k-{ecg}-accetta_urgenze': 'on',
+        f'k-{ecg}-prezzo_personalizzato': '55.00',
         'r-assente_al': '2030-01-10', 'u-last_name': 'Verdi'}))
     assert risp.status_code == 302
     mondo.ref.refresh_from_db()
     comp = mondo.ref.competenza_per('ECG')
-    assert str(comp.prezzo_personalizzato) == '55.00' and comp.accetta_urgenze
+    assert str(comp.prezzo_personalizzato) == '55.00'
     assert str(mondo.ref.assente_al) == '2030-01-10' and mondo.ref.user.last_name == 'Verdi'
 
 

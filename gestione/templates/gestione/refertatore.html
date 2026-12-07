@@ -47,14 +47,13 @@
       {{ formset.management_form }}
       <div class="table-responsive">
       <table class="tbl-risultati align-middle">
-        <thead><tr><th>Esame</th><th>Referta</th><th>Urgenze</th><th>Prezzo €</th><th>Risponde in (ore)</th></tr></thead>
+        <thead><tr><th>Esame</th><th>Referta</th><th>Prezzo €</th><th>Risponde in (ore)</th></tr></thead>
         <tbody>
         {% for riga in righe %}{% with f=riga.form %}
           <tr>
             <td>{{ f.id }}{{ f.tipo_esame }}<strong>{{ f.instance.get_tipo_esame_display }}</strong>
               {% for e in f.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
             <td>{{ f.referente }}</td>
-            <td>{{ f.accetta_urgenze }}</td>
             <td>{{ f.prezzo_personalizzato }}<div class="form-text mt-0">vuoto = listino{% if riga.listino %} ({{ riga.listino }}){% endif %}</div>
               {% for e in f.prezzo_personalizzato.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
             <td>{{ f.tempo_risposta_ore }}<div class="form-text mt-0">vuoto = 48</div>
@@ -64,7 +63,7 @@
         </tbody>
       </table>
       </div>
-      <div class="form-text">«Urgenze»: gli si possono mandare casi urgenti di quel tipo, con risposta entro 4 ore. Prezzi imponibili, IVA esclusa.</div>
+      <div class="form-text">Prezzi imponibili, IVA esclusa.</div>
     </div></div>
 
     <div class="ovic-card"><div class="card-header-ovic">Fattura</div><div class="card-body-ovic">

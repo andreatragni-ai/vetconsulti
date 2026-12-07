@@ -25,7 +25,14 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   `feat/chiedi-proiezione`): le righe chieste stanno nell'integrazione
   (RigaAggiunta.integrazione), il collega le trova nel passo 3 e non le
   toglie, il consulente le vede «in attesa» nel visore; anche con la
-  riserva. Prossimo: TC3-02, TC3-03.
+  riserva. TC3-02 (branch `feat/nuovo-caso-ordine`, 7/12/2026): passo 1
+  «Esame e paziente» (prima il tipo, poi l'animale), passo 2 «Motivo e
+  consulente» (Cosa vuoi sapere dal consulente, anamnesi, terapia, spunta
+  Urgente, consulente); «Urgente» solo segnale (via supplemento, 4 ore,
+  filtro accetta_urgenze); «Ripulisci» tolto dalla dettatura (il servizio
+  consulti:ripulisci resta, senza pulsante). Fuori da TC3-02: «Nessuna
+  preferenza» arriva con TC3-10 (decisione di Andre); precompilazione da
+  Vetway serve un contratto fra i due portali. Prossimo: TC3-03.
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di
@@ -284,8 +291,10 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
 - [2026-09-11] Anche «Assente dal/al» nel profilo del refertatore e' un
   type="date": su Safari vuoto sembra compilato come la data di nascita.
   Stessa cura (testo gg/mm/aaaa) se ad Andre da' fastidio.
-- [2026-09-11] Termini del servizio: dire che l'urgenza promette la
-  risposta entro 4 ore (oggi dicono solo «supplemento di listino»), da
+- [2026-09-11] Termini del servizio: dal 7/12/2026 l'urgenza non ha piu'
+  supplemento ne' 4 ore (TC3-02), ma i termini (VERSIONE_TERMINI
+  2026-09-02) dicono ancora «soggette al supplemento di listino». Cambiare
+  il testo vuol dire una versione nuova da riaccettare: decide Andre, da
   far rileggere al legale con il resto.
 
 - [2026-09-11] Misure ECG strutturate nel referto: quando il lettore SEIVA

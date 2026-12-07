@@ -82,6 +82,11 @@ def test_le_email_e_il_pdf_dell_eco(client, mondo, eco_inviata_a_ref, pdf_finto)
 
 
 def test_la_navbar_e_gli_elenchi_dicono_esperto(client, mondo):
+    # «I miei casi» (TC3-04, mockup approvato da Andre il 7/12/2026) dice
+    # «Consulente», come il passo 2 «Motivo e consulente»; l'archivio dei
+    # casi chiusi resta «Esperto».
     client.force_login(mondo.richiedente.user)
     pagina = html.unescape(client.get(reverse('consulti:mie_richieste')).content.decode())
-    assert '<th>Esperto</th>' in pagina and 'Refertatore' not in pagina
+    assert '<th>Consulente</th>' in pagina and 'Refertatore' not in pagina
+    archivio = html.unescape(client.get(reverse('consulti:mie_richieste') + '?chiusi=1').content.decode())
+    assert '<th>Esperto</th>' in archivio and 'Refertatore' not in archivio

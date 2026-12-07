@@ -75,10 +75,10 @@ def navigazione(request):
         etichetta = f'Casi ricevuti ({da_decidere})' if da_decidere else 'Casi ricevuti'
         voci.append(voce('consulti:casi_ricevuti', etichetta, 'clipboard2-pulse', ('casi_ricevuti', 'refertazione')))
     if richiedente:
-        voci.append(voce('consulti:mie_richieste', 'Le mie richieste', 'inbox',
+        voci.append(voce('consulti:mie_richieste', 'I miei casi', 'inbox',
                          ('mie_richieste', 'dettaglio', 'passo_paziente', 'passo_esame', 'passo_carica',
                           'passo_riepilogo')))
-        voci.append(voce('consulti:nuova', 'Nuova richiesta', 'plus-circle', ('nuova', 'nuova_esame')))
+        voci.append(voce('consulti:nuova', 'Nuovo caso', 'plus-circle', ('nuova', 'nuova_esame')))
         voci.append(voce('accounts:profilo_richiedente', 'Profilo', 'person'))
     if refertatore:
         voci.append(voce('accounts:profilo_refertatore', 'Profilo esperto', 'person-badge'))

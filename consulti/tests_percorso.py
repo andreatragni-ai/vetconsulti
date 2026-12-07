@@ -370,7 +370,7 @@ def test_una_bozza_si_riprende_dal_primo_passo_incompleto(loggato, mondo):
     assert loggato.get(dettaglio).url == reverse('consulti:passo_riepilogo', args=[r.pk])
     # L'elenco porta alla pagina del caso, che rimanda al passo giusto.
     elenco = _t(loggato.get(reverse('consulti:mie_richieste')))
-    assert dettaglio in elenco and 'da completare' in elenco
+    assert dettaglio in elenco and '>Riprendi<' in elenco      # TC3-04
 
 
 # ── Passo 3: categoria dedotta, proiezioni, sostituzione ─────────────────────

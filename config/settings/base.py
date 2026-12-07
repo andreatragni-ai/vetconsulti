@@ -185,6 +185,10 @@ ECO_CLIP_MAX_BYTE = int(os.environ.get('ECO_CLIP_MAX_BYTE', 100 * 1024 * 1024))
 # Il PDF di un ECG o il referto Holter (TC3-03, 7/12/2026): un PDF solo, fino a 20 MB.
 PDF_ESAME_MAX_BYTE = int(os.environ.get('PDF_ESAME_MAX_BYTE', 20 * 1024 * 1024))
 
+# Pagina «I miei casi» (TC3-04): quanti giorni restano tra i «Refertati di
+# recente» i casi chiusi con una risposta. Gli altri stanno in «Tutti i casi chiusi».
+CONSULTI_RECENTI_GIORNI = int(os.environ.get('CONSULTI_RECENTI_GIORNI', 30))
+
 # Quanto deve durare una clip: da 3 a 4 secondi (decisione di Andre del
 # 5/12/2026, SPEC_teleconsulto_v3). E' la durata che si chiede al collega di
 # impostare sull'ecografo (sul Mindray M9 la clip salvata e' configurabile;

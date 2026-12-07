@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Casi chiusi — VetWay Consulti{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 barra-azioni-testata">
+  <h4 class="mb-0">Casi chiusi</h4>
+  <a class="btn-testata-ghost" href="{% url 'consulti:mie_richieste' %}"><i class="bi bi-arrow-left"></i> I miei casi</a>
+</div>
+<div class="ovic-card"><div class="table-responsive">
+<table class="tbl-risultati align-middle">
+  <thead><tr><th>Paziente</th><th>Esame</th><th>Intestatario</th><th>Esperto</th><th>Stato</th><th>Chiuso</th></tr></thead>
+  <tbody>
+  {% for r in richieste %}
+    {% url 'consulti:dettaglio' r.pk as url_caso %}
+    <tr class="riga-cliccabile" onclick="window.location='{{ url_caso }}'">
+      <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso %}</td>
+      <td>{{ r.get_tipo_esame_display }}</td>
+      <td>{{ r.intestatario.denominazione }}{% if not r.clinica_id %} <span class="text-muted">(lib. prof.)</span>{% endif %}</td>
+      <td>{{ r.refertatore|default:"—" }}</td>
+      <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span></td>
+      <td class="num-tab text-muted">{{ r.chiusa_il|date:"d/m/Y H:i" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nessun caso chiuso.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

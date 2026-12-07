@@ -1127,3 +1127,14 @@ a.riferimento:hover, a.riferimento:focus-visible { outline: 3px solid var(--ovic
 /* TC3-03: il PDF di ECG e Holter mostra la pagina 1 al posto della spunta. */
 .file-caricato.con-pagina { align-items: center; }
 .file-caricato .pagina-1 { width: 92px; height: auto; flex: none; border: 1px solid var(--bs-border-color); border-radius: 4px; background: var(--bs-white); }
+
+/* ── I miei casi (TC3-04): «Nuovo caso» grande, due liste, «Nuovo» sulle risposte non lette ── */
+.nuovo-caso-grande { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 64px; font-size: 1.15rem; font-weight: 600; border-radius: 10px; margin-bottom: 1.5rem; text-decoration: none; }
+.nuovo-caso-grande.disabled { opacity: .5; pointer-events: none; }
+.dash-sezione { display: flex; align-items: baseline; gap: .5rem; margin: 0 0 .5rem; }
+.dash-sezione h5 { margin: 0; color: var(--ovic-blu); font-size: 1rem; font-weight: 700; }
+.dash-sezione .conta { color: var(--bs-secondary-color); font-size: .85rem; }
+.dash-sezione a.tutti { margin-left: auto; font-size: .85rem; }
+.richiesta-integrazione { display: block; margin-top: .3rem; font-size: .82rem; color: var(--bs-warning-text-emphasis); background: var(--bs-warning-bg-subtle); border-left: 3px solid var(--bs-warning-border-subtle); padding: .25rem .5rem; border-radius: 3px; max-width: 46ch; }
+.riga-integrazione td { background: var(--bs-warning-bg-subtle) !important; }
+.badge-nuovo { display: inline-block; margin-left: .4rem; padding: .05rem .45rem; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; background: var(--ovic-oro); color: var(--bs-white); vertical-align: middle; }

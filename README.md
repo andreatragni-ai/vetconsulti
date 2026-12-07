@@ -59,7 +59,7 @@ professionista), password `prova12345`, e due casi gia' INVIATI da
 Gli allegati sono finti (PDF segnati DIMOSTRATIVO, PNG segnaposto:
 `core/demo.py`). Un caso demo nuovo nasce solo se non ce n'e' uno aperto.
 
-Collaudo della richiesta guidata (F2): come `gbianchi`, «Nuova richiesta»
+Collaudo della richiesta guidata (F2): come `gbianchi`, «Nuovo caso»
 -> paziente -> esame ed esperto (la bozza nasce qui) -> carica gli esami
 (trascinare o toccare le zone; per l'eco una riga per proiezione) ->
 riepilogo e invio. L'email «caso arrivato» esce in console.

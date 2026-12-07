@@ -1,26 +1,52 @@
 {% extends "base.html" %}
-{% block title %}Le mie richieste — VetWay Consulti{% endblock %}
+{% block title %}I miei casi — VetWay Consulti{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3 barra-azioni-testata">
-  <h4 class="mb-0">Le mie richieste</h4>
-  {% if richiedente %}<a class="btn-nuova {% if not puo_richiedere %}disabled{% endif %}" href="{% url 'consulti:nuova' %}"><i class="bi bi-plus-circle me-1"></i>Nuova richiesta</a>{% endif %}
-</div>
-<div class="ovic-card"><div class="table-responsive">
+<h4 class="mb-3">I miei casi</h4>
+{% if richiedente %}<a class="btn-nuova nuovo-caso-grande{% if not puo_richiedere %} disabled{% endif %}" href="{% url 'consulti:nuova' %}"><i class="bi bi-plus-circle"></i>Nuovo caso</a>{% endif %}
+
+<div class="dash-sezione"><h5>In attesa</h5>{% if in_attesa %}<span class="conta">{{ in_attesa|length }}</span>{% endif %}</div>
+<div class="ovic-card mb-4"><div class="table-responsive">
 <table class="tbl-risultati align-middle">
-  <thead><tr><th>Paziente</th><th>Esame</th><th>Intestatario</th><th>Esperto</th><th>Stato</th><th>Creata</th></tr></thead>
+  <thead><tr><th>Paziente</th><th>Esame</th><th>Consulente</th><th>Stato</th><th></th></tr></thead>
   <tbody>
-  {% for r in richieste %}
+  {% for r in in_attesa %}
     {% url 'consulti:dettaglio' r.pk as url_caso %}
-    <tr class="riga-cliccabile" onclick="window.location='{{ url_caso }}'">
-      <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso %}</td>
+    <tr{% if r.integrazione %} class="riga-integrazione"{% endif %}>
+      <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso %}
+        {% if r.integrazione %}<span class="richiesta-integrazione"><i class="bi bi-chat-left-text me-1"></i>«{{ r.integrazione.testo|truncatechars:160 }}»</span>{% endif %}</td>
       <td>{{ r.get_tipo_esame_display }}</td>
-      <td>{{ r.intestatario.denominazione }}{% if not r.clinica_id %} <span class="text-muted">(lib. prof.)</span>{% endif %}</td>
       <td>{{ r.refertatore|default:"—" }}</td>
-      <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% if r.stato == 'BOZZA' %}<br><span class="codice-caso">da completare</span>{% endif %}</td>
-      <td class="num-tab text-muted">{{ r.creata_il|date:"d/m/Y H:i" }}</td>
+      <td>{% if r.integrazione %}<span class="pill-stato pill-stato--attesa">Integrazione richiesta</span>{% else %}<span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% endif %}</td>
+      <td class="text-end">
+        {% if r.integrazione %}<a class="btn-nuova" href="{% url 'consulti:passo_carica' r.pk %}"><i class="bi bi-plus-lg me-1"></i>Carica</a>
+        {% elif r.stato == 'BOZZA' %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_caso }}">Riprendi</a>
+        {% elif r.attesa_entro %}<span class="text-muted small">risposta attesa entro il {{ r.attesa_entro|date:"d/m" }} alle {{ r.attesa_entro|date:"H:i" }}</span>
+        {% elif r.presa_in_carico_il %}<span class="text-muted small">in lavorazione dal {{ r.presa_in_carico_il|date:"d/m" }}</span>{% endif %}
+      </td>
     </tr>
   {% empty %}
-    <tr><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nessuna richiesta ancora.</td></tr>
+    <tr><td colspan="5" class="text-center text-muted py-4">Nessun caso in attesa.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+
+<div class="dash-sezione"><h5>Refertati di recente</h5><span class="conta">ultimi {{ giorni_recenti }} giorni</span>{% if ci_sono_chiusi %}<a class="tutti" href="{% url 'consulti:mie_richieste' %}?chiusi=1">Tutti i casi chiusi →</a>{% endif %}</div>
+<div class="ovic-card"><div class="table-responsive">
+<table class="tbl-risultati align-middle">
+  <thead><tr><th>Paziente</th><th>Esame</th><th>Consulente</th><th>Esito</th><th>Firmato</th></tr></thead>
+  <tbody>
+  {% for r in recenti %}
+    {% url 'consulti:dettaglio' r.pk as url_caso %}
+    <tr class="riga-cliccabile{% if r.risposta_da_leggere %} riga-da-leggere{% endif %}" onclick="window.location='{{ url_caso }}'">
+      <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso nuovo=r.risposta_da_leggere %}</td>
+      <td>{{ r.get_tipo_esame_display }}</td>
+      <td>{{ r.refertatore|default:"—" }}</td>
+      <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% if r.referto.versione > 1 %} <span class="text-muted small">rettificato</span>{% endif %}</td>
+      <td class="num-tab text-muted">{{ r.risposta_il|date:"d/m/Y H:i" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-center text-muted py-4">Nessuna risposta negli ultimi {{ giorni_recenti }} giorni.</td></tr>
   {% endfor %}
   </tbody>
 </table>

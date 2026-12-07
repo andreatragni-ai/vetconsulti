@@ -108,6 +108,9 @@ class Richiesta(models.Model):
     inviata_il = models.DateTimeField(null=True, blank=True)
     presa_in_carico_il = models.DateTimeField(null=True, blank=True)
     chiusa_il = models.DateTimeField(null=True, blank=True)
+    risposta_letta_il = models.DateTimeField(
+        null=True, blank=True,
+        help_text='Quando chi ha chiesto ha aperto il caso chiuso con la risposta: sotto, «Nuovo» nei suoi casi.')
     motivo_rifiuto = models.TextField(blank=True)
 
     class Meta:
@@ -274,6 +277,30 @@ class Richiesta(models.Model):
         self.registra('INTEGRAZIONE_CHIESTA', utente, integrazione=integrazione.id,
                       testo=integrazione.testo[:300])
         return integrazione
+
+    @property
+    def risposta_il(self):
+        """Quando e' arrivata l'ultima risposta: la firma (o rettifica) del
+        referto, oppure la chiusura senza risposta. None se il caso non e'
+        chiuso con una risposta."""
+        if self.stato == StatoRichiesta.REFERTATA:
+            referto = getattr(self, 'referto', None)
+            return getattr(referto, 'firmato_il', None) or self.chiusa_il
+        if self.stato == StatoRichiesta.NON_REFERTABILE:
+            return self.chiusa_il
+        return None
+
+    @property
+    def risposta_da_leggere(self):
+        """«Nuovo» nei casi di chi ha chiesto (TC3-04): c'e' una risposta e
+        non l'ha ancora aperta, o il referto e' stato rettificato dopo."""
+        arrivata = self.risposta_il
+        return bool(arrivata) and (self.risposta_letta_il is None or self.risposta_letta_il < arrivata)
+
+    def segna_risposta_letta(self):
+        if self.risposta_da_leggere:
+            self.risposta_letta_il = timezone.now()
+            Richiesta.objects.filter(pk=self.pk).update(risposta_letta_il=self.risposta_letta_il)
 
     def integrazione_aperta(self):
         return self.integrazioni.filter(evasa_il__isnull=True).order_by('-chiesta_il').first()

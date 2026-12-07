@@ -60,8 +60,18 @@ def _richiesta_o_404(utente, pk):
 
 @login_required
 def mie_richieste(request):
-    """Le richieste di chi chiede (tutte per lo staff). Chi e' solo
-    refertatore ha la sua pagina: i casi ricevuti."""
+    """«I miei casi» di chi chiede (tutti per lo staff), TC3-04: in alto
+    «Nuovo caso», poi «In attesa» (integrazioni richieste in cima, bozze in
+    fondo) e «Refertati di recente», con «Nuovo» sulle risposte non ancora
+    aperte. Con ?chiusi=1 l'elenco di tutti i casi chiusi, declinati e
+    annullati compresi. Chi e' solo refertatore ha la sua pagina."""
+    from datetime import timedelta
+
+    from django.db.models import Prefetch
+    from django.utils import timezone
+
+    from .models import STATI_CHIUSI, Integrazione
+
     richiedente = getattr(request.user, 'richiedente', None)
     if request.user.is_staff:
         richieste = _richieste_visibili(request.user)
@@ -71,9 +81,34 @@ def mie_richieste(request):
         return redirect('consulti:casi_ricevuti')
     else:
         richieste = Richiesta.objects.none()
+    richieste = richieste.select_related('paziente', 'refertatore__user', 'clinica', 'richiedente', 'referto')
+    puo_richiedere = bool(richiedente and richiedente.puo_richiedere)
+
+    if request.GET.get('chiusi'):
+        return render(request, 'consulti/casi_chiusi.html', {
+            'richieste': richieste.filter(stato__in=STATI_CHIUSI).order_by('-chiusa_il', '-creata_il'),
+        })
+
+    aperte = Prefetch('integrazioni', to_attr='integrazioni_aperte',
+                      queryset=Integrazione.objects.filter(evasa_il__isnull=True).order_by('-chiesta_il'))
+    in_attesa = list(richieste.exclude(stato__in=STATI_CHIUSI).prefetch_related(aperte))
+    ordine = {StatoRichiesta.PRESA_IN_CARICO: 1, StatoRichiesta.INVIATA: 2, StatoRichiesta.BOZZA: 3}
+    for r in in_attesa:
+        r.integrazione = (r.integrazioni_aperte[0]
+                          if r.stato == StatoRichiesta.PRESA_IN_CARICO and r.integrazioni_aperte else None)
+        r.attesa_entro = regole.scadenza(r) if r.stato == StatoRichiesta.INVIATA else None
+    in_attesa.sort(key=lambda r: (0 if r.integrazione else ordine.get(r.stato, 4), not r.urgenza,
+                                  -r.creata_il.timestamp()))
+
+    giorni = settings.CONSULTI_RECENTI_GIORNI
+    recenti = richieste.filter(stato__in=(StatoRichiesta.REFERTATA, StatoRichiesta.NON_REFERTABILE),
+                               chiusa_il__gte=timezone.now() - timedelta(days=giorni)).order_by('-chiusa_il')
     return render(request, 'consulti/mie_richieste.html', {
-        'richieste': richieste,
-        'puo_richiedere': bool(richiedente and richiedente.puo_richiedere),
+        'in_attesa': in_attesa,
+        'recenti': recenti,
+        'giorni_recenti': giorni,
+        'ci_sono_chiusi': richieste.filter(stato__in=STATI_CHIUSI).exists(),
+        'puo_richiedere': puo_richiedere,
     })
 
 
@@ -92,6 +127,8 @@ def dettaglio(request, pk):
     if e_richiedente and richiesta.modificabile:
         return redirect(percorso.url_passo(richiesta, percorso.passo_da_riprendere(richiesta)))
     registra_accesso_staff(request.user, richiesta, 'caso')
+    if e_richiedente:
+        richiesta.segna_risposta_letta()      # toglie «Nuovo» in «I miei casi»
     intestatario = richiesta.intestatario()
     intestatario_label = intestatario.denominazione + ('' if richiesta.clinica_id else ' (libero professionista)')
     referto = getattr(richiesta, 'referto', None)

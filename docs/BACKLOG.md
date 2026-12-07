@@ -40,7 +40,16 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   (pdfinfo), al massimo PDF_ESAME_MAX_BYTE (20 MB); si mostrano le pagine
   (Allegato.pagine, migrazione consulti 0010) e la pagina 1 (pdftoppm).
   Il testo dei PDF non si legge mai: un test lo controlla nel codice.
-  Al deploy: `migrate`. Prossimo: TC3-04.
+  Al deploy: `migrate`. TC3-04 (branch `feat/dashboard-collega`,
+  7/12/2026, mockup approvato da Andre): «Le mie richieste» diventa «I miei
+  casi» (anche nel menu, con «Nuovo caso»): pulsante grande in alto, «In
+  attesa» (integrazioni richieste in cima con la frase del consulente e
+  «+ Carica», bozze in fondo con «Riprendi»), «Refertati di recente»
+  (CONSULTI_RECENTI_GIORNI = 30) con «Nuovo» finche' il collega non apre il
+  caso, di nuovo dopo una rettifica; ?chiusi=1 e' l'archivio con declinati
+  e annullati. Campo Richiesta.risposta_letta_il (migrazione consulti
+  0011: le risposte gia' arrivate risultano lette). Al deploy: `migrate`.
+  Prossimo: TC3-06 (chat).
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di

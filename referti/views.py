@@ -24,7 +24,7 @@ from django.utils import timezone
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
-from consulti import anagrafica, regole
+from consulti import anagrafica, filo, regole
 from consulti.forms import DeclinaForm, NonRefertabileForm
 from consulti.elenco_file import gruppi_file
 from consulti.models import StatoRichiesta, TransizioneNonValida
@@ -97,6 +97,8 @@ def refertazione(request, pk):
     consigliati = [e for e in elementi if not e.blocca]
     ore = regole.ore_risposta(richiesta)   # 4 se urgente
     scadenza = regole.scadenza(richiesta)
+    voci_filo = filo.costruisci(richiesta, request.user)
+    filo.segna_letto(richiesta, request.user)
     return render(request, 'referti/refertazione.html', {
         'richiesta': richiesta,
         'referto': referto,
@@ -115,6 +117,9 @@ def refertazione(request, pk):
         'frasi_declina': _frasi_declina(richiesta.refertatore),
         'form_nr': NonRefertabileForm(tipo_esame=richiesta.tipo_esame),
         'racconto': racconta(richiesta.audit.select_related('utente')),
+        'filo': voci_filo,
+        'puo_scrivere': filo.puo_scrivere(request.user, richiesta),
+        'scrivi_a': richiesta.richiedente.user.get_full_name(),
         # Integrazioni: cosa e' stato chiesto e le due rotte del form.
         'integrazione_aperta': richiesta.integrazione_aperta(),
         'consigliati_mancanti': [e for e in consigliati if not e.fatto],

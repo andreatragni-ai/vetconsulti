@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load vetway_ui %}
 {% comment %}
 La pagina del caso (consulti/views.py:dettaglio) per chi l'ha chiesto dopo
 l'invio e per lo staff in lettura. Una bozza di chi chiede non passa di qui:
@@ -50,9 +51,12 @@ Il titolo e' il paziente con l'esame; il codice sta accanto, piccolo.
       </table>
       </div>
     </div></div>
-    <div class="ovic-card"><div class="card-header-ovic">Cronologia</div><div class="card-body-ovic">
-      {% include "consulti/_racconto.html" %}
-    </div></div>
+    {% include "consulti/_filo.html" with consulente=False %}
   </div>
 </div>
+{% endblock %}
+
+{% block js %}
+<script src="{% vw_static 'consulti/js/dettatura.js' %}" defer></script>
+<script src="{% vw_static 'consulti/js/filo.js' %}" defer></script>
 {% endblock %}

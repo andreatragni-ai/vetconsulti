@@ -58,7 +58,9 @@ def casi_ricevuti(request):
               .annotate(da_decidere=Case(When(stato=StatoRichiesta.INVIATA, then=Value(0)), default=Value(1),
                                          output_field=IntegerField()))
               .order_by('-urgenza', 'da_decidere', 'inviata_il'))
-    chiusi = base.exclude(stato__in=STATI_DA_LAVORARE).order_by('-chiusa_il')[:50]
+    chiusi = list(base.exclude(stato__in=STATI_DA_LAVORARE).order_by('-chiusa_il')[:50])
+    from . import filo
+    filo.segna_non_letti(aperti + chiusi, request.user)     # «N messaggi nuovi» (TC3-06)
     return render(request, 'consulti/casi_ricevuti.html', {
         'aperti': [_riga(r, adesso) for r in aperti],
         'chiusi': [_riga(r, adesso) for r in chiusi],

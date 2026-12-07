@@ -49,7 +49,19 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   caso, di nuovo dopo una rettifica; ?chiusi=1 e' l'archivio con declinati
   e annullati. Campo Richiesta.risposta_letta_il (migrazione consulti
   0011: le risposte gia' arrivate risultano lette). Al deploy: `migrate`.
-  Prossimo: TC3-06 (chat).
+  TC3-06 (branch `feat/chat-caso`, 7/12/2026, mockup approvato da Andre):
+  «Messaggi» al posto di «Cronologia» nella pagina del caso e in quella di
+  refertazione (consulti/filo.py, _filo.html): fatti del caso in grigio (i
+  file caricati di fila sono una riga), messaggi a fumetto (modello
+  Commento, gia' in tabella e mai usato), integrazioni in giallo con
+  «Carica i file». Il consulente chiede le integrazioni dallo stesso
+  riquadro con la spunta (via la tendina «Chiedi integrazioni»; la scelta
+  delle proiezioni eco resta). Si scrive anche dopo la chiusura (Andre),
+  non su bozze e annullati; lo staff legge. Una email per messaggio (Andre),
+  senza il testo. «N messaggi nuovi» in I miei casi e Casi ricevuti
+  (LetturaFilo; migrazione consulti 0012 segna letto il pregresso, notifiche
+  0007 per il tipo d'invio). Al deploy: `migrate`. Prossimo: TC3-08 (vista
+  consulente).
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di

@@ -61,13 +61,16 @@ def _frase(evento, refertatori):
         # referto: lo vede anche chi ha chiesto, e' il suo paziente.
         'ACCESSO_STORICO': f'ha letto il {parole.documento} per lo storico del paziente ({d.get("pagina", parole.documento)})',
         'SMISTAMENTO_AVVIATO': f'ha avviato lo smistamento automatico di {d.get("file", "")} file',
+        'MESSAGGIO': 'ha scritto un messaggio',
+        'INTEGRAZIONE_CHIESTA': 'ha chiesto integrazioni',
+        'INTEGRAZIONE_EVASA': 'ha caricato le integrazioni',
         'SMISTAMENTO_CONFERMATO': f'ha confermato lo smistamento dei file ({d.get("righe", 0)} proiezioni)',
     }
     return frasi.get(a, a.replace('_', ' ').lower())
 
 
 def racconta(eventi, per_staff=False):
-    """[{quando, chi, frase, azione}] nell'ordine dell'audit."""
+    """[{quando, chi, frase, azione, utente_id}] nell'ordine dell'audit."""
     eventi = list(eventi)
     ids = {v for e in eventi for k, v in (e.dettaglio or {}).items() if k in ('refertatore', 'da') and v}
     refertatori = {r.id: r.nome_completo for r in Refertatore.objects.filter(id__in=ids).select_related('user')}
@@ -76,5 +79,5 @@ def racconta(eventi, per_staff=False):
         if not per_staff and (e.azione in SOLO_STAFF or e.azione in DOPPIONI):
             continue
         righe.append({'quando': e.quando, 'chi': _nome_utente(e.utente), 'frase': _frase(e, refertatori),
-                      'azione': e.azione})
+                      'azione': e.azione, 'utente_id': e.utente_id})
     return righe

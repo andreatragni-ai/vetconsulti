@@ -786,6 +786,11 @@ class Integrazione(models.Model):
 
 
 class Commento(models.Model):
+    """Un messaggio nel filo del caso (TC3-06, consulti/filo.py): tra chi ha
+    chiesto e il consulente assegnato. Il nome resta «Commento» perche' la
+    tabella c'era gia' (mai usata prima del 7/12/2026); nelle pagine e'
+    «messaggio». Le richieste di integrazione stanno in `Integrazione` e
+    compaiono nello stesso filo."""
     richiesta = models.ForeignKey(Richiesta, on_delete=models.CASCADE, related_name='commenti')
     autore = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     testo = models.TextField()
@@ -799,6 +804,20 @@ class Commento(models.Model):
 
     def __str__(self):
         return f'{self.richiesta.codice} — {self.autore} — {self.quando:%d/%m/%Y %H:%M}'
+
+
+class LetturaFilo(models.Model):
+    """Fin dove una persona ha letto il filo di un caso: i messaggi degli
+    altri arrivati dopo `letto_il` sono «nuovi» (pagina del caso, I miei casi,
+    Casi ricevuti)."""
+    richiesta = models.ForeignKey(Richiesta, on_delete=models.CASCADE, related_name='letture_filo')
+    utente = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='letture_filo')
+    letto_il = models.DateTimeField()
+
+    class Meta:
+        verbose_name = 'Lettura del filo'
+        verbose_name_plural = 'Letture del filo'
+        constraints = [models.UniqueConstraint(fields=['richiesta', 'utente'], name='lettura_filo_unica')]
 
 
 class AuditNonModificabile(Exception):

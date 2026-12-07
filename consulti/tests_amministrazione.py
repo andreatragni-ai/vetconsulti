@@ -195,3 +195,12 @@ def test_lo_sconto_oltre_100_e_rifiutato(client, mondo):
                 {p + 'sconto_percentuale': '150', p + 'sconto_motivo': 'troppo'})
     mondo.richiedente.refresh_from_db()
     assert mondo.richiedente.sconto_percentuale == 0
+
+
+def test_la_dicitura_del_pagamento_e_la_richiesta_del_consulto(client, mondo):
+    """Andre 7/12/2026: finche' il modello economico non e' deciso, non si
+    promette «si paga solo a risposta firmata»."""
+    client.force_login(mondo.richiedente.user)
+    client.post(reverse('consulti:nuova'), {'tipo_esame': 'ECG', 'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
+    pagina = _t(client.get(reverse('consulti:nuova_esame')))
+    assert 'si paga la richiesta del consulto' in pagina and 'risposta firmata' not in pagina

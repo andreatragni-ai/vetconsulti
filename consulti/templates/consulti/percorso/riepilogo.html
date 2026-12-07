@@ -84,7 +84,7 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
           <div class="riepilogo-prezzo">€ {{ prezzo.totale }} <span class="fs-6 fw-normal">IVA inclusa</span>
             <small>imponibile € {{ prezzo.imponibile }}{% if prezzo.scontato %} (sconto {{ prezzo.sconto_percentuale|floatformat:"-2" }}% su € {{ prezzo.imponibile_pieno }}){% endif %} + IVA {{ prezzo.aliquota_iva|floatformat:"-2" }}% € {{ prezzo.iva }}</small>
             {% if richiesta.senza_preferenza %}<small>Prezzo di listino, chiunque sia il consulente.</small>{% endif %}
-            <small>Si paga solo il {{ richiesta.lessico.documento }} firmato.</small>
+            <small>Si paga la richiesta del consulto.</small>
           </div>
         {% elif ref %}
           <div class="riepilogo-prezzo">Prezzo da definire</div>

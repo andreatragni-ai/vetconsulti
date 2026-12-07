@@ -1159,3 +1159,9 @@ a.riferimento:hover, a.riferimento:focus-visible { outline: 3px solid var(--ovic
 @media (min-width: 1200px) {
   .vista-consulente .colonna-dati .col-6 { width: 100%; }
 }
+
+/* Iscrizione (TC3-05): i campi compilati da VIES o dalla dettatura restano
+   evidenziati finche' il collega non li tocca. */
+.campo-compilato { background: var(--bs-primary-bg-subtle) !important; }
+.riquadro-detta { border: 1px solid var(--bs-primary-border-subtle); }
+.riquadro-detta [data-detta-iscrizione] { min-height: 48px; }

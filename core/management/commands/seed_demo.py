@@ -186,7 +186,7 @@ class Command(BaseCommand):
             clinica=None, richiedente=richiedente2,
             defaults={'intestatario': 'Marco Rossi',
                       'partita_iva': '01234567897',
-                      'codice_fiscale': 'RSSMRC80A01D969P',
+                      'codice_fiscale': 'RSSMRC80A01D969B',
                       'indirizzo_sede': 'Corso Italia 5', 'cap': '16145',
                       'comune': 'Genova', 'provincia': 'GE',
                       'codice_sdi': '0000000',

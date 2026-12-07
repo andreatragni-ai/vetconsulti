@@ -217,6 +217,17 @@ CONSULTI_MODELLO_DETTATURA = os.environ.get('CONSULTI_MODELLO_DETTATURA', 'claud
 CONSULTI_DETTATURA_EFFORT = os.environ.get('CONSULTI_DETTATURA_EFFORT', 'low')
 CONSULTI_DETTATURA_TIMEOUT = float(os.environ.get('CONSULTI_DETTATURA_TIMEOUT', '60'))
 
+# ── Iscrizione: VIES e «Detta i tuoi dati» (accounts/vies.py, accounts/detta.py) ──
+# VIES (Commissione europea) propone ragione sociale e indirizzo dalla partita
+# IVA: e' pubblico, gratis e non manda dati personali, quindi e' acceso.
+CONSULTI_VIES = os.environ.get('CONSULTI_VIES', 'True') == 'True'
+# La dettatura dell'iscrizione fa passare dati personali di chi non e' ancora
+# iscritto da ElevenLabs (audio) e Anthropic (testo): SPENTA finche'
+# l'informativa privacy non lo dice. Serve anche ELEVENLABS_API_KEY in
+# secrets.env (la stessa chiave di VetWay va bene).
+CONSULTI_DETTA_ISCRIZIONE = os.environ.get('CONSULTI_DETTA_ISCRIZIONE', 'False') == 'True'
+CONSULTI_DETTA_TIMEOUT = float(os.environ.get('CONSULTI_DETTA_TIMEOUT', '45'))
+
 # ── Smistamento automatico dei file dell'eco (eco/smistamento/) ──────────────
 # La lettura AI delle miniature usa l'API Anthropic con la chiave in
 # ANTHROPIC_API_KEY (ambiente; MAI nel repo). Senza chiave, o con

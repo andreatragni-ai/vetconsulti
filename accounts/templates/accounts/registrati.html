@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load vetway_ui %}
 {% block title %}Registrazione — VetWay Consulti{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-8">
@@ -16,7 +17,18 @@
     </p>
     {% endif %}
     {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:"<br>" }}</div>{% endif %}
-    <form method="post" id="form-registrazione" data-clinica-invito="{{ clinica_invito.denominazione|default:'' }}">{% csrf_token %}
+    <form method="post" id="form-registrazione" data-clinica-invito="{{ clinica_invito.denominazione|default:'' }}"
+          {% if vies_attivo %}data-url-vies="{% url 'accounts:vies' %}"{% endif %}
+          {% if detta_attiva %}data-url-detta="{% url 'accounts:detta_dati' %}"{% endif %}>{% csrf_token %}
+      {% if detta_attiva %}
+      <div class="ovic-card mb-3 riquadro-detta" data-detta-riquadro><div class="card-body-ovic">
+        <div class="d-flex align-items-start gap-3 flex-wrap">
+          <button type="button" class="btn-nuova" data-detta-iscrizione><i class="bi bi-mic me-1"></i>Detta i tuoi dati</button>
+          <div class="small flex-grow-1" style="min-width:16rem">Di' tutto di seguito: <em>«Sono Mario Rossi, telefono 333 1234567, email mario.rossi@esempio.it, iscritto all'Ordine di Milano numero 1234, partita IVA 01234567890, PEC mario@pec.it»</em>. I campi si compilano da soli e li ricontrolli prima di inviare. L'audio va al servizio di trascrizione e non viene conservato.</div>
+        </div>
+        <div data-detta-esito hidden></div>
+      </div></div>
+      {% endif %}
 
       <div class="blocco-form mt-0"><div class="sezione-sottotitolo"><i class="bi bi-person me-1"></i>Account</div>
       <div class="row">
@@ -38,10 +50,9 @@
 
       <div class="blocco-form"><div class="sezione-sottotitolo"><i class="bi bi-award me-1"></i>Dati professionali</div>
       <div class="row">
-        <div class="col-md-4">{% include "_campo_form.html" with campo=form.ruolo %}</div>
         <div class="col-md-4">{% include "_campo_form.html" with campo=form.telefono %}</div>
         <div class="col-md-4">{% include "_campo_form.html" with campo=form.numero_iscrizione %}</div>
-        <div class="col-md-12">{% include "_campo_form.html" with campo=form.ordine_provinciale %}</div>
+        <div class="col-md-4">{% include "_campo_form.html" with campo=form.ordine_provinciale %}</div>
       </div></div>
 
       {% comment %}Con un invito la clinica la decide il link: i campi non ci
@@ -58,8 +69,13 @@
       {% endif %}
 
       {% if not clinica_invito or not clinica_invito.dati_fatturazione_predefiniti %}
+      {% if form.fatturazione_obbligatoria %}
+      <div class="blocco-form"><div class="sezione-sottotitolo"><i class="bi bi-receipt me-1"></i>Dati per la fattura elettronica</div>
+      <p class="small text-muted">La fattura e' intestata a te: servono la <strong>partita IVA o il codice fiscale</strong>, l'indirizzo e un recapito per la fattura elettronica, la <strong>PEC o il codice destinatario SDI</strong>.</p>
+      {% else %}
       <div class="blocco-form"><div class="sezione-sottotitolo"><i class="bi bi-receipt me-1"></i>Dati per la fatturazione elettronica <span class="text-body-secondary fw-normal">· puoi farlo dopo</span></div>
-      <p class="small text-muted">Puoi <strong>lasciare vuoto tutto il blocco</strong> e compilarlo piu' tardi dal tuo profilo: serviranno prima di inviare la prima richiesta.{% if not form.e_libero_professionista %} Se la clinica ha gia' i suoi dati, non ti verranno chiesti.{% endif %}<br>Se li compili adesso: serve almeno uno fra partita IVA e codice fiscale, e un recapito per la fattura elettronica (codice destinatario SDI oppure PEC).</p>
+      <p class="small text-muted">Puoi <strong>lasciare vuoto tutto il blocco</strong> e compilarlo piu' tardi dal tuo profilo: serviranno prima di inviare la prima richiesta. Se la clinica ha gia' i suoi dati, non ti verranno chiesti.<br>Se li compili adesso: serve almeno uno fra partita IVA e codice fiscale, e un recapito per la fattura elettronica (codice destinatario SDI oppure PEC).</p>
+      {% endif %}
       {% include "_campo_form.html" with campo=form.intestatario %}
       <div class="row">
         <div class="col-md-6">{% include "_campo_form.html" with campo=form.partita_iva %}</div>
@@ -85,6 +101,7 @@
 </div></div>
 {% endblock %}
 {% block js %}
+<script src="{% vw_static 'consulti/js/iscrizione.js' %}" defer></script>
 <script>
   // Intestatario precompilato finche' l'utente non lo tocca: nome e cognome
   // per il libero professionista, denominazione per la clinica nuova o scelta.

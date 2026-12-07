@@ -37,10 +37,10 @@ from django.views.decorators.http import require_POST
 
 from notifiche import servizi
 
-from . import inviti
+from . import detta, inviti
 from .forms import (ClinicaForm, CompetenzaForm, DatiFatturazioneForm, RefertatoreProfiloForm,
                     RegistrazioneForm, RichiedenteForm, competenze_complete)
-from .models import (Clinica, CompetenzaRefertatore, Consenso, Richiedente, TipoConsenso,
+from .models import (Clinica, CompetenzaRefertatore, Consenso, Richiedente, RuoloRichiedente, TipoConsenso,
                      TipoRichiedente, versione_consenso)
 
 logger = logging.getLogger('accounts')
@@ -139,7 +139,7 @@ def _registrazione(request, tipo_richiedente, clinica_invito=None, invitante=Non
             richiedente = Richiedente.objects.create(
                 user=utente, tipo=tipo_richiedente, clinica=clinica,
                 telefono=form.cleaned_data.get('telefono', ''),
-                ruolo=form.cleaned_data['ruolo'],
+                ruolo=RuoloRichiedente.VETERINARIO,
                 numero_iscrizione=form.cleaned_data.get('numero_iscrizione', ''),
                 ordine_provinciale=form.cleaned_data.get('ordine_provinciale', ''))
             # Dati di fatturazione predefiniti sul soggetto giusto. None se il
@@ -163,7 +163,8 @@ def _registrazione(request, tipo_richiedente, clinica_invito=None, invitante=Non
         return render(request, 'accounts/registrazione_inviata.html', {'email': utente.email})
     return render(request, 'accounts/registrati.html', {
         'form': form, 'tipo': tipo_richiedente,
-        'clinica_invito': clinica_invito, 'invitante': invitante})
+        'clinica_invito': clinica_invito, 'invitante': invitante,
+        'vies_attivo': settings.CONSULTI_VIES, 'detta_attiva': detta.attiva()})
 
 
 def _invia_conferma_email(request, utente):

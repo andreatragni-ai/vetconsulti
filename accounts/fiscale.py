@@ -47,10 +47,11 @@ def valida_codice_fiscale(valore):
     (soggetto giuridico, coincide con la P.IVA). Ritorna il valore
     normalizzato.
 
-    Per le persone fisiche si verifica solo la struttura (posizioni lettere/
-    cifre, con le lettere di omocodia ammesse nei campi numerici), non il
-    carattere di controllo: lo scopo e' bloccare un numero di telefono
-    incollato nel campo sbagliato, non rifare l'Agenzia delle Entrate.
+    Per le persone fisiche si verifica la struttura (posizioni lettere/
+    cifre, con le lettere di omocodia ammesse nei campi numerici) e, dal
+    7/12/2026 (SPEC_teleconsulto_v3, TC3-05), il carattere di controllo:
+    prende la lettera o la cifra sbagliata digitata o dettata, che altrimenti
+    si scopre solo quando la fattura torna indietro.
     """
     cf = normalizza(valore)
     if len(cf) == 11:
@@ -60,8 +61,27 @@ def valida_codice_fiscale(valore):
     if len(cf) == 16:
         if not _CF_PERSONA.match(cf):
             raise ValueError('Codice fiscale di 16 caratteri non valido nella struttura.')
+        atteso = carattere_controllo_cf(cf[:15])
+        if cf[15] != atteso:
+            raise ValueError(f'Il codice fiscale non torna: l\'ultima lettera dovrebbe essere {atteso}. '
+                             'Ricontrolla un carattere.')
         return cf
     raise ValueError('Il codice fiscale deve essere di 16 caratteri (persona) o 11 cifre (societa\').')
+
+
+# Tabelle dell'Agenzia delle Entrate (DM 23/12/1976): valore di ogni
+# carattere in posizione dispari (1a, 3a, ...) e pari; le cifre valgono come
+# la lettera corrispondente (0 = A, 1 = B, ...).
+_DISPARI = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23]
+
+
+def carattere_controllo_cf(primi15):
+    """La sedicesima lettera del codice fiscale di una persona fisica."""
+    somma = 0
+    for i, c in enumerate(primi15):
+        indice = int(c) if c.isdigit() else ord(c) - ord('A')
+        somma += _DISPARI[indice] if i % 2 == 0 else indice
+    return chr(ord('A') + somma % 26)
 
 
 def valida_codice_sdi(valore):

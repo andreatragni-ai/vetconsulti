@@ -5,6 +5,8 @@
 - `mondo`, `caso_inviato`, `caso_in_carico`: il minimo per provare il flusso
   di refertazione (listino, clinica approvata, richiedente, due refertatori
   ECG, uno staff, un estraneo).
+- I PDF di ECG e Holter non passano da poppler (consulti/pdf_esame.py), tranne
+  nei test marcati `pdf_vero`.
 - `pdf_finto`: WeasyPrint sostituito da un PDF finto, per i test che non
   guardano il PDF. `weasyprint_vero`: salta con un messaggio chiaro se le
   librerie di sistema non si trovano (sul Mac serve
@@ -24,6 +26,18 @@ PDF_FINTO = b'%PDF-1.4 finto per i test\n%%EOF\n'
 @pytest.fixture(autouse=True)
 def _media_temporanea(settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path / 'media'
+
+
+@pytest.fixture(autouse=True)
+def _pdf_esame_senza_poppler(request):
+    """I test caricano PDF finti («%PDF-1.4 x»): poppler li rifiuterebbe.
+    Si fa come se poppler non ci fosse (consulti/pdf_esame.py: si accetta
+    senza pagine ne' miniatura), tranne nei test marcati `pdf_vero`."""
+    if request.node.get_closest_marker('pdf_vero'):
+        yield
+        return
+    with mock.patch('consulti.pdf_esame.esamina', return_value=(None, None)):
+        yield
 
 
 @pytest.fixture(autouse=True)

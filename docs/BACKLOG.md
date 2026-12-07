@@ -32,7 +32,15 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   filtro accetta_urgenze); «Ripulisci» tolto dalla dettatura (il servizio
   consulti:ripulisci resta, senza pulsante). Fuori da TC3-02: «Nessuna
   preferenza» arriva con TC3-10 (decisione di Andre); precompilazione da
-  Vetway serve un contratto fra i due portali. Prossimo: TC3-03.
+  Vetway serve un contratto fra i due portali. TC3-03 (branch
+  `feat/ecg-holter-pdf`, 7/12/2026): l'ECG si carica come un solo PDF
+  (niente foto, il secondo si fa con «Sostituisci»; un PDF in piu' solo se
+  il consulente chiede un'integrazione); l'Holter tiene il referto PDF e
+  il file grezzo facoltativo (decisione di Andre). Il PDF deve aprirsi
+  (pdfinfo), al massimo PDF_ESAME_MAX_BYTE (20 MB); si mostrano le pagine
+  (Allegato.pagine, migrazione consulti 0010) e la pagina 1 (pdftoppm).
+  Il testo dei PDF non si legge mai: un test lo controlla nel codice.
+  Al deploy: `migrate`. Prossimo: TC3-04.
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di

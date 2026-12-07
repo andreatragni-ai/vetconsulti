@@ -375,25 +375,22 @@ def test_una_bozza_si_riprende_dal_primo_passo_incompleto(loggato, mondo):
 
 # ── Passo 3: categoria dedotta, proiezioni, sostituzione ─────────────────────
 
-@pytest.mark.parametrize('nome, mime, categoria', [
-    ('tracciato.pdf', 'application/pdf', CategoriaAllegato.ECG_PDF),
-    ('foto.JPG', 'image/jpeg', CategoriaAllegato.ECG_IMMAGINE),
-    ('foto.heic', '', CategoriaAllegato.ECG_IMMAGINE),
-])
-def test_ecg_categoria_dal_tipo_di_file(loggato, bozza_ecg, nome, mime, categoria):
-    assert _carica(loggato, bozza_ecg, 'ecg', _file(nome, PDF, mime)).status_code == 200
-    assert bozza_ecg.allegati.get().categoria == categoria
+@pytest.mark.parametrize('nome, mime', [('foto.JPG', 'image/jpeg'), ('foto.heic', ''), ('nota.docx', '')])
+def test_ecg_solo_pdf(loggato, bozza_ecg, nome, mime):
+    """TC3-03 (7/12/2026): niente foto del tracciato, solo il PDF."""
+    risposta = _carica(loggato, bozza_ecg, 'ecg', _file(nome, PNG, mime))
+    assert risposta.status_code == 400 and 'Il tracciato va caricato in PDF' in risposta.json()['errore']
+    assert _carica(loggato, bozza_ecg, 'ecg', _file('tracciato.pdf', PDF, 'application/pdf')).status_code == 200
+    assert bozza_ecg.allegati.get().categoria == CategoriaAllegato.ECG_PDF
 
 
-def test_ecg_si_aggiungono_piu_file_e_si_rifiuta_cio_che_non_c_entra(loggato, bozza_ecg):
+def test_ecg_un_file_solo_e_zone_di_altri_esami_rifiutate(loggato, bozza_ecg):
     _carica(loggato, bozza_ecg, 'ecg', _file('p1.pdf'))
-    _carica(loggato, bozza_ecg, 'ecg', _file('p2.png', PNG))
-    assert bozza_ecg.allegati.count() == 2
-    risposta = _carica(loggato, bozza_ecg, 'ecg', _file('nota.docx', b'x'))
-    assert risposta.status_code == 400 and 'PDF o come foto' in risposta.json()['errore']
+    risposta = _carica(loggato, bozza_ecg, 'ecg', _file('p2.pdf'))
+    assert risposta.status_code == 400 and 'Sostituisci' in risposta.json()['errore']
     # Una zona di un altro tipo di esame non vale.
     risposta = _carica(loggato, bozza_ecg, 'eco_referto', _file('r.pdf'))
-    assert risposta.status_code == 400 and bozza_ecg.allegati.count() == 2
+    assert risposta.status_code == 400 and bozza_ecg.allegati.count() == 1
 
 
 def test_senza_javascript_si_torna_alla_zona_con_un_messaggio(loggato, bozza_ecg):

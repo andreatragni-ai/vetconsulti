@@ -85,7 +85,7 @@ def elementi_obbligatori(richiesta):
     elementi = []
     if richiesta.tipo_esame == TipoEsame.ECG:
         elementi.append(Elemento(
-            'ecg', 'Tracciato ECG (PDF o foto)', 'il tracciato ECG (PDF o immagine)',
+            'ecg', 'Tracciato ECG (PDF)', 'il tracciato ECG in PDF',
             bool(categorie & {CategoriaAllegato.ECG_PDF, CategoriaAllegato.ECG_IMMAGINE})))
     elif richiesta.tipo_esame == TipoEsame.HOLTER:
         elementi.append(Elemento(

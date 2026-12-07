@@ -629,6 +629,9 @@ class Allegato(models.Model):
     durata_s = models.DecimalField(
         max_digits=7, decimal_places=2, null=True, blank=True,
         help_text='Durata del filmato in secondi, com\'e\' arrivato.')
+    # Le pagine del PDF di un ECG o del referto Holter (consulti/pdf_esame.py),
+    # contate con pdfinfo al caricamento. Vuoto per tutto il resto.
+    pagine = models.PositiveSmallIntegerField(null=True, blank=True)
     codec = models.CharField(
         max_length=30, blank=True,
         help_text='Codec del filmato originale (mp4v e msmpeg4v3 dal Mindray, '

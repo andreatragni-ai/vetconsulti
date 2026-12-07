@@ -8,16 +8,18 @@ collega non ha motivo di conoscere, e per l'eco nessun modo di dire a quale
 proiezione corrisponde un'immagine (quindi un'eco non si poteva inviare).
 Qui ogni zona di caricamento ha uno `slot` (cosa ci va: il tracciato, il
 referto dell'ecografo, una proiezione del catalogo) e la categoria si
-deduce da slot + tipo di file: un PDF nello slot ECG e' ECG_PDF, una foto
-e' ECG_IMMAGINE; in una riga di proiezione un filmato e' ECO_CLIP e
+deduce da slot + tipo di file: nello slot ECG va solo un PDF (ECG_PDF; le
+foto ECG_IMMAGINE dei casi vecchi restano visibili, ma dal 7/12/2026 non se
+ne caricano di nuove); in una riga di proiezione un filmato e' ECO_CLIP e
 un'immagine ECO_STATICA, e nasce anche la ProiezioneCaricata che la lega al
 catalogo. Un file che non c'entra (un .docx come tracciato) si rifiuta con
 una frase che dice cosa serve.
 
 ## Una riga = un file
 
-Ogni zona riceve un file solo e per cambiarlo si usa «Sostituisci»; fa
-eccezione il tracciato ECG (si aggiungono pagine o derivazioni). I filmati
+Ogni zona riceve un file solo e per cambiarlo si usa «Sostituisci», anche
+il tracciato ECG dal 7/12/2026 (TC3-03: tutte le pagine in un PDF), salvo
+il tracciato in piu' chiesto con un'integrazione, che si aggiunge. I filmati
 liberi eco (righe `libera` del catalogo) vogliono in piu' la nota «cosa
 mostra / cosa chiedi», obbligatoria. Una riga di proiezione
 accetta cio' che il catalogo si aspetta (`tipo_media`): filmato, immagine o
@@ -47,6 +49,14 @@ entra come ALTRO e diventa il referto dell'ecografo solo quando chi carica
 conferma lo smistamento. Nessuna ProiezioneCaricata: ogni file nasce «da
 smistare» (eco/smistamento/tavolo.py) e lo smistamento automatico propone
 dove va. Lo stesso file (stessa impronta) caricato due volte non si duplica.
+
+## PDF di ECG e Holter
+
+Il tracciato ECG e il referto Holter si controllano prima di scriverli
+(consulti/pdf_esame.py): fino a PDF_ESAME_MAX_BYTE, un PDF che si apre; se
+ne contano le pagine (`Allegato.pagine`) e la pagina 1 fa da anteprima. Il
+testo del PDF non si legge mai (l'interpretazione automatica
+dell'apparecchio resta li').
 
 ## Anteprime
 
@@ -99,9 +109,10 @@ CATEGORIE_PER_SLOT = {
     SLOT_ECO_REFERTO: (CategoriaAllegato.ECO_REFERTO_PDF,),
 }
 
-# Zone con un file solo (per cambiarlo si sostituisce). Il tracciato ECG no:
-# si possono aggiungere altre pagine o derivazioni.
-SLOT_UNICI = (SLOT_HOLTER_REFERTO, SLOT_HOLTER_FILE, SLOT_ECO_REFERTO)
+# Zone con un file solo (per cambiarlo si sostituisce).
+SLOT_UNICI = (SLOT_ECG, SLOT_HOLTER_REFERTO, SLOT_HOLTER_FILE, SLOT_ECO_REFERTO)
+# I PDF che si controllano (pagine, pagina 1, peso): consulti/pdf_esame.py.
+CATEGORIE_PDF_ESAME = (CategoriaAllegato.ECG_PDF, CategoriaAllegato.HOLTER_REFERTO)
 
 ESTENSIONI_IMMAGINE = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.tif', '.tiff', '.heic', '.heif'}
 ESTENSIONI_VIDEO = {'.mp4', '.m4v', '.mov', '.avi', '.webm', '.mkv', '.wmv', '.mpg', '.mpeg', '.ogv'}
@@ -114,7 +125,7 @@ FRASE_DICOM = ('I file DICOM non si caricano: esporta dall\'ecografo il filmato 
 # Cosa accetta il selettore file di ogni zona (attributo accept): e' solo un
 # aiuto, la regola vera e' categoria_per().
 ACCETTA = {
-    SLOT_ECG: '.pdf,image/*',
+    SLOT_ECG: '.pdf,application/pdf',
     SLOT_HOLTER_REFERTO: '.pdf,application/pdf',
     SLOT_HOLTER_FILE: '',
     SLOT_ECO_REFERTO: '.pdf,application/pdf',
@@ -177,11 +188,8 @@ def categoria_per(slot, nome, mime='', proiezione=None):
     if slot == SLOT_ECG:
         if genere == 'pdf':
             return CategoriaAllegato.ECG_PDF
-        if genere == 'immagine':
-            return CategoriaAllegato.ECG_IMMAGINE
         raise CaricamentoNonValido(
-            f'Il tracciato va caricato come PDF o come foto (JPG, PNG): «{nome_breve}» non e\' ne\' l\'uno '
-            f'ne\' l\'altro.')
+            f'Il tracciato va caricato in PDF, esportato dall\'elettrocardiografo: «{nome_breve}» non lo e\'.')
     if slot == SLOT_HOLTER_REFERTO:
         if genere == 'pdf':
             return CategoriaAllegato.HOLTER_REFERTO
@@ -232,6 +240,14 @@ def _testo_altro(richiesta, proiezione_id):
     return richiesta.righe_aggiunte.filter(proiezione_id=proiezione_id).values_list('testo', flat=True).first() or ''
 
 
+def _ecg_per_integrazione(richiesta, slot):
+    """Con un'integrazione aperta il collega aggiunge il tracciato che il
+    consulente ha chiesto, accanto al primo: sostituirlo toglierebbe quello
+    gia' letto. In bozza invece il tracciato e' un PDF solo."""
+    from .models import StatoRichiesta
+    return slot == SLOT_ECG and richiesta.stato != StatoRichiesta.BOZZA
+
+
 def _verifica(richiesta, slot, proiezione_id, sostituisci_id, nota=''):
     """Controlla slot, proiezione, posto libero nella riga e allegato da
     sostituire prima di toccare lo storage. Ritorna (proiezione, vecchio)."""
@@ -251,15 +267,15 @@ def _verifica(richiesta, slot, proiezione_id, sostituisci_id, nota=''):
         if vecchio is None:
             raise CaricamentoNonValido('Il file da sostituire non c\'e\' piu\': ricarica la pagina.')
         return proiezione, vecchio
-    # Una riga = un file (il tracciato ECG quanti se ne vuole): per cambiarlo
-    # si usa «Sostituisci».
+    # Una riga = un file: per cambiarlo si usa «Sostituisci».
     if proiezione is not None:
         if richiesta.proiezioni.filter(proiezione=proiezione).exists():
             raise CaricamentoNonValido(
                 f'«{proiezione.nome}» ha gia\' il suo file: per cambiarlo usa «Sostituisci».')
         if proiezione.libera and not (nota or '').strip() and not _testo_altro(richiesta, proiezione.pk):
             raise CaricamentoNonValido('Scrivi in breve cosa mostra il filmato o cosa chiedi al collega.')
-    elif slot in SLOT_UNICI and richiesta.allegati.filter(categoria__in=CATEGORIE_PER_SLOT[slot]).exists():
+    elif (slot in SLOT_UNICI and not _ecg_per_integrazione(richiesta, slot)
+          and richiesta.allegati.filter(categoria__in=CATEGORIE_PER_SLOT[slot]).exists()):
         raise CaricamentoNonValido('Qui c\'e\' gia\' un file: per cambiarlo usa «Sostituisci».')
     return proiezione, vecchio
 
@@ -270,6 +286,26 @@ def _verifica_dimensione(categoria, dimensione):
         raise CaricamentoNonValido(
             f'Il filmato pesa {_mb(dimensione)} MB: il limite per una clip e\' {_mb(settings.ECO_CLIP_MAX_BYTE)} MB. '
             f'Esporta dall\'ecografo un filmato {regole.frase_durata_clip()}, oppure in MP4.')
+    if categoria in CATEGORIE_PDF_ESAME and dimensione and dimensione > settings.PDF_ESAME_MAX_BYTE:
+        raise CaricamentoNonValido(
+            f'Il PDF pesa {_mb(dimensione)} MB: il limite e\' {_mb(settings.PDF_ESAME_MAX_BYTE)} MB. '
+            f'Esportalo di nuovo dall\'apparecchio, senza immagini ad alta risoluzione.')
+
+
+def _esamina_pdf(categoria, file_obj, nome):
+    """(pagine, pagina 1) del PDF di un ECG o Holter; CaricamentoNonValido se
+    non si apre. (None, None) per le altre categorie."""
+    if categoria not in CATEGORIE_PDF_ESAME:
+        return None, None
+    from . import pdf_esame
+    try:
+        return pdf_esame.esamina(file_obj)
+    except pdf_esame.PdfNonLeggibile as e:
+        logger.info('PDF non leggibile (%s): %s', nome, e)
+        da_dove = ('dall\'elettrocardiografo' if categoria == CategoriaAllegato.ECG_PDF
+                   else 'dal software dell\'Holter')
+        raise CaricamentoNonValido(
+            f'«{os.path.basename(nome or "") or "il file"}» non si apre come PDF: esportalo di nuovo {da_dove}.')
 
 
 def _verifica_doppione(richiesta, slot, impronta, nome):
@@ -308,6 +344,7 @@ def allega(richiesta, file_obj, nome, slot, utente, *, proiezione_id=None, sosti
     proiezione, vecchio = _verifica(richiesta, slot, proiezione_id, sostituisci_id, nota)
     categoria = categoria_per(slot, nome, mime, proiezione)
     _verifica_dimensione(categoria, getattr(file_obj, 'size', None))
+    pagine, pagina_1 = _esamina_pdf(categoria, file_obj, nome)
     if slot == SLOT_CARTELLA:
         if impronta is None:
             impronta = _impronta(file_obj)
@@ -331,7 +368,14 @@ def allega(richiesta, file_obj, nome, slot, utente, *, proiezione_id=None, sosti
         if slot == SLOT_CARTELLA:
             from eco.smistamento.tavolo import registra_da_cartella
             registra_da_cartella(allegato, percorso or nome, modificato_il)
-        _anteprima(allegato, anteprima)
+        if pagine is not None:
+            allegato.pagine = pagine
+            allegato.save(update_fields=['pagine'])
+        if pagina_1 is not None:
+            from . import anteprime
+            anteprime.salva(allegato, pagina_1)
+        else:
+            _anteprima(allegato, anteprima)
         if categoria == CategoriaAllegato.ECO_CLIP:
             allegato.stato = StatoAllegato.DA_CONVERTIRE
             allegato.save(update_fields=['stato'])

@@ -109,7 +109,11 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   parte da li'), email «affidato» al collega; se il consulente poi declina
   e il collega sceglie lui, vale il prezzo di chi sceglie. Incassi: con
   TC3-11. Al deploy: `migrate` (accounts 0005, consulti 0013, notifiche
-  0009, registro 0002). Prossimo: TC3-11 (pagamento).
+  0009, registro 0002). TC3-11 (pagamento) FERMO dal 7/12/2026: non c'e'
+  ancora la societa' a cui intestare fatture e conto, quindi nemmeno
+  l'account Stripe, e il modello economico (quando si paga, chi incassa)
+  e' da decidere. Intanto il portale dice solo «si paga la richiesta del
+  consulto», senza promettere quando.
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di

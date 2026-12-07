@@ -158,6 +158,25 @@ class Richiesta(models.Model):
         return self.get_stato_display()
 
     @property
+    def integrazione_in_attesa(self):
+        """Preso in carico con un'integrazione aperta. Usa il prefetch
+        `integrazioni_aperte` degli elenchi se c'e'."""
+        if self.stato != StatoRichiesta.PRESA_IN_CARICO:
+            return False
+        aperte = getattr(self, 'integrazioni_aperte', None)
+        return bool(aperte) if aperte is not None else self.integrazione_aperta() is not None
+
+    @property
+    def stato_consulente(self):
+        """(parola, tono) dello stato per il consulente (SPEC v3, TC3-08):
+        Nuovo, In lavorazione, Integrazione richiesta, poi l'esito."""
+        if self.stato == StatoRichiesta.INVIATA:
+            return 'Nuovo', 'corso'
+        if self.stato == StatoRichiesta.PRESA_IN_CARICO:
+            return ('Integrazione richiesta', 'attesa') if self.integrazione_in_attesa else ('In lavorazione', 'attesa')
+        return self.stato_leggibile, self.tono_stato
+
+    @property
     def titolo(self):
         """Come la ricorda un veterinario: «Luna · Ecocardiografia», non
         «TC-2026-0001». Il codice resta accanto, piccolo (fatture, telefono).

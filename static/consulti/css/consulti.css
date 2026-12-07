@@ -1154,3 +1154,8 @@ a.riferimento:hover, a.riferimento:focus-visible { outline: 3px solid var(--ovic
 .componi textarea { resize: vertical; min-height: 70px; }
 .componi .nota { font-size: .75rem; color: var(--bs-secondary-color); }
 .badge-messaggi { display: inline-block; margin-left: .4rem; padding: .05rem .45rem; border-radius: 999px; font-size: .7rem; font-weight: 700; background: var(--ovic-blu); color: var(--bs-white); vertical-align: middle; white-space: nowrap; }
+
+/* ── Pagina del consulente a tre colonne (TC3-08): nella colonna stretta dei dati un dato per riga ── */
+@media (min-width: 1200px) {
+  .vista-consulente .colonna-dati .col-6 { width: 100%; }
+}

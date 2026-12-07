@@ -134,6 +134,8 @@ def perche_non_puoi_inviare(richiesta):
     if not hasattr(richiesta, 'paziente'):
         return 'Compila i dati del paziente.'
     if richiesta.refertatore is None:
+        if richiesta.senza_preferenza:          # lo affida la Gestione (TC3-10)
+            return frase_mancanti(allegati_mancanti(richiesta))
         return 'Scegli il refertatore a cui mandare il caso.'
     if not richiesta.refertatore.referta(richiesta.tipo_esame):
         return (f'{richiesta.refertatore} non e\' referente per '

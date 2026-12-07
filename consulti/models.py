@@ -89,6 +89,10 @@ class Richiesta(models.Model):
         help_text='Vuota se chiede un libero professionista.')
     refertatore = models.ForeignKey(
         Refertatore, on_delete=models.PROTECT, null=True, blank=True, related_name='richieste')
+    # «Nessuna preferenza» (TC3-10): il collega non sceglie, il caso parte
+    # senza consulente e la Gestione lo affida. Resta vero anche dopo
+    # l'affidamento: il prezzo e' quello di listino (scelta di Andre del 7/12).
+    senza_preferenza = models.BooleanField(default=False)
     urgenza = models.BooleanField(default=False)
     stato = models.CharField(
         max_length=20, choices=StatoRichiesta.choices, default=StatoRichiesta.BOZZA, db_index=True)
@@ -155,7 +159,14 @@ class Richiesta(models.Model):
             return self.lessico.emesso
         if self.stato == StatoRichiesta.NON_REFERTABILE:
             return self.lessico.non_possibile
+        if self.da_assegnare:
+            return 'Da assegnare'
         return self.get_stato_display()
+
+    @property
+    def da_assegnare(self):
+        """Inviato con «Nessuna preferenza» e non ancora affidato (TC3-10)."""
+        return self.stato == StatoRichiesta.INVIATA and not self.refertatore_id and self.senza_preferenza
 
     @property
     def integrazione_in_attesa(self):

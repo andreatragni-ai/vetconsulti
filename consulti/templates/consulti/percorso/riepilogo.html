@@ -75,14 +75,15 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
     <div class="row g-3 align-items-end">
       <div class="col-md-7">
         <dl>
-          <dt>Consulente</dt><dd>{% if ref %}{{ ref }}{% if ref.specializzazione %} <span class="fw-normal text-muted">· {{ ref.specializzazione }}</span>{% endif %}{% else %}—{% endif %}</dd>
+          <dt>Consulente</dt><dd>{% if ref %}{{ ref }}{% if ref.specializzazione %} <span class="fw-normal text-muted">· {{ ref.specializzazione }}</span>{% endif %}{% elif richiesta.senza_preferenza %}Nessuna preferenza <span class="fw-normal text-muted">· lo affidiamo noi a un consulente libero</span>{% else %}—{% endif %}</dd>
           {% if ore_risposta %}<dt>Risposta</dt><dd>entro {{ ore_risposta }} ore dall'invio</dd>{% endif %}
         </dl>
       </div>
       <div class="col-md-5 text-md-end">
         {% if prezzo %}
           <div class="riepilogo-prezzo">€ {{ prezzo.totale }} <span class="fs-6 fw-normal">IVA inclusa</span>
-            <small>imponibile € {{ prezzo.imponibile }} + IVA {{ prezzo.aliquota_iva|floatformat:"-2" }}% € {{ prezzo.iva }}</small>
+            <small>imponibile € {{ prezzo.imponibile }}{% if prezzo.scontato %} (sconto {{ prezzo.sconto_percentuale|floatformat:"-2" }}% su € {{ prezzo.imponibile_pieno }}){% endif %} + IVA {{ prezzo.aliquota_iva|floatformat:"-2" }}% € {{ prezzo.iva }}</small>
+            {% if richiesta.senza_preferenza %}<small>Prezzo di listino, chiunque sia il consulente.</small>{% endif %}
             <small>Si paga solo il {{ richiesta.lessico.documento }} firmato.</small>
           </div>
         {% elif ref %}

@@ -95,7 +95,21 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   si affida dalla scheda del caso in Gestione. Al deploy: `migrate`
   (accounts 0004 chiude le assenze gia' finite, notifiche 0008). Da
   aggiornare con Andre: i Termini dicono ancora «tempo di risposta
-  dichiarato». Prossimo: TC3-10 (amministrazione).
+  dichiarato». TC3-10 (branch `feat/amministrazione`, 7/12/2026, mockup
+  e scelte di Andre): sconto ALLA PERSONA (`Richiedente.sconto_percentuale`
+  + motivo obbligatorio), dalla nuova linguetta Gestione › «Iscritti»; si
+  toglie dall'imponibile prima di IVA e supplementi, vale su tutti i
+  consulenti, si vede gia' applicato al passo 2 e nel riepilogo; la
+  Prestazione lo copia (sconto e motivo, anche nel CSV) quindi cambiarlo
+  non tocca il passato. Consulente «Nessuna preferenza» (rimandato da
+  TC3-02): prima scheda del passo 2, paga il listino anche se poi il caso
+  va a un consulente con prezzo personale (`Richiesta.senza_preferenza`);
+  all'invio email «Caso da assegnare» a EMAIL_GESTORE, riquadro «Da
+  assegnare» nel cruscotto con select + «Affida» (il tempo di risposta
+  parte da li'), email «affidato» al collega; se il consulente poi declina
+  e il collega sceglie lui, vale il prezzo di chi sceglie. Incassi: con
+  TC3-11. Al deploy: `migrate` (accounts 0005, consulti 0013, notifiche
+  0009, registro 0002). Prossimo: TC3-11 (pagamento).
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di

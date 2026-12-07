@@ -1,6 +1,6 @@
 {% comment %}
 Le sezioni della Gestione, in testa a ogni pagina. Contesto: `sezione`
-(cruscotto | casi | iscrizioni | refertatori | listino | prestazioni).
+(cruscotto | casi | iscrizioni | iscritti | refertatori | listino | prestazioni).
 Le voci si aggiungono qui quando la pagina esiste davvero.
 {% endcomment %}
 <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
@@ -10,6 +10,7 @@ Le voci si aggiungono qui quando la pagina esiste davvero.
   <li class="nav-item"><a class="nav-link{% if sezione == 'cruscotto' %} active{% endif %}" href="{% url 'gestione:cruscotto' %}"><i class="bi bi-speedometer2 me-1"></i>Da fare</a></li>
   <li class="nav-item"><a class="nav-link{% if sezione == 'casi' %} active{% endif %}" href="{% url 'gestione:casi' %}"><i class="bi bi-inbox me-1"></i>Casi</a></li>
   <li class="nav-item"><a class="nav-link{% if sezione == 'iscrizioni' %} active{% endif %}" href="{% url 'gestione:iscrizioni' %}"><i class="bi bi-person-check me-1"></i>Iscrizioni</a></li>
+  <li class="nav-item"><a class="nav-link{% if sezione == 'iscritti' %} active{% endif %}" href="{% url 'gestione:iscritti' %}"><i class="bi bi-person-lines-fill me-1"></i>Iscritti</a></li>
   <li class="nav-item"><a class="nav-link{% if sezione == 'refertatori' %} active{% endif %}" href="{% url 'gestione:refertatori' %}"><i class="bi bi-people me-1"></i>Esperti</a></li>
   <li class="nav-item"><a class="nav-link{% if sezione == 'listino' %} active{% endif %}" href="{% url 'gestione:listino' %}"><i class="bi bi-currency-euro me-1"></i>Listino</a></li>
   <li class="nav-item"><a class="nav-link{% if sezione == 'prestazioni' %} active{% endif %}" href="{% url 'gestione:prestazioni' %}"><i class="bi bi-receipt me-1"></i>Prestazioni</a></li>

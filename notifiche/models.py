@@ -24,6 +24,8 @@ class TipoInvio(models.TextChoices):
     ISCRIZIONE = 'ISCRIZIONE', 'Nuova iscrizione, da approvare (al gestore)'
     APPROVAZIONE = 'APPROVAZIONE', 'Profilo approvato (al richiedente)'
     CASO_FERMO = 'CASO_FERMO', 'Caso mai preso in carico (al gestore)'
+    DA_ASSEGNARE = 'DA_ASSEGNARE', 'Caso senza preferenza, da affidare (al gestore)'
+    CASO_AFFIDATO = 'CASO_AFFIDATO', 'Caso senza preferenza affidato (al richiedente)'
     RIENTRO = 'RIENTRO', 'Assenza finita, da riattivare (al consulente)'
     ALTRO = 'ALTRO', 'Altro'
 

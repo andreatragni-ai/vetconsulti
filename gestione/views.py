@@ -46,12 +46,19 @@ def cruscotto(request):
     aperti = q.elenco('aperti')
     oggi = timezone.localdate()
     soglia = timezone.now() - timedelta(hours=settings.CONSULTI_ORE_AVVISO_GESTORE)
-    fermi = [r for r in aperti if r.stato == StatoRichiesta.INVIATA and r.inviata_il and r.inviata_il < soglia]
+    da_assegnare = [r for r in aperti if r.da_assegnare]
+    for r in da_assegnare:
+        r.esperti = q.esperti_per(r)
+    fermi = [r for r in aperti if r.stato == StatoRichiesta.INVIATA and r.inviata_il and r.inviata_il < soglia
+             and r.refertatore_id]
     return render(request, 'gestione/cruscotto.html', {
         'sezione': 'cruscotto',
+        'da_assegnare': da_assegnare,
         'fermi': fermi, 'ore_avviso': settings.CONSULTI_ORE_AVVISO_GESTORE,
-        'in_ritardo': [r for r in aperti if r.in_ritardo and r not in fermi],
-        'urgenti': [r for r in aperti if r.urgenza and not r.in_ritardo and r.stato != StatoRichiesta.DECLINATA],
+        # Un caso da assegnare sta solo nel suo riquadro: li' si risolve.
+        'in_ritardo': [r for r in aperti if r.in_ritardo and r not in fermi and not r.da_assegnare],
+        'urgenti': [r for r in aperti if r.urgenza and not r.in_ritardo and r.stato != StatoRichiesta.DECLINATA
+                    and not r.da_assegnare],
         'declinati': [r for r in aperti if r.stato == StatoRichiesta.DECLINATA],
         'n_aperti': len(aperti),
         'iscrizioni': _iscrizioni_in_attesa(),
@@ -100,18 +107,26 @@ def sposta(request, pk):
     refertatore = Refertatore.objects.filter(pk=request.POST.get('refertatore') or None).first()
     motivo = request.POST.get('motivo', '')
     precedente = richiesta.refertatore
+    da_assegnare = precedente is None and richiesta.stato == StatoRichiesta.INVIATA
+    if da_assegnare and not motivo.strip():
+        # «Nessuna preferenza» (TC3-10): affidarlo e' il lavoro previsto, non un'emergenza.
+        motivo = 'Nessuna preferenza: affidato dalla Gestione.'
+    dove = 'gestione:cruscotto' if request.POST.get('torna') == 'cruscotto' else None
     try:
         richiesta.sposta_da_gestione(refertatore, motivo, request.user)
     except TransizioneNonValida as e:
         messages.error(request, str(e))
-        return redirect('gestione:caso', pk=pk)
+        return redirect(dove) if dove else redirect('gestione:caso', pk=pk)
     if precedente is not None and precedente.pk != refertatore.pk:
         servizi.avvisa_caso_tolto(richiesta, precedente)
     servizi.avvisa_caso_arrivato(richiesta)
-    servizi.avvisa_richiedente_spostato(richiesta)
+    if da_assegnare:
+        servizi.avvisa_richiedente_affidato(richiesta)
+    else:
+        servizi.avvisa_richiedente_spostato(richiesta)
     messages.success(request, f'{richiesta.codice} affidato a {refertatore}. Avvisati il nuovo esperto e '
                               f'chi ha chiesto{" (e chi lo aveva prima)" if precedente else ""}.')
-    return redirect('gestione:caso', pk=pk)
+    return redirect(dove) if dove else redirect('gestione:caso', pk=pk)
 
 
 @solo_gestione

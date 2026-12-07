@@ -76,10 +76,15 @@ def esperti_per(richiesta):
     quello che ce l'ha gia' (se il caso non e' declinato), con il motivo per
     cui uno non si puo' scegliere invece di nasconderlo (assente)."""
     from accounts.models import Refertatore
+    from consulti.tempi import a_parole, tempi_tipici
+    referenti = list(Refertatore.referenti_per(richiesta.tipo_esame))
+    tempi = tempi_tipici(referenti)
     voci = []
-    for ref in Refertatore.referenti_per(richiesta.tipo_esame):
+    for ref in referenti:
         if ref.pk == richiesta.refertatore_id and richiesta.stato != StatoRichiesta.DECLINATA:
             continue
+        tempo = tempi.get(ref.pk)
         voci.append({'refertatore': ref, 'ostacolo': None,
-                     'assente': not ref.disponibile_oggi, 'rientro': ref.rientro})
+                     'assente': not ref.disponibile_oggi, 'rientro': ref.rientro,
+                     'tempo': a_parole(tempo['ore']) if tempo else None})
     return voci

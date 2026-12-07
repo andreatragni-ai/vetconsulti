@@ -282,3 +282,21 @@ def avvisa_gestore_caso_fermo(richiesta, ore):
                   f'[VetWay Consulti] Caso fermo da {ore} ore: {richiesta.codice}',
                   'notifiche/caso_fermo.txt', {'ore': ore}, richiesta,
                   link=_assoluto(reverse('gestione:caso', args=[richiesta.pk])))
+
+
+def avvisa_gestore_da_assegnare(richiesta):
+    """Un caso partito con «Nessuna preferenza»: tocca al gestore affidarlo
+    (TC3-10). Solo codice e tipo (TC3-07)."""
+    return _invia(TipoInvio.DA_ASSEGNARE, settings.EMAIL_GESTORE,
+                  f'[VetWay Consulti] Caso da assegnare{" URGENTE" if richiesta.urgenza else ""}: {richiesta.codice}',
+                  'notifiche/da_assegnare.txt', {}, richiesta,
+                  link=_assoluto(reverse('gestione:cruscotto')))
+
+
+def avvisa_richiedente_affidato(richiesta):
+    """«Nessuna preferenza»: il caso ora ha un consulente (TC3-10)."""
+    from consulti import regole
+    return _invia(TipoInvio.CASO_AFFIDATO, richiesta.richiedente.user.email,
+                  f'[VetWay Consulti] Il tuo {_caso(richiesta)} e\' stato affidato',
+                  'notifiche/caso_affidato.txt',
+                  {'richiedente': richiesta.richiedente, 'scadenza': regole.scadenza(richiesta)}, richiesta)

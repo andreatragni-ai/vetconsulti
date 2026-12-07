@@ -113,11 +113,15 @@ def _tipi(form):
 def _contesto_esperti(form):
     tipo = form.tipo
     selezionato = form['refertatore'].value()
-    esperti = percorso.esperti_con_prezzo(tipo) if tipo in TipoEsame.values else []
+    richiedente = getattr(form, 'richiedente', None)
+    esperti = percorso.esperti_con_prezzo(tipo, richiedente) if tipo in TipoEsame.values else []
+    nessuna = form.nessuna_preferenza or (form.instance.pk and form.instance.senza_preferenza and not form.is_bound)
     return {
         'tipo_scelto': tipo if tipo in TipoEsame.values else '',
         'tipo_label': TipoEsame(tipo).label.lower() if tipo in TipoEsame.values else '',
-        'esperti': esperti, 'selezionato': str(selezionato or ''),
+        'esperti': esperti, 'selezionato': 'nessuna' if nessuna else str(selezionato or ''),
+        'prezzo_listino': percorso.prezzo_listino(tipo, richiedente) if esperti else None,
+        'richiedente': richiedente,
     }
 
 
@@ -204,7 +208,7 @@ def nuova_esame(request):
         if request.POST.get('azione') == 'indietro':
             request.session[percorso.SESSIONE_ESAME] = _grezzi(request.POST, CAMPI_ESAME)
             return redirect('consulti:nuova')
-        form = EsameForm(request.POST, tipo=tipo)
+        form = EsameForm(request.POST, tipo=tipo, richiedente=richiedente)
         form_p = PazienteForm(dati_paziente, richiedente=richiedente)
         if not form_p.is_valid():
             messages.error(request, 'Controlla i dati del paziente.')
@@ -225,7 +229,7 @@ def nuova_esame(request):
             return redirect(percorso.url_passo(richiesta, 3))
     else:
         salvati = request.session.get(percorso.SESSIONE_ESAME)
-        form = EsameForm(initial=salvati or {}, tipo=tipo)
+        form = EsameForm(initial=salvati or {}, tipo=tipo, richiedente=richiedente)
     return render(request, 'consulti/percorso/esame.html', {
         'form': form, 'richiesta': None, **_contesto_esperti(form),
         'passi': percorso.indicatore(2, paziente_in_sessione=True),
@@ -438,12 +442,7 @@ def passo_riepilogo(request, pk):
     richiesta, uscita = _bozza(request, pk)
     if uscita:
         return uscita
-    prezzo = None
-    if richiesta.refertatore_id:
-        try:
-            prezzo = prezzo_effettivo(richiesta.tipo_esame, refertatore=richiesta.refertatore)
-        except PrezzoNonDisponibile:
-            prezzo = None
+    prezzo = percorso.prezzo_della_richiesta(richiesta)
     motivo = regole.perche_non_puoi_inviare(richiesta)
     incompleto = regole.consigliati_mancanti(richiesta)
     # Dove si corregge cio' che blocca: il primo passo incompleto, oppure il

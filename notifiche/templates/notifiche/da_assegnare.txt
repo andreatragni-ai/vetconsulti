@@ -1,0 +1,7 @@
+Il caso {{ richiesta.codice }} ({{ richiesta.get_tipo_esame_display }}{% if richiesta.urgenza %}, urgente{% endif %}) e' stato inviato con «Nessuna preferenza»: scegli tu il consulente.
+
+Lo trovi in «Da assegnare»:
+
+  {{ link }}
+
+VetWay Consulti

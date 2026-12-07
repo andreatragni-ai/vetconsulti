@@ -1,0 +1,3 @@
+{# Prezzo su una scheda del passo 2; con lo sconto personale anche il prezzo pieno barrato (TC3-10). #}
+<span class="prezzo">€ {{ prezzo.totale }} <small class="fw-normal">IVA inclusa</small></span>
+<span class="imponibile">imponibile € {{ prezzo.imponibile_totale }}{% if prezzo.scontato %} <s class="text-muted">€ {{ prezzo.imponibile_pieno }}</s> · sconto {{ prezzo.sconto_percentuale|floatformat:"-2" }}%{% endif %}</span>

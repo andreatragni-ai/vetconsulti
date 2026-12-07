@@ -7,7 +7,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 
 from accounts.forms import FotoInput, _bootstrap
-from accounts.models import Refertatore, SoggettoEmittente
+from accounts.models import Refertatore, Richiedente, SoggettoEmittente
 
 User = get_user_model()
 
@@ -78,3 +78,24 @@ class RefertatoreGestioneForm(forms.ModelForm):
         valore = self.data.get(self.add_prefix('soggetto_emittente')) if self.is_bound \
             else self.instance.soggetto_emittente
         return valore == SoggettoEmittente.REFERTATORE
+
+
+class ScontoForm(forms.ModelForm):
+    """Lo sconto di un iscritto (TC3-10, Andre 7/12/2026: «alla persona»).
+    Vale dal salvataggio in poi: le prestazioni gia' registrate tengono lo
+    sconto di allora, perche' lo copiano dentro di se'."""
+
+    class Meta:
+        model = Richiedente
+        fields = ['sconto_percentuale', 'sconto_motivo']
+        labels = {'sconto_percentuale': 'Sconto %', 'sconto_motivo': 'Motivo'}
+
+    def clean(self):
+        dati = super().clean()
+        sconto = dati.get('sconto_percentuale') or 0
+        motivo = (dati.get('sconto_motivo') or '').strip()
+        if sconto and not motivo:
+            self.add_error('sconto_motivo', 'Scrivi il motivo dello sconto (es. studente, osservatorio).')
+        if not sconto:
+            dati['sconto_motivo'] = ''      # niente motivo senza sconto: in Prestazioni confonderebbe
+        return dati

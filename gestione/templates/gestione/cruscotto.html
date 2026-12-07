@@ -3,12 +3,37 @@
 {% block content %}
 {% include "gestione/_sezioni.html" %}
 
-{% if not fermi and not in_ritardo and not urgenti and not declinati and not iscrizioni and not email_ko %}
+{% if not da_assegnare and not fermi and not in_ritardo and not urgenti and not declinati and not iscrizioni and not email_ko %}
 <div class="ovic-card"><div class="card-body-ovic text-center py-4">
   <i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>
   <strong>Niente da fare adesso.</strong>
   <p class="text-muted mb-0 small">{{ n_aperti }} cas{{ n_aperti|pluralize:"o aperto,i aperti" }}, tutt{{ n_aperti|pluralize:"o,i" }} nei tempi. <a href="{% url 'gestione:casi' %}">Vedi i casi</a></p>
 </div></div>
+{% endif %}
+
+{% if da_assegnare %}
+<div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-shuffle me-1"></i>Da assegnare · {{ da_assegnare|length }}</div>
+  <div class="card-body-ovic small text-muted pb-0">Casi con «Nessuna preferenza»: scegli il consulente. Gli arriva l'email come per un caso normale e il tempo di risposta parte da adesso.</div>
+  <div class="table-responsive"><table class="tbl-risultati align-middle">
+    <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Inviato</th><th>Affida a</th></tr></thead>
+    <tbody>{% for r in da_assegnare %}
+      <tr>
+        <td><a href="{% url 'gestione:caso' r.pk %}">{{ r.titolo }}</a><br><span class="codice-caso">{{ r.codice }}</span></td>
+        <td>{{ r.get_tipo_esame_display }}{% if r.urgenza %} <span class="text-danger small"><i class="bi bi-lightning-fill"></i>urgente</span>{% endif %}</td>
+        <td>{{ r.richiedente.user.get_full_name }}{% if r.clinica %}<br><span class="small text-muted">{{ r.clinica }}</span>{% endif %}</td>
+        <td>da {{ r.inviata_il|timesince }}</td>
+        <td>{% if r.esperti %}<form method="post" action="{% url 'gestione:sposta' r.pk %}" class="d-flex gap-2">{% csrf_token %}
+          <input type="hidden" name="torna" value="cruscotto">
+          <label class="visually-hidden" for="affida-{{ r.pk }}">Affida {{ r.codice }} a</label>
+          <select class="form-select form-select-sm" name="refertatore" id="affida-{{ r.pk }}" required>
+            {% for v in r.esperti %}<option value="{{ v.refertatore.pk }}"{% if v.assente %} disabled{% endif %}>{{ v.refertatore }} · {% if v.assente %}non disponibile{% elif v.tempo %}di solito {{ v.tempo }}{% else %}nuovo{% endif %}</option>{% endfor %}
+          </select>
+          <button class="btn-nuova btn-sm" type="submit">Affida</button>
+        </form>{% else %}<span class="text-muted small">Nessun consulente per questo esame</span>{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
 {% endif %}
 
 {% if fermi %}

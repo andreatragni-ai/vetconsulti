@@ -33,7 +33,7 @@ class PrestazioneImmutabile(Exception):
 class Prestazione(models.Model):
     CAMPI_DEL_FATTO = ('richiesta_id', 'richiedente_id', 'clinica_id', 'refertatore_id', 'tipo_esame',
                        'data', 'soggetto_emittente', 'imponibile', 'supplementi', 'aliquota_iva',
-                       'totale', 'origine_prezzo')
+                       'totale', 'origine_prezzo', 'sconto_percentuale', 'sconto_motivo')
 
     richiesta = models.OneToOneField(Richiesta, on_delete=models.PROTECT, related_name='prestazione')
     richiedente = models.ForeignKey(Richiedente, on_delete=models.PROTECT, related_name='prestazioni')
@@ -49,6 +49,10 @@ class Prestazione(models.Model):
     aliquota_iva = models.DecimalField(max_digits=5, decimal_places=2)
     totale = models.DecimalField(max_digits=8, decimal_places=2)
     origine_prezzo = models.CharField(max_length=20)
+    # Lo sconto del richiedente al momento della firma (TC3-10): `imponibile`
+    # e' gia' scontato, qui resta il perche'.
+    sconto_percentuale = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal('0.00'))
+    sconto_motivo = models.CharField(max_length=100, blank=True)
     registrata_il = models.DateTimeField(auto_now_add=True)
 
     class Meta:

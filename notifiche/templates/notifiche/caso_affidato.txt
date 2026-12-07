@@ -1,0 +1,8 @@
+Gentile {{ richiedente.user.get_full_name }},
+
+il caso {{ richiesta.codice }}, inviato senza preferenza, e' stato affidato a {{ richiesta.refertatore.nome_completo }}.{% if scadenza %} La risposta e' attesa entro il {{ scadenza|date:"d/m/Y" }} alle {{ scadenza|date:"H:i" }}.{% endif %}
+
+  {{ link }}
+
+{% include "notifiche/_riservatezza.txt" %}
+VetWay Consulti

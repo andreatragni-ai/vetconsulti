@@ -1123,3 +1123,7 @@ a.riferimento:hover, a.riferimento:focus-visible { outline: 3px solid var(--ovic
 .scelte:empty { display: none; }
 .scelta-chip { background: var(--bs-secondary-bg); border-radius: 999px; padding: .15rem .55rem; font-size: .78rem; }
 .scelta-proiezioni .altro-riga { margin-top: .4rem; gap: .4rem; }
+
+/* TC3-03: il PDF di ECG e Holter mostra la pagina 1 al posto della spunta. */
+.file-caricato.con-pagina { align-items: center; }
+.file-caricato .pagina-1 { width: 92px; height: auto; flex: none; border: 1px solid var(--bs-border-color); border-radius: 4px; background: var(--bs-white); }

@@ -93,12 +93,12 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
   <div class="col-lg-8 order-lg-1">
   {% if richiesta.tipo_esame == 'ECG' %}
     <div class="ovic-card" id="ecg"><div class="card-header-ovic">Il tracciato</div><div class="card-body-ovic">
-      <p class="small text-muted">Il PDF esportato dall'elettrocardiografo, oppure una foto nitida del tracciato su carta: dritta, con tutta la striscia e la velocita' leggibile. Puoi aggiungere altri file (altre pagine, altre derivazioni).</p>
+      <p class="small text-muted">Il PDF esportato dall'elettrocardiografo, con tutte le pagine in un solo file. L'interpretazione automatica stampata dall'apparecchio resta nel PDF: il portale non la legge e non la copia nel referto.</p>
       {% for a in zona_ecg.files %}{% include "consulti/percorso/_file.html" with a=a slot="ecg" accetta=zona_ecg.accetta %}{% endfor %}
-      {% if zona_ecg.files %}
-        {% include "consulti/percorso/_zona.html" with slot="ecg" testo="Aggiungi un altro file" testo_tocco="Tocca per aggiungere un altro file" sottotesto="PDF, JPG o PNG" accetta=zona_ecg.accetta compatta=True %}
-      {% else %}
-        {% include "consulti/percorso/_zona.html" with slot="ecg" testo="Trascina qui il PDF o la foto del tracciato" testo_tocco="Tocca per scegliere il PDF o fotografare il tracciato" sottotesto="PDF, JPG o PNG" accetta=zona_ecg.accetta %}
+      {% if not zona_ecg.files %}
+        {% include "consulti/percorso/_zona.html" with slot="ecg" testo="Trascina qui il PDF del tracciato" testo_tocco="Tocca per scegliere il PDF del tracciato" sottotesto=sottotesto_pdf accetta=zona_ecg.accetta %}
+      {% elif integrazione_aperta %}
+        {% include "consulti/percorso/_zona.html" with slot="ecg" testo="Aggiungi il tracciato che ti ha chiesto il consulente" testo_tocco="Tocca per aggiungere il tracciato chiesto" sottotesto=sottotesto_pdf accetta=zona_ecg.accetta compatta=True %}
       {% endif %}
     </div></div>
 
@@ -107,7 +107,7 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
       <p class="small text-muted">Il PDF che produce il software dell'Holter, con i conteggi e le strisce salienti.</p>
       {% for a in zona_holter_referto.files %}{% include "consulti/percorso/_file.html" with a=a slot="holter_referto" accetta=zona_holter_referto.accetta %}{% endfor %}
       {% if not zona_holter_referto.files %}
-        {% include "consulti/percorso/_zona.html" with slot="holter_referto" testo="Trascina qui il referto in PDF" testo_tocco="Tocca per scegliere il referto in PDF" sottotesto="Solo PDF" accetta=zona_holter_referto.accetta %}
+        {% include "consulti/percorso/_zona.html" with slot="holter_referto" testo="Trascina qui il referto in PDF" testo_tocco="Tocca per scegliere il referto in PDF" sottotesto=sottotesto_pdf accetta=zona_holter_referto.accetta %}
       {% endif %}
     </div></div>
     <div class="ovic-card" id="holter_file"><div class="card-header-ovic">File dell'apparecchio · facoltativo</div><div class="card-body-ovic">

@@ -31,7 +31,7 @@ CAMPI_ESAME = ('quesito', 'anamnesi', 'terapia', 'urgenza', 'refertatore')
 # Cosa servira' caricare, per le schede del tipo di esame (passo 1).
 TIPI = (
     {'valore': TipoEsame.ECG, 'icona': 'activity',
-     'cosa': 'il tracciato in PDF oppure una foto nitida.'},
+     'cosa': 'il tracciato in PDF.'},
     {'valore': TipoEsame.HOLTER, 'icona': 'clock-history',
      'cosa': 'il referto del software Holter in PDF; il file dell\'apparecchio, se vuoi.'},
     {'valore': TipoEsame.ECO, 'icona': 'heart-pulse',
@@ -378,7 +378,8 @@ def contesto_caricamento(richiesta):
     ctx = {'elementi': elementi, 'fatti': len(elementi) - len(mancanti), 'totale': len(elementi),
            'mancanti': mancanti, 'perche_fermo': regole.frase_mancanti([e.frase for e in bloccanti]),
            'consigliati_mancanti': [e for e in mancanti if not e.blocca],
-           'lista_a_gruppi': _lista_a_gruppi(elementi)}
+           'lista_a_gruppi': _lista_a_gruppi(elementi),
+           'sottotesto_pdf': f'Un solo PDF, fino a {settings.PDF_ESAME_MAX_BYTE // (1024 * 1024)} MB'}
 
     def zona(slot):
         files = _file_per_categorie(allegati, caricamento.CATEGORIE_PER_SLOT[slot])

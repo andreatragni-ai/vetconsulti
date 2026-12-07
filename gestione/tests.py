@@ -41,8 +41,8 @@ def test_le_azioni_non_sono_per_il_refertatore(client, caso_in_carico, mondo):
 def test_bozze_fuori_ritardo_dentro(caso_inviato, mondo):
     bozza = Richiesta.objects.create(tipo_esame='ECG', richiedente=mondo.richiedente, clinica=mondo.clinica)
     assert bozza not in q.inviati()
-    # `ref` risponde in 24 ore: 25 ore dopo l'invio il caso e' in ritardo.
-    adesso = caso_inviato.inviata_il + timedelta(hours=25)
+    # 48 ore per tutti (TC3-09): 49 ore dopo l'invio il caso e' in ritardo.
+    adesso = caso_inviato.inviata_il + timedelta(hours=49)
     assert [r.pk for r in q.elenco('ritardo', adesso=adesso)] == [caso_inviato.pk]
     assert q.elenco('ritardo', adesso=caso_inviato.inviata_il + timedelta(hours=1)) == []
 

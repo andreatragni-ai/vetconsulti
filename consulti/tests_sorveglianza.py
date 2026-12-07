@@ -1,6 +1,8 @@
 """Test di sorveglia_consulti: sollecito al refertatore a meta' del tempo di
-risposta dichiarato (una volta sola per invio), --prova che non tocca nulla,
-rilascio delle prese in carico scadute con l'avviso al refertatore.
+risposta (48 ore per tutti dal 7/12/2026: sollecito a 24, una volta sola per
+invio), --prova che non tocca nulla, rilascio delle prese in carico scadute
+con l'avviso al refertatore. L'avviso al gestore e il promemoria di rientro
+(TC3-09) stanno in tests_consulenti.py.
 Fixture in conftest.py: mondo, caso_inviato, caso_in_carico."""
 
 from datetime import timedelta
@@ -28,38 +30,42 @@ def _sorveglia(*argomenti):
     return out.getvalue()
 
 
+def _solleciti():
+    return [m for m in mail.outbox if 'Promemoria' in m.subject]
+
+
 def test_sollecito_a_meta_tempo_una_volta_sola(caso_inviato, mondo):
-    _indietro(caso_inviato, 11)                      # 24 h dichiarate: meta' = 12 h
+    _indietro(caso_inviato, 23)                      # 48 h per tutti: meta' = 24 h
     assert 'Nessun caso da sollecitare' in _sorveglia()
-    _indietro(caso_inviato, 13)
+    _indietro(caso_inviato, 25)
     out = _sorveglia()
     assert caso_inviato.codice in out
-    assert len(mail.outbox) == 1 and mail.outbox[0].to == ['ref@x.it']
-    assert 'Promemoria' in mail.outbox[0].subject and '24 ore' in mail.outbox[0].body
+    assert len(_solleciti()) == 1 and _solleciti()[0].to == ['ref@x.it']
+    assert '48 ore' in _solleciti()[0].body
     assert caso_inviato.audit.filter(azione='SOLLECITO').count() == 1
     _sorveglia()
     _sorveglia()
-    assert len(mail.outbox) == 1                      # idempotente
+    assert len(_solleciti()) == 1                     # idempotente
     assert caso_inviato.audit.filter(azione='SOLLECITO').count() == 1
 
 
 def test_sollecito_prova_non_invia_nulla(caso_inviato):
-    _indietro(caso_inviato, 13)
+    _indietro(caso_inviato, 25)
     out = _sorveglia('--prova')
     assert '[prova]' in out and caso_inviato.codice in out
     assert not mail.outbox and not caso_inviato.audit.filter(azione='SOLLECITO').exists()
 
 
 def test_sollecito_riparte_dopo_la_riassegnazione(caso_inviato, mondo):
-    _indietro(caso_inviato, 13)
+    _indietro(caso_inviato, 25)
     _sorveglia()
     caso_inviato.declina('no')
-    caso_inviato.riassegna(mondo.ref2)               # 48 h non dichiarate: meta' = 24 h
+    caso_inviato.riassegna(mondo.ref2)               # meta' = 24 h, di nuovo
     _sorveglia()
-    assert len(mail.outbox) == 1                      # il nuovo esperto ha appena ricevuto il caso
+    assert len(_solleciti()) == 1                     # il nuovo esperto ha appena ricevuto il caso
     with mock.patch('django.utils.timezone.now', return_value=timezone.now() + timedelta(hours=25)):
         _sorveglia()
-    assert [m.to for m in mail.outbox] == [['ref@x.it'], ['ref2@x.it']]
+    assert [m.to for m in _solleciti()] == [['ref@x.it'], ['ref2@x.it']]
 
 
 def test_rilascio_delle_prese_in_carico_scadute(caso_in_carico, settings):

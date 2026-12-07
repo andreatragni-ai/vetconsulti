@@ -284,8 +284,8 @@ class EsameForm(forms.ModelForm):
     def clean_refertatore(self):
         refertatore = self.cleaned_data['refertatore']
         if refertatore is not None and not refertatore.disponibile_oggi:
-            rientro = f' fino al {refertatore.assente_al:%d/%m/%Y}' if refertatore.assente_al else ''
-            raise forms.ValidationError(f'{refertatore} e\' assente{rientro}: scegli un altro collega.')
+            rientro = f' (rientra il {refertatore.rientro:%d/%m/%Y})' if refertatore.rientro else ''
+            raise forms.ValidationError(f'{refertatore} non e\' disponibile{rientro}: scegli un altro collega.')
         return refertatore
 
 

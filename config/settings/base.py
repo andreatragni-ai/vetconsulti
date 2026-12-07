@@ -154,6 +154,16 @@ CONSULTI_BASE_URL = os.environ.get('CONSULTI_BASE_URL', 'http://localhost:8000')
 # comando sorveglia_consulti, cosi' il caso torna disponibile.
 CONSULTI_ORE_PRESA_IN_CARICO = int(os.environ.get('CONSULTI_ORE_PRESA_IN_CARICO', '24'))
 
+# Dopo quante ore un caso inviato e mai preso in carico fa partire UN avviso
+# all'amministratore (EMAIL_GESTORE), che lo affida a un altro consulente
+# dalla Gestione (TC3-09).
+CONSULTI_ORE_AVVISO_GESTORE = int(os.environ.get('CONSULTI_ORE_AVVISO_GESTORE', '24'))
+
+# Il tempo di risposta mostrato sulla scheda del consulente e' calcolato
+# (consulti/tempi.py): mediana degli ultimi N giorni, da un minimo di casi.
+CONSULTI_TEMPO_GIORNI = int(os.environ.get('CONSULTI_TEMPO_GIORNI', '90'))
+CONSULTI_TEMPO_MINIMO_CASI = int(os.environ.get('CONSULTI_TEMPO_MINIMO_CASI', '5'))
+
 # Versione dei testi legali (core/templates/core/privacy.html e termini.html).
 # E' il valore che finisce in Consenso.versione: cambiare il testo vuol dire
 # cambiare la data qui, e da quel momento il consenso va richiesto di nuovo.

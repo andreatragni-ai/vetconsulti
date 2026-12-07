@@ -9,7 +9,7 @@ prestazione). L'audit resta intatto: qui si decide solo cosa si mostra.
 
 from accounts.models import Refertatore
 
-SOLO_STAFF = {'ACCESSO_STAFF', 'PRESTAZIONE_REGISTRATA'}
+SOLO_STAFF = {'ACCESSO_STAFF', 'PRESTAZIONE_REGISTRATA', 'AVVISO_GESTORE'}
 # REFERTATA e REFERTO_FIRMATO arrivano insieme: nel racconto basta il secondo.
 DOPPIONI = {'REFERTATA'}
 
@@ -56,6 +56,7 @@ def _frase(evento, refertatori):
         'REFERTO_RETTIFICATO': f'ha emesso la rettifica, versione {d.get("versione", "?")}{motivo}',
         'PRESTAZIONE_REGISTRATA': f'prestazione registrata (€ {d.get("totale", "?")})',
         'SOLLECITO': 'promemoria inviato all\'esperto a meta\' del tempo di risposta',
+        'AVVISO_GESTORE': 'avvisato il gestore: nessuno ha preso in carico il caso',
         'ACCESSO_STAFF': f'ha consultato il caso come staff ({d.get("pagina", "pagina")})',
         # L'esperto di un altro caso dello stesso paziente che ha letto il
         # referto: lo vede anche chi ha chiesto, e' il suo paziente.

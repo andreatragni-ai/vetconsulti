@@ -1,0 +1,9 @@
+Gentile {{ refertatore.nome_completo }},
+
+la tua assenza programmata e' finita il {{ refertatore.assente_al|date:"d/m" }}. Sul portale risulti ancora «Non disponibile»: i colleghi ti vedono ma non possono mandarti casi.
+
+Quando sei pronto, accendi «Disponibile» in Casi ricevuti:
+
+  {{ link }}
+
+VetWay Consulti

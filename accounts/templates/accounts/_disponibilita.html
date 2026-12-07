@@ -1,0 +1,43 @@
+{% comment %}
+Disponibilita' del consulente (TC3-09, mockup approvato da Andre il 7/12/2026):
+interruttore «Disponibile» e «Programma un'assenza» dal/al. Incluso in testa
+a «Casi ricevuti» e nel profilo da esperto. Contesto: ref (Refertatore),
+oggi. Le POST vanno a accounts:disponibilita con `torna` = pagina corrente.
+{% endcomment %}
+<div class="ovic-card disponibilita mb-3" id="disponibilita"><div class="card-body-ovic">
+  <form method="post" action="{% url 'accounts:disponibilita' %}" class="d-flex align-items-center gap-3 flex-wrap">{% csrf_token %}
+    <input type="hidden" name="torna" value="{{ request.get_full_path }}">
+    <input type="hidden" name="azione" value="{% if ref.disponibile_oggi %}spegni{% else %}accendi{% endif %}">
+    <div class="form-check form-switch mb-0">
+      <input class="form-check-input" type="checkbox" role="switch" id="interruttore-disponibile"
+             {% if ref.disponibile_oggi %}checked{% endif %} data-invia-al-cambio>
+      <label class="form-check-label" for="interruttore-disponibile">{% if ref.disponibile_oggi %}<strong>Disponibile</strong>{% else %}Disponibile{% endif %}</label>
+    </div>
+    {% if not ref.disponibile_oggi %}<span class="pill-stato pill-stato--attesa">Non disponibile{% if ref.rientro %} · rientro {{ ref.rientro|date:"j/n" }}{% endif %}</span>{% endif %}
+    <noscript><button class="btn btn-sm btn-outline-secondary" type="submit">{% if ref.disponibile_oggi %}Metti non disponibile{% else %}Rimetti disponibile{% endif %}</button></noscript>
+    <span class="small text-muted">{% if ref.disponibile_oggi %}Spento: i colleghi ti vedono come «Non disponibile» e non possono mandarti casi nuovi. I casi che hai gia' restano tuoi.{% else %}I colleghi ti vedono ma non possono mandarti casi nuovi.{% endif %}</span>
+  </form>
+
+  {% if ref.rientro_mancato %}
+  <div class="alert alert-warning py-2 small mt-2 mb-0"><i class="bi bi-calendar-check me-1"></i>La tua assenza e' finita il {{ ref.assente_al|date:"j F"|lower }} ma sei ancora <strong>Non disponibile</strong>: i colleghi non possono mandarti casi. Accendi «Disponibile» quando sei pronto.</div>
+  {% else %}
+  <details class="small mt-2"{% if ref.assente_dal or ref.assente_al or form_assenza_errore %} open{% endif %}>
+    <summary>{% if ref.assente_dal or ref.assente_al %}Assenza programmata{% if ref.assente_dal %} dal {{ ref.assente_dal|date:"j/n" }}{% endif %}{% if ref.assente_al %} al {{ ref.assente_al|date:"j/n" }}{% endif %}{% else %}Programma un'assenza{% endif %}</summary>
+    <form method="post" action="{% url 'accounts:disponibilita' %}" class="d-flex align-items-end gap-2 flex-wrap mt-2">{% csrf_token %}
+      <input type="hidden" name="torna" value="{{ request.get_full_path }}">
+      <div><label class="form-label small mb-1" for="assenza-dal">Dal</label>
+        <input type="date" class="form-control form-control-sm" id="assenza-dal" name="dal" value="{{ ref.assente_dal|date:'Y-m-d' }}"></div>
+      <div><label class="form-label small mb-1" for="assenza-al">Al</label>
+        <input type="date" class="form-control form-control-sm" id="assenza-al" name="al" value="{{ ref.assente_al|date:'Y-m-d' }}" required></div>
+      <button class="btn btn-sm btn-outline-secondary" type="submit" name="azione" value="assenza">Salva</button>
+      {% if ref.assente_dal or ref.assente_al %}<button class="btn btn-sm btn-link text-danger" type="submit" name="azione" value="togli_assenza" formnovalidate>Togli l'assenza</button>{% endif %}
+    </form>
+    <p class="text-muted mt-2 mb-0">Dal primo giorno diventi «Non disponibile» da solo e i colleghi leggono quando rientri. <strong>Al rientro la disponibilita' non torna da sola</strong>: il giorno dopo ti arriva un'email che ti ricorda di riattivarla.</p>
+  </details>
+  {% endif %}
+</div></div>
+<script>
+  document.querySelectorAll('[data-invia-al-cambio]').forEach(function (el) {
+    el.addEventListener('change', function () { el.form.submit(); });
+  });
+</script>

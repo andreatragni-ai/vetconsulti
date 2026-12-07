@@ -65,6 +65,7 @@ def casi_ricevuti(request):
     from . import filo
     filo.segna_non_letti(aperti + chiusi, request.user)     # «N messaggi nuovi» (TC3-06)
     return render(request, 'consulti/casi_ricevuti.html', {
+        'ref': refertatore,
         'aperti': [_riga(r, adesso) for r in aperti],
         'chiusi': [_riga(r, adesso) for r in chiusi],
         'da_decidere': sum(1 for r in aperti if r.stato == StatoRichiesta.INVIATA),

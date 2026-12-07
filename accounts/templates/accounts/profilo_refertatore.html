@@ -5,16 +5,14 @@
   <h4 class="mb-0">Il mio profilo da esperto</h4>
   <a class="btn-testata-ghost" href="{% url 'accounts:password_cambia' %}"><i class="bi bi-key"></i> Cambia password</a>
 </div>
+{% include "accounts/_disponibilita.html" with ref=refertatore %}
 <form method="post" enctype="multipart/form-data">{% csrf_token %}
 <div class="row">
   <div class="col-lg-5">
-    <div class="ovic-card"><div class="card-header-ovic">Dati e assenza</div><div class="card-body-ovic">
+    <div class="ovic-card"><div class="card-header-ovic">Dati</div><div class="card-body-ovic">
       {% for campo in form_p %}{% include "_campo_form.html" with campo=campo %}{% endfor %}
       {% if refertatore.firma %}<div class="small text-muted mb-2">Firma attuale caricata.</div>{% endif %}
-      <div class="small">
-        Disponibile oggi: {% if refertatore.disponibile_oggi %}<span class="badge bg-success">si'</span>{% else %}<span class="badge bg-secondary">no</span>{% endif %}
-        · Fattura: {{ refertatore.get_soggetto_emittente_display }}
-      </div>
+      <div class="small">Fattura: {{ refertatore.get_soggetto_emittente_display }}</div>
     </div></div>
   </div>
   <div class="col-lg-7">
@@ -22,7 +20,7 @@
       {{ formset.management_form }}
       <div class="table-responsive">
       <table class="tbl-risultati align-middle">
-        <thead><tr><th>Esame</th><th>Referente</th><th>Prezzo (imponibile)</th><th>Risposta (ore)</th></tr></thead>
+        <thead><tr><th>Esame</th><th>Referente</th><th>Prezzo (imponibile)</th></tr></thead>
         <tbody>
         {% for f in formset %}
           <tr>
@@ -30,7 +28,6 @@
               {% for e in f.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
             <td>{{ f.referente }}</td>
             <td>{{ f.prezzo_personalizzato }}{% for e in f.prezzo_personalizzato.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
-            <td>{{ f.tempo_risposta_ore }}{% for e in f.tempo_risposta_ore.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
           </tr>
         {% endfor %}
         </tbody>

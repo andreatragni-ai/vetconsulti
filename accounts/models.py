@@ -34,7 +34,7 @@ nella Prestazione al momento della firma: se il refertatore cambia regime
 il mese dopo, le prestazioni gia' fatte restano com'erano.
 """
 
-from datetime import date
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -207,10 +207,18 @@ class Refertatore(models.Model):
     ## L'assenza si mostra, non si nasconde
 
     Un refertatore in ferie che sparisce dall'elenco lascia il collega a
-    chiedersi se ha sbagliato pagina; uno che compare con «assente fino al
-    24» ha risposto a una domanda prima che venisse posta. `assente_al` e'
-    una data e `disponibile_oggi` la confronta con oggi: nessun job notturno
-    che rimette attivi i rientrati, perche' un job cosi' si rompe in silenzio.
+    chiedersi se ha sbagliato pagina; uno che compare con «rientra il 7
+    gennaio» ha risposto a una domanda prima che venisse posta.
+
+    ## Disponibile: lo decide lui (TC3-09, Andre 7/12/2026)
+
+    Due modi di essere «Non disponibile»: l'interruttore spento al volo
+    (`non_disponibile`) o un'assenza programmata (`assente_dal`/`assente_al`)
+    che comincia da sola il primo giorno. Alla fine dell'assenza NON si torna
+    disponibili da soli: il giorno dopo `assente_al` parte un promemoria
+    (sorveglia_consulti, `promemoria_rientro_il` perche' parta una volta) e si
+    riaccende a mano (`riattiva`). Tutto si calcola dalle date: nessun job
+    che cambia lo stato, che si romperebbe in silenzio.
     """
 
     user = models.OneToOneField(
@@ -224,8 +232,11 @@ class Refertatore(models.Model):
         upload_to='foto_refertatori/', blank=True, null=True,
         help_text='Compare ai colleghi nella scelta dell\'esperto. Si riduce da sola a 480 px.')
     attivo = models.BooleanField(default=True, db_index=True)
-    assente_dal = models.DateField(null=True, blank=True)
-    assente_al = models.DateField(null=True, blank=True)
+    non_disponibile = models.BooleanField(
+        default=False, help_text='Spento al volo dal consulente: non riceve casi nuovi finche\' non lo riaccende.')
+    assente_dal = models.DateField('Assente dal', null=True, blank=True)
+    assente_al = models.DateField('Assente al', null=True, blank=True)
+    promemoria_rientro_il = models.DateTimeField(null=True, blank=True, editable=False)
     messaggio = models.CharField(
         max_length=200, blank=True,
         help_text='Compare accanto al nome nell\'elenco. Es. tempi di risposta.')
@@ -283,20 +294,57 @@ class Refertatore(models.Model):
             raise ValidationError(
                 {'dati_fatturazione': 'Chi emette in proprio deve indicare i propri dati di fatturazione.'})
 
-    def assente_il(self, giorno=None):
-        """Estremi inclusi: «assente dal 3 al 24» vuol dire che il 24 e' ancora assente."""
+    def in_assenza_il(self, giorno=None):
+        """L'assenza programmata e' cominciata (dal primo giorno compreso) e
+        non e' stata chiusa riaccendendo «Disponibile»: dopo `assente_al`
+        resta vera finche' il consulente non riattiva."""
         giorno = giorno or date.today()
         if not (self.assente_dal or self.assente_al):
             return False
-        if self.assente_dal and giorno < self.assente_dal:
-            return False
-        if self.assente_al and giorno > self.assente_al:
-            return False
-        return True
+        return self.assente_dal is None or giorno >= self.assente_dal
+
+    def assente_il(self, giorno=None):
+        """Non riceve casi nuovi quel giorno (interruttore o assenza)."""
+        return self.non_disponibile or self.in_assenza_il(giorno)
 
     @property
     def disponibile_oggi(self):
         return self.attivo and not self.assente_il()
+
+    @property
+    def rientro(self):
+        """Il giorno in cui dice di tornare (quello dopo `assente_al`), finche'
+        e' nel futuro o oggi; dopo, niente: «rientra il» passato non dice nulla."""
+        if self.assente_al and self.assente_al >= date.today():
+            return self.assente_al + timedelta(days=1)
+        return None
+
+    @property
+    def rientro_mancato(self):
+        """L'assenza e' finita ma non ha ancora riacceso «Disponibile»."""
+        return bool(self.assente_al and self.assente_al < date.today() and self.in_assenza_il())
+
+    def spegni(self):
+        self.non_disponibile = True
+        self.save(update_fields=['non_disponibile'])
+
+    def riattiva(self):
+        """Riaccende «Disponibile». Un'assenza gia' cominciata si chiude; una
+        programmata nel futuro resta."""
+        campi = ['non_disponibile']
+        self.non_disponibile = False
+        if self.in_assenza_il():
+            self.assente_dal = self.assente_al = self.promemoria_rientro_il = None
+            campi += ['assente_dal', 'assente_al', 'promemoria_rientro_il']
+        self.save(update_fields=campi)
+
+    def programma_assenza(self, dal, al):
+        if dal and al and al < dal:
+            raise ValidationError('La fine dell\'assenza viene prima dell\'inizio.')
+        if al and al < date.today():
+            raise ValidationError('La fine dell\'assenza e\' gia\' passata.')
+        self.assente_dal, self.assente_al, self.promemoria_rientro_il = dal, al, None
+        self.save(update_fields=['assente_dal', 'assente_al', 'promemoria_rientro_il'])
 
     def competenza_per(self, tipo_esame):
         return self.competenze.filter(tipo_esame=tipo_esame).first()
@@ -323,8 +371,9 @@ class CompetenzaRefertatore(models.Model):
 
     `referente` = compare nell'elenco per quel tipo. `prezzo_personalizzato`
     scavalca il listino (listino.prezzo_effettivo lo dice nell'origine).
-    `tempo_risposta_ore` e' una promessa mostrata accanto al nome, non un SLA
-    che il sistema fa rispettare.
+    `tempo_risposta_ore` dal 7/12/2026 non si mostra e non conta piu': il
+    tempo sulla scheda e' calcolato dai casi veri (consulti/tempi.py) e la
+    scadenza e' 48 ore per tutti (TC3-09). Resta nel DB come accetta_urgenze.
 
     `accetta_urgenze` dal 7/12/2026 non conta piu' e non si mostra: l'urgenza
     e' solo un segnale (SPEC_teleconsulto_v3, TC3-02). Resta nel DB finche'

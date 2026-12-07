@@ -282,7 +282,7 @@ def test_passo_2_consulente_assente_si_vede_ma_non_si_sceglie(loggato, mondo):
     assert f'id="esperto-{mondo.ref2.pk}" value="{mondo.ref2.pk}" disabled' in schede
     assert f'id="esperto-{mondo.ref.pk}" value="{mondo.ref.pk}" required' in schede
     risposta = _passo_2(loggato, refertatore=mondo.ref2.pk, quesito='x')
-    assert risposta.status_code == 200 and 'e\' assente fino al' in _t(risposta)
+    assert risposta.status_code == 200 and 'non e\' disponibile (rientra il' in _t(risposta)
     assert not Richiesta.objects.exists()
 
 
@@ -290,7 +290,9 @@ def test_passo_2_schede_solo_referenti_del_tipo_scelto_con_prezzo(loggato, mondo
     _passo_1(loggato, 'ECO')
     eco = _t(loggato.get(reverse('consulti:nuova_esame')))
     assert 'Laura Monti' in eco and 'Anna Test' not in eco
-    assert '€ 103,70' in eco and 'imponibile € 85,00' in eco and 'Risposta in 24 ore' in eco
+    assert '€ 103,70' in eco and 'imponibile € 85,00' in eco
+    # Il tempo e' calcolato (TC3-09): senza consulti chiusi e' «Nuovo sul portale».
+    assert 'Nuovo sul portale' in eco and 'Risposta in 24 ore' not in eco
     _passo_1(loggato, 'HOLTER')
     nessuno = _t(loggato.get(reverse('consulti:nuova_esame')))
     assert 'non c\'e\' ancora nessun consulente' in nessuno

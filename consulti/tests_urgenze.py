@@ -91,9 +91,10 @@ def test_niente_supplemento_ne_nel_riepilogo_ne_nella_prestazione(loggato, mondo
     assert registra_prestazione(r).totale == registra_prestazione(normale).totale
 
 
-def test_scadenza_con_le_ore_dichiarate_anche_se_urgente(urgente_inviato):
-    assert regole.ore_risposta(urgente_inviato) == 24
-    assert regole.scadenza(urgente_inviato) == urgente_inviato.inviata_il + timedelta(hours=24)
+def test_scadenza_48_ore_anche_se_urgente(urgente_inviato):
+    """48 ore per tutti (TC3-09), l'urgenza non le cambia (TC3-02)."""
+    assert regole.ore_risposta(urgente_inviato) == 48
+    assert regole.scadenza(urgente_inviato) == urgente_inviato.inviata_il + timedelta(hours=48)
 
 
 def test_riassegnare_un_urgente_a_chiunque_referti(mondo, urgente_inviato):
@@ -111,15 +112,15 @@ def test_l_urgente_sta_in_cima_ai_casi_ricevuti(client, mondo, caso_inviato):
     client.force_login(mondo.ref.user)
     elenco = _t(client.get(reverse('consulti:casi_ricevuti')))
     assert elenco.index(urgente.codice) < elenco.index(caso_inviato.codice)
-    assert '24 h <span class="small">(urgente)</span>' in elenco
+    assert '48 h <span class="small">(urgente)</span>' in elenco
 
 
 def test_pagine_del_caso_dicono_urgente_senza_4_ore(client, mondo, urgente_inviato):
     client.force_login(mondo.ref.user)
     pagina = _t(client.get(reverse('referti:refertazione', args=[urgente_inviato.pk])))
-    assert 'urgente</strong> · risposta dichiarata 24 h' in pagina and ' 4 h' not in pagina
+    assert 'urgente</strong> · risposta attesa 48 h' in pagina and ' 4 h' not in pagina
     client.force_login(mondo.richiedente.user)
-    entro = timezone.localtime(urgente_inviato.inviata_il + timedelta(hours=24))
+    entro = timezone.localtime(urgente_inviato.inviata_il + timedelta(hours=48))
     pagina = _t(client.get(reverse('consulti:dettaglio', args=[urgente_inviato.pk])))
     assert f'Risposta attesa entro il {entro:%d/%m} alle {entro:%H:%M} (segnato come urgente).' in pagina
 
@@ -129,7 +130,7 @@ def test_email_caso_arrivato_urgente(urgente_inviato):
     mail.outbox.clear()
     avvisa_caso_arrivato(urgente_inviato)
     assert 'URGENTE' in mail.outbox[0].subject
-    assert 'segnato come urgente' in mail.outbox[0].body and '(24 ore)' in mail.outbox[0].body
+    assert 'segnato come urgente' in mail.outbox[0].body and '(48 ore)' in mail.outbox[0].body
 
 
 def test_il_profilo_del_consulente_non_chiede_piu_le_urgenze(client, mondo):

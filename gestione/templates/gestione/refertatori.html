@@ -14,7 +14,7 @@
     <tr class="riga-cliccabile" onclick="window.location='{{ url_ref }}'">
       <td><a href="{{ url_ref }}"><strong>{{ r }}</strong></a>{% if r.specializzazione %}<br><span class="codice-caso">{{ r.specializzazione }}</span>{% endif %}</td>
       <td>{% for c in r.competenze.all %}{% if c.referente %}<span class="badge text-bg-secondary fw-normal">{{ c.get_tipo_esame_display }}{% if c.accetta_urgenze %} <i class="bi bi-lightning-fill" title="Accetta urgenze"></i>{% endif %}</span> {% endif %}{% empty %}<span class="text-muted">niente</span>{% endfor %}</td>
-      <td>{% if not r.attivo %}<span class="text-muted">non riceve casi</span>{% elif r.assente_il %}<span class="text-muted">assente{% if r.assente_al %} fino al {{ r.assente_al|date:"d/m" }}{% endif %}</span>{% else %}<i class="bi bi-check-circle text-success"></i> si'{% endif %}</td>
+      <td>{% if not r.attivo %}<span class="text-muted">non riceve casi</span>{% elif r.assente_il %}<span class="text-muted">non disponibile{% if r.rientro %}, rientra il {{ r.rientro|date:"d/m" }}{% elif r.rientro_mancato %}: l'assenza e' finita, non ha riattivato{% endif %}</span>{% else %}<i class="bi bi-check-circle text-success"></i> si'{% endif %}</td>
       <td class="text-muted">{{ r.user.email }}</td>
     </tr>
   {% empty %}

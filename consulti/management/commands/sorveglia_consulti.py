@@ -10,12 +10,23 @@ Sorveglianza dei casi aperti (cron, ogni ora). Due compiti:
    rilasciarlo chiuderebbe il caricamento a integrazione ancora aperta.
 
 2. **Sollecito a meta' tempo.** Per ogni caso INVIATA o PRESA_IN_CARICO,
-   passata la meta' del tempo di risposta (`regole.ore_risposta`: le ore
-   dichiarate dall'esperto, 48 se non le ha dette; l'urgenza non le cambia)
+   passata la meta' del tempo di risposta (`regole.ore_risposta`: 48 ore
+   per tutti, TC3-09; l'urgenza non le cambia)
    parte UN promemoria. Idempotente:
    il promemoria lascia un evento SOLLECITO nell'audit e non si ripete
    finche' il caso non viene rinviato (una riassegnazione riparte da zero,
    con il nuovo esperto).
+
+3. **Avviso al gestore (TC3-09).** Un caso INVIATA che nessuno prende in
+   carico entro CONSULTI_ORE_AVVISO_GESTORE ore fa partire UNA email a
+   EMAIL_GESTORE, che lo affida a un altro consulente dalla Gestione.
+   Idempotente con l'evento AVVISO_GESTORE nell'audit (una riassegnazione
+   azzera `inviata_il` e il conto riparte).
+
+4. **Promemoria di rientro (TC3-09).** Un consulente la cui assenza
+   programmata e' finita (il giorno dopo `assente_al`) ma che non ha
+   riacceso «Disponibile» riceve UN promemoria (`promemoria_rientro_il`).
+   Lo stato non lo cambia il cron: si riattiva solo a mano.
 
 `--prova` mostra cosa farebbe senza toccare nulla e senza inviare email.
 """
@@ -28,7 +39,7 @@ from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
 from consulti import regole
-from consulti.models import Integrazione, Richiesta, StatoRichiesta
+from consulti.models import EventoAudit, Integrazione, Richiesta, StatoRichiesta
 
 
 def sollecito_gia_partito(richiesta):
@@ -36,7 +47,8 @@ def sollecito_gia_partito(richiesta):
 
 
 class Command(BaseCommand):
-    help = 'Rilascia le prese in carico ferme e sollecita i refertatori a meta\' del tempo di risposta.'
+    help = ('Rilascia le prese in carico ferme, sollecita i refertatori a meta\' tempo, avvisa il gestore '
+            'dei casi mai presi in carico e ricorda il rientro a chi ha finito l\'assenza.')
 
     def add_arguments(self, parser):
         parser.add_argument('--ore', type=int, default=None,
@@ -47,6 +59,48 @@ class Command(BaseCommand):
         prova = opzioni['prova']
         rilasciate = self._rilascia(opzioni['ore'] or getattr(settings, 'CONSULTI_ORE_PRESA_IN_CARICO', 24), prova)
         self._sollecita(escludi=rilasciate, prova=prova)
+        self._avvisa_gestore(settings.CONSULTI_ORE_AVVISO_GESTORE, prova)
+        self._ricorda_rientro(prova)
+
+    def _avvisa_gestore(self, ore, prova):
+        from notifiche.servizi import avvisa_gestore_caso_fermo
+        soglia = timezone.now() - timedelta(hours=ore)
+        gia = Exists(EventoAudit.objects.filter(richiesta=OuterRef('pk'), azione='AVVISO_GESTORE',
+                                                quando__gte=OuterRef('inviata_il')))
+        fermi = (Richiesta.objects.filter(stato=StatoRichiesta.INVIATA, inviata_il__lt=soglia)
+                 .exclude(gia).select_related('refertatore__user'))
+        quanti = 0
+        for r in fermi:
+            quanti += 1
+            if prova:
+                self.stdout.write(f'[prova] {r.codice}: mai preso in carico da {ore} ore, verrebbe avvisato il gestore.')
+                continue
+            ok = avvisa_gestore_caso_fermo(r, ore)
+            r.registra('AVVISO_GESTORE', None, ore=ore, email_inviata=ok)
+            self.stdout.write(self.style.WARNING(
+                f'{r.codice}: mai preso in carico da {ore} ore, gestore {"avvisato" if ok else "NON avvisato"}.'))
+        if not quanti:
+            self.stdout.write('Nessun caso fermo da segnalare al gestore.')
+
+    def _ricorda_rientro(self, prova):
+        from accounts.models import Refertatore
+        from notifiche.servizi import ricorda_rientro
+        oggi = timezone.localdate()
+        quanti = 0
+        for ref in Refertatore.objects.filter(attivo=True, assente_al__lt=oggi, promemoria_rientro_il__isnull=True
+                                              ).select_related('user'):
+            if not ref.rientro_mancato:
+                continue
+            quanti += 1
+            if prova:
+                self.stdout.write(f'[prova] {ref}: assenza finita il {ref.assente_al:%d/%m}, riceverebbe il promemoria.')
+                continue
+            ok = ricorda_rientro(ref)
+            ref.promemoria_rientro_il = timezone.now()
+            ref.save(update_fields=['promemoria_rientro_il'])
+            self.stdout.write(f'{ref}: promemoria di rientro {"inviato" if ok else "NON inviato"}.')
+        if not quanti:
+            self.stdout.write('Nessun promemoria di rientro.')
 
     def _rilascia(self, ore, prova):
         from notifiche.servizi import avvisa_presa_rilasciata

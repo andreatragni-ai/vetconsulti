@@ -23,6 +23,8 @@ class TipoInvio(models.TextChoices):
     MESSAGGIO = 'MESSAGGIO', 'Nuovo messaggio nel filo del caso'
     ISCRIZIONE = 'ISCRIZIONE', 'Nuova iscrizione, da approvare (al gestore)'
     APPROVAZIONE = 'APPROVAZIONE', 'Profilo approvato (al richiedente)'
+    CASO_FERMO = 'CASO_FERMO', 'Caso mai preso in carico (al gestore)'
+    RIENTRO = 'RIENTRO', 'Assenza finita, da riattivare (al consulente)'
     ALTRO = 'ALTRO', 'Altro'
 
 

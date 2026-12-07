@@ -3,12 +3,22 @@
 {% block content %}
 {% include "gestione/_sezioni.html" %}
 
-{% if not in_ritardo and not urgenti and not declinati and not iscrizioni and not email_ko %}
+{% if not fermi and not in_ritardo and not urgenti and not declinati and not iscrizioni and not email_ko %}
 <div class="ovic-card"><div class="card-body-ovic text-center py-4">
   <i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>
   <strong>Niente da fare adesso.</strong>
   <p class="text-muted mb-0 small">{{ n_aperti }} cas{{ n_aperti|pluralize:"o aperto,i aperti" }}, tutt{{ n_aperti|pluralize:"o,i" }} nei tempi. <a href="{% url 'gestione:casi' %}">Vedi i casi</a></p>
 </div></div>
+{% endif %}
+
+{% if fermi %}
+<div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-hourglass-split me-1"></i>Nessuno li ha presi in carico · {{ fermi|length }}</div>
+  <div class="card-body-ovic small text-muted pb-0">Inviati da piu' di {{ ore_avviso }} ore e ancora fermi: affidali a un altro consulente dalla loro scheda. Per ognuno ti e' arrivata un'email.</div>
+  <div class="table-responsive"><table class="tbl-risultati align-middle">
+    <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Esperto</th><th>Stato</th><th>Scadenza</th></tr></thead>
+    <tbody>{% for r in fermi %}{% include "gestione/_riga_caso.html" %}{% endfor %}</tbody>
+  </table></div>
+</div>
 {% endif %}
 
 {% if in_ritardo %}
@@ -53,8 +63,8 @@
   {% endif %}
 
   {% if assenti %}
-  <div class="col-md-6"><div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-calendar-x me-1"></i>Esperti assenti oggi</div><div class="card-body-ovic">
-    <ul class="mb-0">{% for r in assenti %}<li>{{ r }}{% if r.assente_al %} <span class="text-muted small">rientra il {{ r.assente_al|date:"d/m" }}</span>{% endif %}</li>{% endfor %}</ul>
+  <div class="col-md-6"><div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-calendar-x me-1"></i>Consulenti non disponibili oggi</div><div class="card-body-ovic">
+    <ul class="mb-0">{% for r in assenti %}<li>{{ r }}{% if r.rientro %} <span class="text-muted small">rientra il {{ r.rientro|date:"d/m" }}</span>{% elif r.rientro_mancato %} <span class="text-muted small">assenza finita, non ha riattivato</span>{% endif %}</li>{% endfor %}</ul>
   </div></div></div>
   {% endif %}
 </div>

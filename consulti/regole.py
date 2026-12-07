@@ -7,8 +7,8 @@ la usa la pagina della richiesta per mostrare cosa manca PRIMA che l'utente
 prema il bottone. `perche_non_puoi_riassegnare` fa lo stesso per un caso
 declinato che il richiedente gira a un altro esperto.
 
-`ore_risposta` e' il tempo entro cui il caso aspetta risposta: cio' che
-l'esperto ha dichiarato per quel tipo (48 se non l'ha detto). `scadenza` ne
+`ore_risposta` e' il tempo entro cui il caso aspetta risposta: 48 ore per
+tutti dal 7/12/2026 (TC3-09). `scadenza` ne
 ricava l'ora. Li usano la pagina di refertazione, l'elenco dei casi
 ricevuti, l'email «caso arrivato» e `sorveglia_consulti` per il sollecito a
 meta' tempo.
@@ -167,18 +167,15 @@ def perche_non_puoi_riassegnare(richiesta, refertatore):
     return None
 
 
-# Tempo di risposta se l'esperto non l'ha dichiarato per quel tipo. Da far
-# confermare ad Andre: oggi e' la lettura letterale della voce H di F3.
+# Il tempo di risposta atteso, uguale per tutti (TC3-09, Andre 7/12/2026:
+# le ore dichiarate dai consulenti non contano piu'; sulla scheda c'e' il
+# tempo calcolato, consulti/tempi.py). Sollecito a meta': 24 ore.
 ORE_RISPOSTA_PREDEFINITE = 48
 
 
 def ore_risposta(richiesta):
-    """Entro quante ore dall'invio si aspetta la risposta: le ore
-    dichiarate dall'esperto per quel tipo di esame, o 48 se non le ha
-    dichiarate. L'urgenza non le cambia (TC3-02)."""
-    comp = richiesta.refertatore.competenza_per(richiesta.tipo_esame) if richiesta.refertatore_id else None
-    if comp and comp.tempo_risposta_ore:
-        return comp.tempo_risposta_ore
+    """Entro quante ore dall'invio si aspetta la risposta: 48 per tutti.
+    L'urgenza non le cambia (TC3-02)."""
     return ORE_RISPOSTA_PREDEFINITE
 
 

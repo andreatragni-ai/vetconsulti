@@ -1,8 +1,9 @@
 {% comment %}
 Schede dei consulenti per il tipo scelto al passo 1 (passo 2, incluso da
 esame.html). Contesto: esperti [{refertatore, prezzo, disponibile, rientro,
-tempo, sceglibile}], selezionato (pk come stringa), tipo_scelto,
-tipo_label. L'urgenza non cambia ne' prezzo ne' tempo (TC3-02). Chi e' assente si vede, con il rientro, ma non si
+tempo (a parole, calcolato: consulti/tempi.py), tempo_casi, giorni_tempo,
+minimo_tempo, sceglibile}], selezionato (pk come stringa), tipo_scelto,
+tipo_label. L'urgenza non cambia ne' prezzo ne' tempo (TC3-02). Chi e' «Non disponibile» si vede, con il rientro, ma non si
 sceglie (e il form lo rifiuta comunque: EsameForm.clean_refertatore). In
 testa alla scheda la foto dell'esperto (consegna protetta, url_foto) o, se
 manca, le sue iniziali su fondo neutro.
@@ -31,9 +32,12 @@ manca, le sue iniziali su fondo neutro.
         {% else %}
           <span class="prezzo">Prezzo da definire</span>
         {% endif %}
-        <span class="tempo"><i class="bi bi-stopwatch me-1" aria-hidden="true"></i>{% if e.tempo %}Risposta in {{ e.tempo }} ore{% else %}Tempo di risposta non indicato{% endif %}</span>
+        {% if e.tempo %}<span class="tempo"><i class="bi bi-stopwatch me-1" aria-hidden="true"></i>Di solito risponde in <strong>{{ e.tempo }}</strong></span>
+        <span class="small text-muted">su {{ e.tempo_casi }} consulti degli ultimi {{ e.giorni_tempo }} giorni</span>
+        {% else %}<span class="tempo"><i class="bi bi-stopwatch me-1" aria-hidden="true"></i>Nuovo sul portale</span>
+        <span class="small text-muted">il tempo compare dopo {{ e.minimo_tempo }} consulti</span>{% endif %}
         {% if r.messaggio %}<span class="nota">«{{ r.messaggio }}»</span>{% endif %}
-        {% if not e.disponibile %}<span class="assente"><i class="bi bi-calendar-x" aria-hidden="true"></i>Assente{% if e.rientro %}: rientra il {{ e.rientro|date:"j F" }}{% endif %}</span>{% endif %}
+        {% if not e.disponibile %}<span class="assente"><i class="bi bi-calendar-x" aria-hidden="true"></i>Non disponibile{% if e.rientro %}: rientra il {{ e.rientro|date:"j F"|lower }}{% endif %}</span>{% endif %}
         <i class="bi bi-check-circle-fill spunta" aria-hidden="true"></i>
       </label>
     </div>

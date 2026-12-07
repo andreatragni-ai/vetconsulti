@@ -18,6 +18,7 @@ urlpatterns = [
 
     path('profilo/', views.profilo_richiedente, name='profilo_richiedente'),
     path('profilo/refertatore/', views.profilo_refertatore, name='profilo_refertatore'),
+    path('profilo/refertatore/disponibilita/', views.disponibilita, name='disponibilita'),
     path('profilo/refertatore/diventa-richiedente/', views.refertatore_diventa_richiedente,
          name='refertatore_diventa_richiedente'),
 

@@ -1,8 +1,9 @@
 # VetWay Consulti
 
 Portale di teleconsulto cardiologico veterinario (ECG, Holter, eco): cliniche e
-liberi professionisti caricano gli esami, un refertatore referta, il registro
-tiene le prestazioni da fatturare. Progetto gemello di VetCardio (`../vetcardio`)
+liberi professionisti caricano gli esami, un consulente risponde (consulto per
+l'eco, referto per ECG e Holter: `consulti/lessico.py`), il registro tiene le
+prestazioni da fatturare. Progetto gemello di VetCardio (`../vetcardio`)
 ma **indipendente: non importa mai da `cardio`**. Lo sviluppa Andre da solo, a
 sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
 
@@ -16,11 +17,13 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   quelli di VetCardio (copiati in `/etc/consulti/secrets.env`). Non
   pubblicizzata, nessun dato vero. HTTPS Let's Encrypt (rinnovo automatico
   provato), DNS su register.it. I deploy successivi: `./deploy/deploy.sh`.
-  Attenzione: da qui in poi rigenerare le migrazioni vuol dire ricreare
-  anche `consulti_db` sul server (finche' non ci sono dati veri si puo').
-- Obiettivo: poche cliniche amiche entro 1-2 mesi (ottobre-novembre 2026).
-  Priorita': F2 (caricamento per tipo) e F3 (refertazione). F4 (fatturazione)
-  puo' aspettare. Il lavoro e' in `docs/BACKLOG.md`.
+- **Spec v3 fatta fino a TC3-10 (7/12/2026)**, tutto in `main` e sullo
+  staging; l'ordine e cosa resta stanno in `docs/AUDIT_TC3-00.md` e
+  `docs/BACKLOG.md`. **TC3-11 (pagamento) e' FERMO**: non c'e' ancora la
+  societa' a cui intestare fatture e conto, quindi niente account Stripe, e
+  il modello economico (quando si paga, chi incassa) e' da decidere. Niente
+  codice di incasso finche' Andre non lo dice; il portale dice solo «si
+  paga la richiesta del consulto», senza promettere quando.
 - Il catalogo delle proiezioni eco e' quello di Andre (11/09/2026): 31 righe,
   3 di base (campo `obbligatoria`, ma solo suggerite: dal 5/12/2026 non
   bloccano) + 22 facoltative + 6 filmati liberi, in `eco/catalogo/catalogo_eco.json` con le
@@ -60,8 +63,31 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   sono facoltative e si aggiungono da un elenco o come «Altro» descritto a
   mano. Quello che l'esperto consegna si chiama **consulto cardiologico**
   (giudizio, suggerimento terapeutico, ulteriori indagini), non «referto».
-  Lo smistamento AI si spegne. Il dettaglio e l'ordine dei lavori stanno in
-  `docs/BACKLOG.md`; da fare, non ancora fatto.
+  Fatto (TC3-01/TC3-08, 5-7/12/2026); lo smistamento AI e' spento
+  (`CONSULTI_SMISTAMENTO_AI=False`).
+- **Spec v3, cosa c'e' dal 7/12/2026** (una riga per passo, i dettagli in
+  `docs/BACKLOG.md`):
+  - *I miei casi* (TC3-04): «Nuovo» sulle risposte non ancora aperte.
+  - *Filo del caso* (TC3-06, `consulti/filo.py`): messaggi, integrazioni e
+    fatti in un solo filo; l'email dice solo che c'e' un messaggio.
+  - *Iscrizione* (TC3-05): solo veterinari; dati di fatturazione
+    obbligatori per il libero professionista, rimandabili per la struttura
+    nuova; VIES acceso (`accounts/vies.py`, solo aiuto, mai blocco);
+    «Detta i tuoi dati» pronto ma SPENTO (`CONSULTI_DETTA_ISCRIZIONE`)
+    finche' l'informativa privacy non nomina ElevenLabs e Anthropic.
+  - *Consulenti* (TC3-09): il tempo di risposta e' SOLO calcolato
+    (`consulti/tempi.py`: mediana invio → risposta, 90 giorni, da 5 casi;
+    sotto, «Nuovo sul portale»), la scadenza e' 48 ore per tutti. Le ore
+    dichiarate (`tempo_risposta_ore`) restano nel DB ma non contano.
+    Interruttore «Disponibile» + assenza dal/al che NON finisce da sola
+    (promemoria, si riattiva a mano). 24 ore senza presa in carico: email
+    al gestore e riquadro nel cruscotto.
+  - *Amministrazione* (TC3-10): sconto in % alla persona con motivo
+    obbligatorio (Gestione › Iscritti), tolto dall'imponibile prima di IVA
+    e supplementi. Consulente «Nessuna preferenza»: paga il listino anche
+    se poi il caso va a chi ha un prezzo personale
+    (`Richiesta.senza_preferenza`); lo affida la Gestione dal riquadro «Da
+    assegnare».
 - Archivio pazienti, deciso con Andre il 05/11/2026: l'anagrafica e' della
   **clinica** (del richiedente se libero professionista), si riempie da
   sola a ogni invio e precompila il passo 1; il **peso mai**, l'eta' in
@@ -109,9 +135,12 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
 
 ## Regole
 
-- **Migrazioni libere fino al go-live**: si possono cancellare e rigenerare;
-  `db_dev.sqlite3` si ricrea con `migrate` + `seed_demo`. Si congelano al
-  primo deploy con dati veri (segnarlo qui quel giorno).
+- **Migrazioni: solo aggiunte.** Lo staging ha casi di prova da tenere
+  (TC-2026-0004, clip vere del Mindray, per scelta di Andre): rigenerarle
+  vorrebbe dire ricreare `consulti_db` sul server. Una migrazione nuova per
+  modifica, e il deploy la applica. Si congelano del tutto al primo dato
+  vero (segnarlo qui quel giorno). In locale `db_dev.sqlite3` si ricrea con
+  `migrate` + `seed_demo`.
 - Commit `tipo(area): cosa cambia per chi usa il portale`, in italiano
   (`feat` `fix` `docs` `test` `refactor` `chore`). Un branch `feat/...` per
   cosa; `main` sempre verde. Push a fine sessione, anche `wip`.
@@ -125,13 +154,19 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   del file non cambia mai (vedi la docstring di `vw_static` in vetway-ui).
   Con `{% static %}` una correzione appena messa in produzione non la vede
   nessuno per giorni — e in locale non si vede nemmeno ricaricando.
-- Ogni bug corretto lascia un test nel `tests.py` dell'app.
+- Ogni bug corretto lascia un test nell'app (`tests.py` o `tests_<area>.py`).
 - UI solo con classi, partial e variabili `--ovic-*` di vetway-ui: nessun
   colore letterale. Attenzione all'omonimia `_campo_form.html` (form) vs
   `_dato.html` (lettura, come testo: nel portale sostituisce
   `vetway_ui/partials/_campo.html`, che ha il bordo da input).
 - Nessun deploy, DNS, o comando sul server senza che Andre lo chieda in
-  quella sessione. Il primo deploy sara' una staging non pubblicizzata.
+  quella sessione (`./deploy/deploy.sh`, mai a mano con rsync/ssh).
+- Ogni modifica che si vede nella UI parte da un mockup in `static/mockup/`
+  (non in git) che Andre approva; poi branch, test, docs, commit, merge su
+  suo ok.
+- Privacy e Termini sono versionati: non si
+  toccano senza Andre. Ancora da aggiornare con lui: i Termini dicono
+  «tempo di risposta dichiarato», l'informativa cita il tecnico.
 
 ## Zone fragili (leggere prima di toccare)
 
@@ -166,7 +201,11 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   `Paziente` della richiesta resta la fotografia del giorno dell'esame, e
   il peso vive solo li'. L'archivio si aggiorna dentro `Richiesta.invia()`
   e da nessun'altra parte.
-- `registro/`: `Prestazione` e' immutabile una volta registrata.
+- `registro/`: `Prestazione` e' immutabile una volta registrata
+  (`CAMPI_DEL_FATTO`) e copia dentro di se' prezzo, sconto e motivo del
+  giorno della firma: cambiare listino o sconto non tocca il passato. Il
+  prezzo viene SEMPRE da `listino/prezzi.prezzo_effettivo` (listino o
+  prezzo personale, poi sconto), mai calcolato altrove.
 - `core/views_media.py` + `consulti/upload_chunk.py`: gli allegati non sono
   mai serviti come statici (FileResponse in dev, X-Accel-Redirect in prod).
   `?inline=1` li mostra nel visore (iframe della stessa origine, SAMEORIGIN).
@@ -176,8 +215,10 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   un altro esperto o lo annulla, con motivo obbligatorio, audit ed email
   (`Richiesta.sposta_da_gestione`, `annulla_da_gestione`, test in
   `gestione/tests.py` per ogni stato).
-- `gestione/`: le pagine dello staff (casi, iscrizioni, refertatori, listino,
-  prestazioni). L'admin di Django e' solo per riparazioni, fuori dalla barra:
+- `gestione/`: le pagine dello staff («Da fare», casi, iscrizioni,
+  iscritti, esperti, listino, prestazioni). «Da fare» e' il cruscotto: da
+  assegnare, fermi da 24 ore, in ritardo, urgenti, declinati; un caso da
+  assegnare sta solo nel suo riquadro. L'admin di Django e' solo per riparazioni, fuori dalla barra:
   casi, referti, email, listino, prestazioni e consensi li' sono in SOLA
   LETTURA (`core/admin_sola_lettura.py`). Un campo nuovo che lo staff deve
   cambiare va in una pagina di `gestione/`, non riaprendo l'admin.

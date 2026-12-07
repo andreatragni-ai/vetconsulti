@@ -68,8 +68,21 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   urgenti in cima e poi dal piu' vecchio, senza il gruppo «da decidere»;
   stati per il consulente Nuovo / In lavorazione / Integrazione richiesta
   (Richiesta.stato_consulente, ricavato). Il PDF solo per ECG e Holter c'era
-  gia' (lessico.con_pdf). Nessuna migrazione. Prossimo: TC3-05
-  (iscrizione).
+  gia' (lessico.con_pdf). Nessuna migrazione. TC3-05 (branch
+  `feat/iscrizione`, 7/12/2026, scelte di Andre): si iscrivono solo i
+  veterinari (il tecnico e' tolto dal modulo); il libero professionista da'
+  subito i dati per la fattura (CF o P.IVA, indirizzo, PEC o codice
+  destinatario), la struttura nuova puo' ancora rimandarli; il codice
+  fiscale si controlla anche nell'ultima lettera; «Ragione sociale» al posto
+  di «Intestatario». VIES: scritta la P.IVA, ragione sociale e indirizzo
+  nei campi vuoti (`accounts/vies.py`, CONSULTI_VIES, acceso). «Detta i tuoi
+  dati» col metodo della diagnosi di VetWay, Scribe + Claude
+  (`accounts/detta.py`): SPENTO (CONSULTI_DETTA_ISCRIZIONE=False) finche'
+  l'informativa privacy non dice che audio e dati di chi si iscrive passano
+  da ElevenLabs e Anthropic; per accenderlo serve anche ELEVENLABS_API_KEY
+  in `/etc/consulti/secrets.env`. Aperti: cosa cambia per la clinica
+  («differenti», da definire con Andre); l'informativa cita ancora il
+  tecnico. Nessuna migrazione. Prossimo: TC3-09 (consulenti).
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di

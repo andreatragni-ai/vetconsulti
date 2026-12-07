@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
-from . import views
+from . import views, views_aiuti
 
 app_name = 'accounts'
 
@@ -10,6 +10,8 @@ urlpatterns = [
     path('accedi/', views.Accedi.as_view(), name='accedi'),
     path('esci/', views.Esci.as_view(), name='esci'),
     path('registrati/', views.registrati, name='registrati'),
+    path('registrati/partita-iva/', views_aiuti.partita_iva, name='vies'),
+    path('registrati/detta/', views_aiuti.detta_dati, name='detta_dati'),
     path('registrati/<slug:tipo>/', views.registrati, name='registrati_tipo'),
     path('registrati/invito/<str:token>/', views.registrati_invitato, name='registrati_invitato'),
     path('conferma-email/<uidb64>/<token>/', views.conferma_email, name='conferma_email'),

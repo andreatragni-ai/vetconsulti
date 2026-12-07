@@ -37,7 +37,7 @@ from django.views.decorators.http import require_POST
 
 from notifiche import servizi
 
-from . import inviti
+from . import detta, inviti
 from .forms import (ClinicaForm, CompetenzaForm, DatiFatturazioneForm, RefertatoreProfiloForm,
                     RegistrazioneForm, RichiedenteForm, competenze_complete)
 from .models import (Clinica, CompetenzaRefertatore, Consenso, Richiedente, RuoloRichiedente, TipoConsenso,
@@ -163,7 +163,8 @@ def _registrazione(request, tipo_richiedente, clinica_invito=None, invitante=Non
         return render(request, 'accounts/registrazione_inviata.html', {'email': utente.email})
     return render(request, 'accounts/registrati.html', {
         'form': form, 'tipo': tipo_richiedente,
-        'clinica_invito': clinica_invito, 'invitante': invitante})
+        'clinica_invito': clinica_invito, 'invitante': invitante,
+        'vies_attivo': settings.CONSULTI_VIES, 'detta_attiva': detta.attiva()})
 
 
 def _invia_conferma_email(request, utente):

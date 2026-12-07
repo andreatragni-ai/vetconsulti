@@ -48,7 +48,7 @@ def libero_professionista(db):
     u = User.objects.create_user('lp', 'lp@x.it', 'pw', first_name='Luca', last_name='Verdi')
     r = Richiedente.objects.create(user=u, tipo=TipoRichiedente.LIBERO_PROFESSIONISTA, approvato=True)
     DatiFatturazione.objects.create(
-        richiedente=r, intestatario='Luca Verdi', codice_fiscale='VRDLCU80A01F205X',
+        richiedente=r, intestatario='Luca Verdi', codice_fiscale='VRDLCU80A01F205J',
         indirizzo_sede='Via Verdi 2', cap='20100', comune='Milano', provincia='MI',
         codice_sdi='ABC1234', predefinita=True)
     return r

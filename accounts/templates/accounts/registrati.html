@@ -38,10 +38,9 @@
 
       <div class="blocco-form"><div class="sezione-sottotitolo"><i class="bi bi-award me-1"></i>Dati professionali</div>
       <div class="row">
-        <div class="col-md-4">{% include "_campo_form.html" with campo=form.ruolo %}</div>
         <div class="col-md-4">{% include "_campo_form.html" with campo=form.telefono %}</div>
         <div class="col-md-4">{% include "_campo_form.html" with campo=form.numero_iscrizione %}</div>
-        <div class="col-md-12">{% include "_campo_form.html" with campo=form.ordine_provinciale %}</div>
+        <div class="col-md-4">{% include "_campo_form.html" with campo=form.ordine_provinciale %}</div>
       </div></div>
 
       {% comment %}Con un invito la clinica la decide il link: i campi non ci
@@ -58,8 +57,13 @@
       {% endif %}
 
       {% if not clinica_invito or not clinica_invito.dati_fatturazione_predefiniti %}
+      {% if form.fatturazione_obbligatoria %}
+      <div class="blocco-form"><div class="sezione-sottotitolo"><i class="bi bi-receipt me-1"></i>Dati per la fattura elettronica</div>
+      <p class="small text-muted">La fattura e' intestata a te: servono la <strong>partita IVA o il codice fiscale</strong>, l'indirizzo e un recapito per la fattura elettronica, la <strong>PEC o il codice destinatario SDI</strong>.</p>
+      {% else %}
       <div class="blocco-form"><div class="sezione-sottotitolo"><i class="bi bi-receipt me-1"></i>Dati per la fatturazione elettronica <span class="text-body-secondary fw-normal">· puoi farlo dopo</span></div>
-      <p class="small text-muted">Puoi <strong>lasciare vuoto tutto il blocco</strong> e compilarlo piu' tardi dal tuo profilo: serviranno prima di inviare la prima richiesta.{% if not form.e_libero_professionista %} Se la clinica ha gia' i suoi dati, non ti verranno chiesti.{% endif %}<br>Se li compili adesso: serve almeno uno fra partita IVA e codice fiscale, e un recapito per la fattura elettronica (codice destinatario SDI oppure PEC).</p>
+      <p class="small text-muted">Puoi <strong>lasciare vuoto tutto il blocco</strong> e compilarlo piu' tardi dal tuo profilo: serviranno prima di inviare la prima richiesta. Se la clinica ha gia' i suoi dati, non ti verranno chiesti.<br>Se li compili adesso: serve almeno uno fra partita IVA e codice fiscale, e un recapito per la fattura elettronica (codice destinatario SDI oppure PEC).</p>
+      {% endif %}
       {% include "_campo_form.html" with campo=form.intestatario %}
       <div class="row">
         <div class="col-md-6">{% include "_campo_form.html" with campo=form.partita_iva %}</div>

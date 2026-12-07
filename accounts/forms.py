@@ -66,10 +66,9 @@ class RegistrazioneForm(UserCreationForm):
     last_name = forms.CharField(label='Cognome', max_length=150)
     email = forms.EmailField(label='Email')
     telefono = forms.CharField(label='Telefono', max_length=30, required=False)
-    ruolo = forms.ChoiceField(label='Ruolo', choices=RuoloRichiedente.choices)
-    numero_iscrizione = forms.CharField(
-        label='N. iscrizione all\'Ordine', max_length=30, required=False,
-        help_text='Se sei iscritto. Un tecnico puo\' lasciarlo vuoto.')
+    # Il ruolo non si chiede: per ora si iscrivono solo medici veterinari
+    # (Andre, 7/12/2026: «per il momento togli il tecnico veterinario»).
+    numero_iscrizione = forms.CharField(label='N. iscrizione all\'Ordine', max_length=30, required=False)
     ordine_provinciale = forms.CharField(label='Ordine provinciale', max_length=100, required=False)
     clinica = forms.ModelChoiceField(
         label='Clinica', queryset=Clinica.objects.filter(approvata=True), required=False,
@@ -80,8 +79,8 @@ class RegistrazioneForm(UserCreationForm):
 
     # Fatturazione elettronica
     intestatario = forms.CharField(
-        label='Intestatario della fattura', max_length=200, required=False,
-        help_text='Se vuoto: nome e cognome per il libero professionista, denominazione per la clinica.')
+        label='Ragione sociale', max_length=200, required=False,
+        help_text='Se la lasci vuota: nome e cognome per il libero professionista, denominazione per la clinica.')
     partita_iva = forms.CharField(label='Partita IVA', max_length=11, required=False)
     codice_fiscale = forms.CharField(label='Codice fiscale', max_length=16, required=False)
     indirizzo_sede = forms.CharField(label='Indirizzo della sede', max_length=200, required=False)
@@ -111,11 +110,6 @@ class RegistrazioneForm(UserCreationForm):
         if tipo == TipoRichiedente.LIBERO_PROFESSIONISTA or clinica_invito is not None:
             for nome in ('clinica', 'nuova_clinica', 'nuova_clinica_comune', 'nuova_clinica_provincia'):
                 self.fields.pop(nome, None)
-            # Il ruolo piu' probabile, non un obbligo: il numero e l'Ordine
-            # restano facoltativi anche qui (decisione del 12/09). Chi carica
-            # gli esami puo' essere un tecnico, che all'Ordine non e' iscritto,
-            # e il referto lo firma comunque il veterinario che lo supervisiona.
-            self.fields['ruolo'].initial = RuoloRichiedente.VETERINARIO
         # Le label delle caselle portano ai testi, in una scheda nuova: chi
         # si registra deve poterli leggere senza perdere il form compilato.
         self.fields['accetto_privacy'].label = format_html(
@@ -125,6 +119,13 @@ class RegistrazioneForm(UserCreationForm):
             'Accetto i <a href="{}" target="_blank" rel="noopener">termini del servizio</a>',
             reverse_lazy('core:termini'))
         _bootstrap(self)
+
+    @property
+    def fatturazione_obbligatoria(self):
+        """Il libero professionista e' lui l'intestatario della fattura:
+        codice fiscale o P.IVA e PEC o codice SDI servono subito (Andre,
+        7/12/2026, TC3-05). Per la clinica il blocco resta «puoi farlo dopo»."""
+        return self.e_libero_professionista
 
     @property
     def e_libero_professionista(self):
@@ -151,6 +152,9 @@ class RegistrazioneForm(UserCreationForm):
         # l'intestatario, altrimenti il default farebbe sembrare compilato un
         # blocco vuoto e l'iscrizione si fermerebbe sui campi dell'indirizzo.
         if not self._fatturazione_compilata(dati):
+            if self.fatturazione_obbligatoria:
+                self.add_error('partita_iva', 'Servono i dati per la fattura: partita IVA o codice fiscale, '
+                                              'indirizzo e PEC o codice destinatario SDI.')
             self.dati_fatturazione = None
             return dati
 
@@ -191,6 +195,10 @@ class RichiedenteForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Niente piu' tecnici (7/12/2026): il ruolo resta solo per chi era gia'
+        # iscritto come tecnico, che non deve perderlo salvando il profilo.
+        if not (self.instance.pk and self.instance.ruolo == RuoloRichiedente.TECNICO):
+            self.fields.pop('ruolo')
         _bootstrap(self)
 
 
@@ -210,6 +218,7 @@ class DatiFatturazioneForm(forms.ModelForm):
         fields = ['intestatario', 'partita_iva', 'codice_fiscale', 'indirizzo_sede', 'cap',
                   'comune', 'provincia', 'nazione', 'codice_sdi', 'pec_fatturazione',
                   'regime_iva', 'split_payment', 'note']
+        labels = {'intestatario': 'Ragione sociale'}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

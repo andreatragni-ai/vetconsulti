@@ -40,7 +40,7 @@ from notifiche import servizi
 from . import inviti
 from .forms import (ClinicaForm, CompetenzaForm, DatiFatturazioneForm, RefertatoreProfiloForm,
                     RegistrazioneForm, RichiedenteForm, competenze_complete)
-from .models import (Clinica, CompetenzaRefertatore, Consenso, Richiedente, TipoConsenso,
+from .models import (Clinica, CompetenzaRefertatore, Consenso, Richiedente, RuoloRichiedente, TipoConsenso,
                      TipoRichiedente, versione_consenso)
 
 logger = logging.getLogger('accounts')
@@ -139,7 +139,7 @@ def _registrazione(request, tipo_richiedente, clinica_invito=None, invitante=Non
             richiedente = Richiedente.objects.create(
                 user=utente, tipo=tipo_richiedente, clinica=clinica,
                 telefono=form.cleaned_data.get('telefono', ''),
-                ruolo=form.cleaned_data['ruolo'],
+                ruolo=RuoloRichiedente.VETERINARIO,
                 numero_iscrizione=form.cleaned_data.get('numero_iscrizione', ''),
                 ordine_provinciale=form.cleaned_data.get('ordine_provinciale', ''))
             # Dati di fatturazione predefiniti sul soggetto giusto. None se il

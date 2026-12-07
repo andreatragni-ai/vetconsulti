@@ -22,8 +22,19 @@ def test_partita_iva_non_valida(valore):
 
 
 def test_codice_fiscale_persona_e_societa():
-    assert fiscale.valida_codice_fiscale('rssmra85m01h501z') == 'RSSMRA85M01H501Z'
+    assert fiscale.valida_codice_fiscale('rssmra85m01h501q') == 'RSSMRA85M01H501Q'
     assert fiscale.valida_codice_fiscale('01234567890') == '01234567890'
+
+
+def test_carattere_di_controllo_del_codice_fiscale():
+    """TC3-05 (7/12/2026): una lettera sbagliata si vede subito, e il
+    messaggio dice quale sarebbe l'ultima giusta. Omocodia compresa."""
+    assert fiscale.valida_codice_fiscale('MRTMTT91D08F205J') == 'MRTMTT91D08F205J'
+    assert fiscale.valida_codice_fiscale('MRTMTT91D08F20RE') == 'MRTMTT91D08F20RE'    # omocodico
+    with pytest.raises(ValueError, match='dovrebbe essere Q'):
+        fiscale.valida_codice_fiscale('RSSMRA85M01H501Z')
+    with pytest.raises(ValueError, match='non torna'):
+        fiscale.valida_codice_fiscale('RSSMRA85M01H510Q')        # due cifre invertite
 
 
 @pytest.mark.parametrize('valore', ['RSSMRA85M01H501', '1234567890A', 'RSSMRA85M01H501ZZ', '3391234567'])
@@ -310,45 +321,72 @@ def test_privacy_dice_dello_smistamento_automatico(client):
 
 
 @pytest.mark.django_db
-def test_libero_professionista_senza_albo_si_registra(client):
-    """Chi carica gli esami puo' essere un tecnico, che all'Ordine non e'
-    iscritto: numero e Ordine restano facoltativi (decisione del 12/09)."""
+def test_ci_si_iscrive_solo_come_veterinario(client):
+    """Il tecnico veterinario per ora non si iscrive (Andre, 7/12/2026): il
+    modulo non chiede piu' il ruolo e un ruolo mandato a mano non conta.
+    Numero e Ordine restano facoltativi (decisione del 12/09)."""
     from django.urls import reverse
     from accounts.models import RuoloRichiedente
+    url = reverse('accounts:registrati_tipo', args=['libero-professionista'])
+    assert 'name="ruolo"' not in client.get(url).content.decode()
     dati = _post_registrazione(numero_iscrizione='', ordine_provinciale='',
                                ruolo=RuoloRichiedente.TECNICO)
-    risp = client.post(reverse('accounts:registrati_tipo', args=['libero-professionista']), dati)
+    risp = client.post(url, dati)
     assert risp.status_code == 200 and b'conferma' in risp.content
     r = Richiedente.objects.get(user__username='lp')
     assert r.numero_iscrizione == '' and r.ordine_provinciale == ''
-    assert r.ruolo == RuoloRichiedente.TECNICO
+    assert r.ruolo == RuoloRichiedente.VETERINARIO
 
 
-# ── Iscrizione con la fatturazione rimandata (decisione del 12/09/2026) ─────
+@pytest.mark.django_db
+def test_il_libero_professionista_deve_dare_i_dati_per_la_fattura(client):
+    """Il singolo professionista paga lui: CF o P.IVA, indirizzo e PEC o
+    codice destinatario servono subito (Andre, 7/12/2026)."""
+    from django.urls import reverse
+    url = reverse('accounts:registrati_tipo', args=['libero-professionista'])
+    vuoti = {k: '' for k in ('partita_iva', 'codice_fiscale', 'indirizzo_sede', 'cap', 'comune',
+                             'provincia', 'codice_sdi', 'pec_fatturazione', 'intestatario')}
+    risp = client.post(url, _post_registrazione(**vuoti))
+    assert 'Servono i dati per la fattura' in risp.content.decode()
+    assert not Richiedente.objects.filter(user__username='lp').exists()
+    # Con l'SDI tutto zeri serve la PEC.
+    risp = client.post(url, _post_registrazione(pec_fatturazione=''))
+    assert not Richiedente.objects.filter(user__username='lp').exists()
+    pagina = client.get(url).content.decode()
+    assert 'Dati per la fattura elettronica' in pagina and 'Ragione sociale' in pagina
+
+
+# ── Fatturazione rimandata: solo per la struttura nuova (12/09, 7/12/2026) ──
+
+def _post_clinica_nuova(**extra):
+    return _post_registrazione(username='vet', email='vet@x.it', nuova_clinica='Clinica Blu',
+                               nuova_clinica_comune='Roma', nuova_clinica_provincia='rm', **extra)
+
 
 @pytest.mark.django_db
 def test_registrazione_senza_fatturazione_e_permessa(client):
-    """Blocco fiscale vuoto = «dopo»: l'account nasce, l'invio resta chiuso."""
+    """Struttura nuova, blocco fiscale vuoto = «dopo»: l'account nasce,
+    l'invio resta chiuso."""
     from django.urls import reverse
-    dati = _post_registrazione(partita_iva='', indirizzo_sede='', cap='', comune='',
+    dati = _post_clinica_nuova(partita_iva='', indirizzo_sede='', cap='', comune='',
                                provincia='', pec_fatturazione='', codice_sdi='0000000')
-    risp = client.post(reverse('accounts:registrati_tipo', args=['libero-professionista']), dati)
+    risp = client.post(reverse('accounts:registrati_tipo', args=['clinica']), dati)
     assert risp.status_code == 200 and b'conferma' in risp.content
-    r = Richiedente.objects.get(user__username='lp')
-    assert r.dati_fatturazione_predefiniti is None and not r.puo_richiedere
+    r = Richiedente.objects.get(user__username='vet')
+    assert r.clinica.dati_fatturazione_predefiniti is None and not r.puo_richiedere
     assert DatiFatturazione.objects.count() == 0
 
 
 @pytest.mark.django_db
 def test_intestatario_precompilato_non_obbliga_la_fatturazione(client):
-    """L'intestatario lo scrive il JS da nome e cognome: da solo non deve
+    """L'intestatario lo scrive il JS dal nome della struttura: da solo non deve
     far scattare la validazione del resto del blocco."""
     from django.urls import reverse
-    dati = _post_registrazione(intestatario='Luca Verdi', partita_iva='', indirizzo_sede='',
+    dati = _post_clinica_nuova(intestatario='Clinica Blu', partita_iva='', indirizzo_sede='',
                                cap='', comune='', provincia='', pec_fatturazione='')
-    risp = client.post(reverse('accounts:registrati_tipo', args=['libero-professionista']), dati)
+    risp = client.post(reverse('accounts:registrati_tipo', args=['clinica']), dati)
     assert risp.status_code == 200 and b'conferma' in risp.content
-    assert not Richiedente.objects.get(user__username='lp').puo_richiedere
+    assert not Richiedente.objects.get(user__username='vet').puo_richiedere
 
 
 @pytest.mark.django_db

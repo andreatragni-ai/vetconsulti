@@ -215,8 +215,8 @@ class Command(BaseCommand):
         self._entra(richiedente.user)
         self._vai('get', reverse('consulti:nuova') + '?ricomincia=1')
 
-        # Passo 1: il paziente, dall'archivio se c'e' gia'.
-        dati = dict(PAZIENTE)
+        # Passo 1: l'esame e il paziente, dall'archivio se c'e' gia'.
+        dati = {'tipo_esame': TipoEsame.ECO, **PAZIENTE}
         voce = anagrafica.archivio_di(richiedente).filter(
             nome=PAZIENTE['nome'], cognome_proprietario=PAZIENTE['cognome_proprietario']).first()
         if voce is not None:
@@ -229,9 +229,9 @@ class Command(BaseCommand):
                        f'{PAZIENTE["eta_anni"]} anni, {PAZIENTE["peso_kg"]} kg')
         self._vai('post', reverse('consulti:nuova'), dati)
 
-        # Passo 2: l'esame e l'esperto.
+        # Passo 2: il motivo e il consulente.
         self._vai('post', reverse('consulti:nuova_esame'), {
-            'tipo_esame': TipoEsame.ECO, 'refertatore': refertatore.pk, 'azione': 'avanti', **ESAME})
+            'refertatore': refertatore.pk, 'azione': 'avanti', **ESAME})
         caso = Richiesta.objects.filter(richiedente=richiedente, stato=StatoRichiesta.BOZZA).order_by('-pk').first()
         if caso is None:
             raise CommandError('La bozza non e\' nata: il passo 2 ha rifiutato qualcosa.')

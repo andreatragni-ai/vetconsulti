@@ -1,12 +1,17 @@
 """
 La richiesta di consulto guidata: quattro passi visibili.
 
-    1 Paziente  ->  2 Esame ed esperto  ->  3 Carica gli esami  ->  4 Invia
+    1 Esame e paziente  ->  2 Motivo e consulente  ->  3 Carica gli esami  ->  4 Invia
+
+Dal 7/12/2026 (SPEC_teleconsulto_v3, TC3-02) l'ordine e' tipo di esame,
+animale, motivo del consulto, file: il tipo sta in cima al passo 1, il
+consulente in fondo al passo 2, dopo il motivo.
 
 La Richiesta in BOZZA nasce alla fine del passo 2 (come prima): il codice
 TC-AAAA-NNNN non si consuma per una bozza abbandonata al primo passo. Fino
-ad allora i dati del paziente stanno in sessione (`SESSIONE_PAZIENTE`, i
-valori grezzi del form, rivalidati alla creazione).
+ad allora i dati del paziente e il tipo di esame stanno in sessione
+(`SESSIONE_PAZIENTE`, i valori grezzi del form, rivalidati alla creazione;
+`SESSIONE_TIPO`).
 
 Ogni passo salva, e finche' il caso e' in BOZZA si torna indietro a
 correggere. Aprendo una bozza dall'elenco si riprende dal primo passo
@@ -23,10 +28,11 @@ from . import regole
 
 SESSIONE_PAZIENTE = 'richiesta_guidata_paziente'
 SESSIONE_ESAME = 'richiesta_guidata_esame'
+SESSIONE_TIPO = 'richiesta_guidata_tipo'
 
 PASSI = (
-    (1, 'paziente', 'Paziente'),
-    (2, 'esame', 'Esame ed esperto'),
+    (1, 'paziente', 'Esame e paziente'),
+    (2, 'esame', 'Motivo e consulente'),
     (3, 'carica', 'Carica gli esami'),
     (4, 'riepilogo', 'Invia'),
 )
@@ -35,11 +41,11 @@ NOMI_URL = {1: 'consulti:passo_paziente', 2: 'consulti:passo_esame', 3: 'consult
             4: 'consulti:passo_riepilogo'}
 
 
-def esperti_con_prezzo(tipo, urgenza=False):
+def esperti_con_prezzo(tipo):
     """Refertatori referenti per il tipo, con prezzo, tempo di risposta e
     disponibilita' accanto. Gli assenti ci sono (con il rientro): si vedono,
-    non si scelgono. Con l'urgenza il tempo e' sempre 4 ore e chi non accetta
-    urgenze per quel tipo si vede, ma non si sceglie (`no_urgenze`)."""
+    non si scelgono. L'urgenza non cambia ne' prezzo ne' tempo: e' solo un
+    segnale per il consulente (TC3-02)."""
     from accounts.models import Refertatore
     from listino.prezzi import PrezzoNonDisponibile, prezzo_effettivo
 
@@ -47,16 +53,13 @@ def esperti_con_prezzo(tipo, urgenza=False):
     for r in Refertatore.referenti_per(tipo):
         comp = r.competenza_per(tipo)
         try:
-            prezzo = prezzo_effettivo(tipo, refertatore=r, urgenza=urgenza)
+            prezzo = prezzo_effettivo(tipo, refertatore=r)
         except PrezzoNonDisponibile:
             prezzo = None
-        accetta = bool(comp and comp.accetta_urgenze)
-        no_urgenze = bool(urgenza and not accetta)
         righe.append({'refertatore': r, 'prezzo': prezzo, 'disponibile': r.disponibile_oggi,
                       'rientro': r.assente_al + timedelta(days=1) if r.assente_al else None,
-                      'tempo': regole.ORE_RISPOSTA_URGENZA if urgenza else (comp.tempo_risposta_ore if comp else None),
-                      'accetta_urgenze': accetta, 'no_urgenze': no_urgenze,
-                      'sceglibile': r.disponibile_oggi and not no_urgenze})
+                      'tempo': comp.tempo_risposta_ore if comp else None,
+                      'sceglibile': r.disponibile_oggi})
     return righe
 
 
@@ -69,13 +72,12 @@ def passo_1_completo(richiesta):
 
 
 def passo_2_completo(richiesta):
-    """Esperto referente per il tipo (che accetta urgenze, se il caso e'
-    urgente) e quesito scritto: cio' che il form del passo 2 pretende.
+    """Consulente referente per il tipo e quesito scritto: cio' che il form
+    del passo 2 pretende.
     L'assenza dell'esperto non conta qui: il riepilogo la segnala, e la
     regola di invio non la guarda."""
     ref = richiesta.refertatore
-    return bool(ref is not None and ref.referta(richiesta.tipo_esame) and (richiesta.quesito or '').strip()
-                and not regole.rifiuta_urgenza(ref, richiesta.tipo_esame, richiesta.urgenza))
+    return bool(ref is not None and ref.referta(richiesta.tipo_esame) and (richiesta.quesito or '').strip())
 
 
 def passo_3_completo(richiesta):

@@ -246,7 +246,8 @@ class RefertatoreProfiloForm(forms.ModelForm):
 class CompetenzaForm(forms.ModelForm):
     class Meta:
         model = CompetenzaRefertatore
-        fields = ['tipo_esame', 'referente', 'prezzo_personalizzato', 'tempo_risposta_ore', 'accetta_urgenze']
+        # accetta_urgenze non si mostra piu': dal 7/12/2026 l'urgenza e' solo un segnale (TC3-02).
+        fields = ['tipo_esame', 'referente', 'prezzo_personalizzato', 'tempo_risposta_ore']
         widgets = {'tipo_esame': forms.HiddenInput()}
 
     def __init__(self, *args, **kwargs):

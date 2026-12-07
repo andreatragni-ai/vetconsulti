@@ -252,12 +252,12 @@ def test_solo_refertatore_va_ai_casi_ricevuti(client, mondo):
 def test_ore_risposta(caso_inviato, mondo):
     assert regole.ore_risposta(caso_inviato) == 24          # dalla competenza
     caso_inviato.urgenza = True
-    assert regole.ore_risposta(caso_inviato) == 4           # urgente: 4 ore anche se l'esperto ne dichiara 24
+    assert regole.ore_risposta(caso_inviato) == 24          # urgente: solo un segnale (TC3-02), stesse ore
     caso_inviato.urgenza = False
     caso_inviato.refertatore = mondo.ref2
     assert regole.ore_risposta(caso_inviato) == 48          # non dichiarato
     caso_inviato.urgenza = True
-    assert regole.ore_risposta(caso_inviato) == 4
+    assert regole.ore_risposta(caso_inviato) == 48
 
 
 # ── Racconto dell'audit ──────────────────────────────────────────────────────

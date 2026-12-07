@@ -21,14 +21,14 @@ from django.views.decorators.http import require_GET
 from core.tipi import TipoEsame
 from listino.prezzi import PrezzoNonDisponibile, prezzo_effettivo
 from . import anagrafica, caricamento, percorso, regole, upload_chunk
-from .forms import EsameForm, PazienteForm
+from .forms import EsameForm, PazienteForm, TipoEsameForm
 from .permessi import caso_del_richiedente
 
 CAMPI_PAZIENTE = ('nome', 'specie', 'razza', 'sesso', 'data_nascita', 'eta_anni', 'peso_kg',
                   'cognome_proprietario', 'archivio')
-CAMPI_ESAME = ('tipo_esame', 'refertatore', 'urgenza', 'quesito', 'anamnesi', 'terapia')
+CAMPI_ESAME = ('quesito', 'anamnesi', 'terapia', 'urgenza', 'refertatore')
 
-# Cosa servira' caricare, per le schede del tipo di esame (passo 2).
+# Cosa servira' caricare, per le schede del tipo di esame (passo 1).
 TIPI = (
     {'valore': TipoEsame.ECG, 'icona': 'activity',
      'cosa': 'il tracciato in PDF oppure una foto nitida.'},
@@ -111,18 +111,13 @@ def _tipi(form):
 
 
 def _contesto_esperti(form):
-    tipo = form['tipo_esame'].value()
-    urgenza = form['urgenza'].value()
-    if isinstance(urgenza, str):
-        urgenza = urgenza in ('on', 'true', '1', 'True')
+    tipo = form.tipo
     selezionato = form['refertatore'].value()
-    esperti = percorso.esperti_con_prezzo(tipo, bool(urgenza)) if tipo in TipoEsame.values else []
+    esperti = percorso.esperti_con_prezzo(tipo) if tipo in TipoEsame.values else []
     return {
         'tipo_scelto': tipo if tipo in TipoEsame.values else '',
         'tipo_label': TipoEsame(tipo).label.lower() if tipo in TipoEsame.values else '',
-        'esperti': esperti, 'urgenza': bool(urgenza),
-        'nessuno_per_urgenza': bool(urgenza and esperti and not any(e['accetta_urgenze'] for e in esperti)),
-        'selezionato': str(selezionato or ''),
+        'esperti': esperti, 'selezionato': str(selezionato or ''),
     }
 
 
@@ -136,8 +131,8 @@ def nuova_paziente(request):
     if uscita:
         return uscita
     if request.GET.get('ricomincia'):
-        request.session.pop(percorso.SESSIONE_PAZIENTE, None)
-        request.session.pop(percorso.SESSIONE_ESAME, None)
+        for chiave in (percorso.SESSIONE_PAZIENTE, percorso.SESSIONE_TIPO, percorso.SESSIONE_ESAME):
+            request.session.pop(chiave, None)
         return redirect('consulti:nuova')
     if request.GET.get('archivio'):
         # «Usa questi dati» da una proposta dell'archivio: i valori entrano
@@ -152,13 +147,16 @@ def nuova_paziente(request):
     salvati = request.session.get(percorso.SESSIONE_PAZIENTE)
     if request.method == 'POST':
         form = PazienteForm(request.POST, richiedente=richiedente)
-        if form.is_valid():
+        form_tipo = TipoEsameForm(request.POST)
+        if form.is_valid() & form_tipo.is_valid():
             request.session[percorso.SESSIONE_PAZIENTE] = _paziente_in_sessione(form, request.POST)
+            request.session[percorso.SESSIONE_TIPO] = form_tipo.cleaned_data['tipo_esame']
             return redirect('consulti:nuova_esame')
     else:
         form = PazienteForm(initial=salvati or {}, richiedente=richiedente)
+        form_tipo = TipoEsameForm(initial={'tipo_esame': request.session.get(percorso.SESSIONE_TIPO)})
     return render(request, 'consulti/percorso/paziente.html', {
-        'form': form, 'richiesta': None,
+        'form': form, 'form_tipo': form_tipo, 'tipi': _tipi(form_tipo), 'richiesta': None,
         'ripreso': bool(salvati) and request.method != 'POST' and not request.GET.get('preso'),
         'passi': percorso.indicatore(1, paziente_in_sessione=bool(salvati)),
         'puo_richiedere': richiedente.puo_richiedere,
@@ -177,11 +175,15 @@ def passo_paziente(request, pk):
         iniziale = PazienteForm.iniziale_da_archivio(voce) if voce is not None else None
     form = PazienteForm(request.POST or None, instance=richiesta.paziente, richiedente=richiedente,
                         initial=iniziale)
-    if request.method == 'POST' and form.is_valid():
-        form.save()
+    form_tipo = TipoEsameForm(request.POST or None, instance=richiesta)
+    if request.method == 'POST' and form.is_valid() & form_tipo.is_valid():
+        with transaction.atomic():
+            form.save()
+            form_tipo.save()
         return redirect(percorso.url_passo(richiesta, 2))
     return render(request, 'consulti/percorso/paziente.html', {
-        'form': form, 'richiesta': richiesta, 'passi': percorso.indicatore(1, richiesta),
+        'form': form, 'form_tipo': form_tipo, 'tipi': _tipi(form_tipo), 'richiesta': richiesta,
+        'passi': percorso.indicatore(1, richiesta),
     })
 
 
@@ -195,13 +197,14 @@ def nuova_esame(request):
     if uscita:
         return uscita
     dati_paziente = request.session.get(percorso.SESSIONE_PAZIENTE)
-    if not dati_paziente:
+    tipo = request.session.get(percorso.SESSIONE_TIPO)
+    if not dati_paziente or tipo not in TipoEsame.values:
         return redirect('consulti:nuova')
     if request.method == 'POST':
         if request.POST.get('azione') == 'indietro':
             request.session[percorso.SESSIONE_ESAME] = _grezzi(request.POST, CAMPI_ESAME)
             return redirect('consulti:nuova')
-        form = EsameForm(request.POST)
+        form = EsameForm(request.POST, tipo=tipo)
         form_p = PazienteForm(dati_paziente, richiedente=richiedente)
         if not form_p.is_valid():
             messages.error(request, 'Controlla i dati del paziente.')
@@ -209,6 +212,7 @@ def nuova_esame(request):
         if form.is_valid():
             with transaction.atomic():
                 richiesta = form.save(commit=False)
+                richiesta.tipo_esame = tipo
                 richiesta.richiedente = richiedente
                 richiesta.clinica = richiedente.clinica
                 richiesta.save()
@@ -216,14 +220,14 @@ def nuova_esame(request):
                 paziente.richiesta = richiesta
                 paziente.save()
                 richiesta.registra('CREATA', request.user, tipo=richiesta.tipo_esame)
-            request.session.pop(percorso.SESSIONE_PAZIENTE, None)
-            request.session.pop(percorso.SESSIONE_ESAME, None)
+            for chiave in (percorso.SESSIONE_PAZIENTE, percorso.SESSIONE_TIPO, percorso.SESSIONE_ESAME):
+                request.session.pop(chiave, None)
             return redirect(percorso.url_passo(richiesta, 3))
     else:
         salvati = request.session.get(percorso.SESSIONE_ESAME)
-        form = EsameForm(initial=salvati or {})
+        form = EsameForm(initial=salvati or {}, tipo=tipo)
     return render(request, 'consulti/percorso/esame.html', {
-        'form': form, 'richiesta': None, 'tipi': _tipi(form), **_contesto_esperti(form),
+        'form': form, 'richiesta': None, **_contesto_esperti(form),
         'passi': percorso.indicatore(2, paziente_in_sessione=True),
         'nome_paziente': dati_paziente.get('nome', ''),
     })
@@ -246,26 +250,8 @@ def passo_esame(request, pk):
             messages.warning(request, 'Le modifiche all\'esame non erano complete e non sono state salvate.')
             return redirect(percorso.url_passo(richiesta, 1))
     return render(request, 'consulti/percorso/esame.html', {
-        'form': form, 'richiesta': richiesta, 'tipi': _tipi(form), **_contesto_esperti(form),
+        'form': form, 'richiesta': richiesta, **_contesto_esperti(form),
         'passi': percorso.indicatore(2, richiesta), 'nome_paziente': richiesta.paziente.nome,
-    })
-
-
-@login_required
-@require_GET
-def esperti(request):
-    """Frammento htmx: le schede degli esperti per il tipo scelto, con i
-    prezzi con o senza urgenza."""
-    from django.http import Http404
-    tipo = request.GET.get('tipo_esame', '')
-    if tipo not in TipoEsame.values:
-        raise Http404
-    urgenza = request.GET.get('urgenza') in ('on', 'true', '1')
-    esperti = percorso.esperti_con_prezzo(tipo, urgenza)
-    return render(request, 'consulti/percorso/_esperti.html', {
-        'esperti': esperti, 'selezionato': request.GET.get('refertatore', ''),
-        'tipo_scelto': tipo, 'tipo_label': TipoEsame(tipo).label.lower(), 'urgenza': urgenza,
-        'nessuno_per_urgenza': bool(urgenza and esperti and not any(e['accetta_urgenze'] for e in esperti)),
     })
 
 
@@ -454,8 +440,7 @@ def passo_riepilogo(request, pk):
     prezzo = None
     if richiesta.refertatore_id:
         try:
-            prezzo = prezzo_effettivo(richiesta.tipo_esame, refertatore=richiesta.refertatore,
-                                      urgenza=richiesta.urgenza)
+            prezzo = prezzo_effettivo(richiesta.tipo_esame, refertatore=richiesta.refertatore)
         except PrezzoNonDisponibile:
             prezzo = None
     motivo = regole.perche_non_puoi_inviare(richiesta)

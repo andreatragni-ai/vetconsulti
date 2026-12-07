@@ -412,7 +412,9 @@ def test_pagine_base_rispondono(client, richiedente, refertatore):
     client.force_login(richiedente.user)
     assert client.get(reverse('consulti:mie_richieste')).status_code == 200
     assert client.get(reverse('consulti:nuova')).status_code == 200
-    risp = client.get(reverse('consulti:esperti'), {'tipo_esame': 'ECG'})
+    # Le schede dei consulenti stanno al passo 2, per il tipo scelto al passo 1.
+    client.post(reverse('consulti:nuova'), {'tipo_esame': 'ECG', 'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
+    risp = client.get(reverse('consulti:nuova_esame'))
     assert risp.status_code == 200 and 'Bianchi' in risp.content.decode()
 
 
@@ -464,9 +466,9 @@ def esperto_eco(db):
 
 def _crea_dal_form(client, tipo, esperto):
     """Passo 1 poi passo 2: la risposta del passo 2 (302 se la bozza e' nata)."""
-    client.post(reverse('consulti:nuova'), {'nome': 'Luna', 'specie': 'GATTO', 'sesso': 'ND'})
+    client.post(reverse('consulti:nuova'), {'tipo_esame': tipo, 'nome': 'Luna', 'specie': 'GATTO', 'sesso': 'ND'})
     return client.post(reverse('consulti:nuova_esame'), {
-        'tipo_esame': tipo, 'refertatore': esperto.pk, 'quesito': 'Soffio da valutare', 'azione': 'avanti'})
+        'refertatore': esperto.pk, 'quesito': 'Soffio da valutare', 'azione': 'avanti'})
 
 
 @pytest.mark.django_db
@@ -474,7 +476,8 @@ def _crea_dal_form(client, tipo, esperto):
 def test_nuova_richiesta_accetta_l_esperto_del_tipo_scelto(client, richiedente, refertatore, esperto_eco, tipo):
     """Il vecchio form unico aveva il prefisso 'r' e leggeva 'tipo_esame': il
     tipo risultava sempre ECG e chiedere un'eco a un referente solo eco dava
-    'Scegli un'opzione valida'. Il passo 2 non ha prefissi."""
+    'Scegli un'opzione valida'. I passi non hanno prefissi (dal 7/12/2026 il
+    tipo sta al passo 1)."""
     esperto = esperto_eco if tipo == TipoEsame.ECO else refertatore
     client.force_login(richiedente.user)
     risposta = _crea_dal_form(client, tipo, esperto)

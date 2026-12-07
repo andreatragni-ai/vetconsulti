@@ -84,7 +84,7 @@ def test_la_razza_si_salva_come_nell_elenco_o_come_scritta(loggato, mondo, crea_
 
 
 def test_in_sessione_prima_della_bozza_la_razza_e_gia_normalizzata(loggato):
-    loggato.post(reverse('consulti:nuova'), {'nome': 'Micia', 'specie': 'GATTO', 'sesso': 'F',
+    loggato.post(reverse('consulti:nuova'), {'tipo_esame': 'ECG', 'nome': 'Micia', 'specie': 'GATTO', 'sesso': 'F',
                                              'razza': 'sacro di birmania'})
     assert loggato.session[percorso.SESSIONE_PAZIENTE]['razza'] == 'Sacro di Birmania'
 
@@ -120,7 +120,7 @@ def test_data_di_nascita_si_rilegge_come_gg_mm_aaaa(loggato, mondo, crea_bozza):
     pagina = loggato.get(reverse('consulti:passo_paziente', args=[r.pk])).content.decode()
     assert 'value="15/03/2019"' in pagina
     # Anche tornando al passo 1 prima che la bozza esista (dati in sessione).
-    loggato.post(reverse('consulti:nuova'), {'nome': 'Birba', 'specie': 'CANE', 'sesso': 'F',
+    loggato.post(reverse('consulti:nuova'), {'tipo_esame': 'ECG', 'nome': 'Birba', 'specie': 'CANE', 'sesso': 'F',
                                              'data_nascita': '1/2/2020'})
     assert 'value="01/02/2020"' in loggato.get(reverse('consulti:nuova')).content.decode()
 
@@ -151,13 +151,13 @@ def test_maiuscole_al_salvataggio_dal_passo_1(loggato, mondo, crea_bozza):
     assert r.titolo.startswith('Luna · ')
     # Correggendo la bozza dal passo 1.
     loggato.post(reverse('consulti:passo_paziente', args=[r.pk]), {
-        'nome': 'stella', 'specie': 'CANE', 'sesso': 'F', 'cognome_proprietario': "d'amico"})
+        'tipo_esame': 'ECG', 'nome': 'stella', 'specie': 'CANE', 'sesso': 'F', 'cognome_proprietario': "d'amico"})
     r.paziente.refresh_from_db()
     assert (r.paziente.nome, r.paziente.cognome_proprietario) == ('Stella', "D'Amico")
 
 
 def test_maiuscole_gia_al_passo_2_prima_della_bozza(loggato):
-    loggato.post(reverse('consulti:nuova'), {'nome': 'birba', 'specie': 'GATTO', 'sesso': 'F',
+    loggato.post(reverse('consulti:nuova'), {'tipo_esame': 'ECG', 'nome': 'birba', 'specie': 'GATTO', 'sesso': 'F',
                                              'cognome_proprietario': 'mcdonald'})
     assert loggato.session[percorso.SESSIONE_PAZIENTE]['nome'] == 'Birba'
     assert loggato.session[percorso.SESSIONE_PAZIENTE]['cognome_proprietario'] == 'Mcdonald'

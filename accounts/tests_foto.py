@@ -49,7 +49,8 @@ def test_scheda_del_passo_2_con_foto_o_iniziali(client, mondo):
     mondo.ref.foto = _png(100, 100)
     mondo.ref.save()
     client.force_login(mondo.richiedente.user)
-    schede = client.get(reverse('consulti:esperti'), {'tipo_esame': 'ECG'}).content.decode()
+    client.post(reverse('consulti:nuova'), {'tipo_esame': 'ECG', 'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
+    schede = client.get(reverse('consulti:nuova_esame')).content.decode()
     assert f'<img src="{mondo.ref.url_foto}"' in schede.replace('&amp;', '&')
     assert '<span class="esperto-iniziali" aria-hidden="true">BT</span>' in schede   # Bruno Test, senza foto
 

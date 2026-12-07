@@ -109,7 +109,7 @@ def dettaglio(request, pk):
         'versioni': versioni,
         'classificazione_ultima': classificazione_leggibile(richiesta.tipo_esame, ultima.classificazione)
         if ultima else [],
-        'esperti': (percorso.esperti_con_prezzo(richiesta.tipo_esame, richiesta.urgenza)
+        'esperti': (percorso.esperti_con_prezzo(richiesta.tipo_esame)
                     if e_richiedente and richiesta.stato == StatoRichiesta.DECLINATA else []),
         'puo_annullare': e_richiedente and richiesta.stato in (StatoRichiesta.BOZZA, StatoRichiesta.INVIATA),
         'integrazione_aperta': richiesta.integrazione_aperta(),

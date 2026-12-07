@@ -324,7 +324,8 @@ def test_pagina_con_zona_cartella_e_protocollo_linkato(loggato, bozza_eco):
     pagina = _t(loggato.get(reverse('consulti:passo_carica', args=[bozza_eco.pk])))
     assert 'Trascina qui la cartella dell\'esame, oppure scegli i file' in pagina
     assert 'webkitdirectory' in pagina and reverse('eco:protocollo') in pagina
-    esame = _t(loggato.get(reverse('consulti:passo_esame', args=[bozza_eco.pk])))
+    # Il protocollo e' linkato anche dove si sceglie il tipo di esame (passo 1).
+    esame = _t(loggato.get(reverse('consulti:passo_paziente', args=[bozza_eco.pk])))
     assert reverse('eco:protocollo') in esame
 
 

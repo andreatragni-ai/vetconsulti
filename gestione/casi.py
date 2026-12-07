@@ -74,13 +74,12 @@ def email_non_partite(giorni=7):
 def esperti_per(richiesta):
     """A chi si puo' affidare il caso: referenti attivi per il tipo, meno
     quello che ce l'ha gia' (se il caso non e' declinato), con il motivo per
-    cui uno non si puo' scegliere invece di nasconderlo (assente, urgenze)."""
+    cui uno non si puo' scegliere invece di nasconderlo (assente)."""
     from accounts.models import Refertatore
     voci = []
     for ref in Refertatore.referenti_per(richiesta.tipo_esame):
         if ref.pk == richiesta.refertatore_id and richiesta.stato != StatoRichiesta.DECLINATA:
             continue
-        ostacolo = regole.rifiuta_urgenza(ref, richiesta.tipo_esame, richiesta.urgenza)
-        voci.append({'refertatore': ref, 'ostacolo': ostacolo,
+        voci.append({'refertatore': ref, 'ostacolo': None,
                      'assente': not ref.disponibile_oggi, 'rientro': ref.assente_al})
     return voci

@@ -20,8 +20,8 @@ def registra_prestazione(richiesta):
         raise ValueError(f'{richiesta.codice}: nessun refertatore, non si registra una prestazione.')
 
     oggi = timezone.localdate()
-    prezzo = prezzo_effettivo(richiesta.tipo_esame, refertatore=richiesta.refertatore,
-                              urgenza=richiesta.urgenza, giorno=oggi)
+    # L'urgenza non ha supplemento dal 7/12/2026 (TC3-02): e' solo un segnale.
+    prezzo = prezzo_effettivo(richiesta.tipo_esame, refertatore=richiesta.refertatore, giorno=oggi)
     with transaction.atomic():
         prestazione = Prestazione.objects.create(
             richiesta=richiesta, richiedente=richiesta.richiedente, clinica=richiesta.clinica,

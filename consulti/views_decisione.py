@@ -16,7 +16,6 @@ perche' fermarli vorrebbe dire che un caso puo' restare appeso per sempre.
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Case, IntegerField, Value, When
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.timesince import timesince
@@ -54,10 +53,14 @@ def casi_ricevuti(request):
     adesso = timezone.now()
     base = (Richiesta.objects.filter(refertatore=refertatore).exclude(stato=StatoRichiesta.BOZZA)
             .select_related('richiedente__user', 'clinica', 'paziente', 'refertatore'))
-    aperti = list(base.filter(stato__in=STATI_DA_LAVORARE)
-              .annotate(da_decidere=Case(When(stato=StatoRichiesta.INVIATA, then=Value(0)), default=Value(1),
-                                         output_field=IntegerField()))
-              .order_by('-urgenza', 'da_decidere', 'inviata_il'))
+    # Urgenti in cima, poi dal piu' vecchio (SPEC v3, TC3-08: niente piu'
+    # gruppo «da decidere» in mezzo; lo stato lo dice la pillola).
+    from django.db.models import Prefetch
+    from .models import Integrazione
+    aperte = Prefetch('integrazioni', to_attr='integrazioni_aperte',
+                      queryset=Integrazione.objects.filter(evasa_il__isnull=True))
+    aperti = list(base.filter(stato__in=STATI_DA_LAVORARE).prefetch_related(aperte)
+                  .order_by('-urgenza', 'inviata_il'))
     chiusi = list(base.exclude(stato__in=STATI_DA_LAVORARE).order_by('-chiusa_il')[:50])
     from . import filo
     filo.segna_non_letti(aperti + chiusi, request.user)     # «N messaggi nuovi» (TC3-06)

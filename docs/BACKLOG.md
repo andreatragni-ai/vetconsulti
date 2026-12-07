@@ -60,8 +60,16 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   non su bozze e annullati; lo staff legge. Una email per messaggio (Andre),
   senza il testo. «N messaggi nuovi» in I miei casi e Casi ricevuti
   (LetturaFilo; migrazione consulti 0012 segna letto il pregresso, notifiche
-  0007 per il tipo d'invio). Al deploy: `migrate`. Prossimo: TC3-08 (vista
-  consulente).
+  0007 per il tipo d'invio). Al deploy: `migrate`. Tutto in staging il
+  7/12/2026. TC3-08 (branch `feat/vista-consulente`, 7/12/2026, scelte di
+  Andre): pagina del consulente a tre colonne da 1200 px (dati 2, visore 6,
+  consulto e messaggi 4; sotto si impilano visore, consulto, dati); campi
+  del consulto eco Osservazioni / Conclusioni / Consigli; «Casi ricevuti»
+  urgenti in cima e poi dal piu' vecchio, senza il gruppo «da decidere»;
+  stati per il consulente Nuovo / In lavorazione / Integrazione richiesta
+  (Richiesta.stato_consulente, ricavato). Il PDF solo per ECG e Holter c'era
+  gia' (lessico.con_pdf). Nessuna migrazione. Prossimo: TC3-05
+  (iscrizione).
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di

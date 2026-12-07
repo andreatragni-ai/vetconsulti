@@ -52,7 +52,7 @@ def test_la_pagina_dell_eco_parla_di_consulto(client, mondo, eco_inviata_a_ref):
     client.force_login(mondo.ref.user)
     eco_inviata_a_ref.prendi_in_carico(mondo.ref, mondo.ref.user)
     pagina = html.unescape(client.get(reverse('referti:refertazione', args=[eco_inviata_a_ref.pk])).content.decode())
-    assert 'Consulto cardiologico' in pagina and 'Giudizio' in pagina
+    assert 'Consulto cardiologico' in pagina and 'Osservazioni' in pagina and 'Consigli (terapia' in pagina
     assert "Su questo materiale non si puo' dare un consulto" in pagina
     assert "Il caso non e' refertabile" not in pagina
 

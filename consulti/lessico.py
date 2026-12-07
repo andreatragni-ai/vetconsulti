@@ -74,7 +74,8 @@ CONSULTO = Lessico(
     non_si_puo="Su questo materiale non si puo' dare un consulto",
     verbo_dare='dare il consulto',
     non_puo_dare="non puo' dare un consulto con il materiale inviato",
-    caselle=('Cosa si vede', 'Giudizio', 'Suggerimenti (terapia, ulteriori indagini)'),
+    # TC3-08 (7/12/2026): osservazioni / conclusioni / consigli, come nella spec.
+    caselle=('Osservazioni', 'Conclusioni', 'Consigli (terapia, ulteriori indagini)'),
     con_pdf=False,
 )
 

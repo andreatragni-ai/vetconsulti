@@ -18,7 +18,7 @@ sono rotte diverse: la firma passa dalla modale di conferma del pacchetto.
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2 barra-azioni-testata">
   <h4 class="caso-titolo">{{ richiesta.titolo }} <span class="codice-caso ms-1">{{ richiesta.codice }}</span>
-    <span class="pill-stato{% if richiesta.tono_stato %} pill-stato--{{ richiesta.tono_stato }}{% endif %} ms-2">{{ richiesta.get_stato_display }}</span>
+    {% with st=richiesta.stato_consulente %}<span class="pill-stato{% if st.1 %} pill-stato--{{ st.1 }}{% endif %} ms-2">{{ st.0 }}</span>{% endwith %}
     {% if richiesta.urgenza %}<span class="badge bg-danger ms-1">urgenza</span>{% endif %}</h4>
   <a class="btn-testata-ghost" href="{% url 'consulti:casi_ricevuti' %}"><i class="bi bi-arrow-left"></i> Casi ricevuti</a>
 </div>
@@ -28,12 +28,15 @@ sono rotte diverse: la firma passa dalla modale di conferma del pacchetto.
   · {% if richiesta.urgenza %}<strong class="text-danger">urgente</strong> · {% endif %}risposta dichiarata {{ ore_risposta }} h{% if scadenza and richiesta.stato == 'INVIATA' or scadenza and richiesta.stato == 'PRESA_IN_CARICO' %}, entro il {{ scadenza|date:"d/m H:i" }}{% endif %}
 </p>
 
-<div class="row g-3">
-  <div class="col-lg-8">
+{% comment %}TC3-08 (mockup approvato da Andre il 7/12/2026): da 1200 px tre
+colonne, a sinistra i dati del caso, al centro il visore, a destra il
+consulto e i messaggi. Sotto si impilano: visore, consulto, dati.{% endcomment %}
+<div class="row g-3 vista-consulente">
+  <div class="col-xl-6 order-1 order-xl-2">
     {% include "referti/_visore.html" %}
   </div>
 
-  <div class="col-lg-4">
+  <div class="col-xl-4 order-2 order-xl-3">
     {% if richiesta.stato == 'INVIATA' %}
     {# ── Decisione ─────────────────────────────────────────────────── #}
     <div class="ovic-card"><div class="card-header-ovic">Decisione</div><div class="card-body-ovic">
@@ -100,6 +103,11 @@ sono rotte diverse: la firma passa dalla modale di conferma del pacchetto.
     </div>
     {% endif %}
 
+
+    {% include "consulti/_filo.html" with consulente=True %}
+  </div>
+
+  <div class="col-xl-2 order-3 order-xl-1 colonna-dati">
     <div class="ovic-card"><div class="card-header-ovic">Paziente e quesito</div><div class="card-body-ovic">
       <div class="row">
         <div class="col-6">{% include "_dato.html" with label="Paziente" val=richiesta.paziente %}</div>
@@ -115,8 +123,6 @@ sono rotte diverse: la firma passa dalla modale di conferma del pacchetto.
     </div></div>
 
     {% include "consulti/_storico_paziente.html" %}
-
-    {% include "consulti/_filo.html" with consulente=True %}
   </div>
 </div>
 {% endblock %}

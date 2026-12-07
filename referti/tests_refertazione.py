@@ -344,7 +344,7 @@ def test_consulto_eco_firmato_senza_pdf(refertatore_loggato, eco_in_carico, pdf_
     assert not v1.pdf and not pdf_finto.called
     assert mail.outbox[-1].subject.startswith('[VetWay Consulti] Consulto pronto') and not mail.outbox[-1].attachments
     pagina = refertatore_loggato.get(reverse('referti:refertazione', args=[caso.pk])).content.decode()
-    assert 'Cuore nei limiti.' in pagina and 'Giudizio' in pagina and 'Scarica il PDF' not in pagina
+    assert 'Cuore nei limiti.' in pagina and 'Conclusioni' in pagina and 'Scarica il PDF' not in pagina
 
 
 def test_il_link_della_versione_eco_apre_una_pagina(client, refertatore_loggato, eco_in_carico, mondo, pdf_finto):

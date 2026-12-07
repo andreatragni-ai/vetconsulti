@@ -41,7 +41,35 @@ NOMI_URL = {1: 'consulti:passo_paziente', 2: 'consulti:passo_esame', 3: 'consult
             4: 'consulti:passo_riepilogo'}
 
 
-def esperti_con_prezzo(tipo):
+def _sconto(richiedente):
+    return richiedente.sconto_percentuale if richiedente is not None else None
+
+
+def prezzo_listino(tipo, richiedente=None):
+    """Il prezzo di «Nessuna preferenza»: listino, meno lo sconto (TC3-10)."""
+    from listino.prezzi import PrezzoNonDisponibile, prezzo_effettivo
+    try:
+        return prezzo_effettivo(tipo, sconto=_sconto(richiedente))
+    except PrezzoNonDisponibile:
+        return None
+
+
+def prezzo_della_richiesta(richiesta):
+    """Il prezzo che vede chi invia: del consulente scelto, o di listino con
+    «Nessuna preferenza»; sempre meno lo sconto del richiedente."""
+    from listino.prezzi import PrezzoNonDisponibile, prezzo_effettivo
+    if richiesta.senza_preferenza:
+        return prezzo_listino(richiesta.tipo_esame, richiesta.richiedente)
+    if not richiesta.refertatore_id:
+        return None
+    try:
+        return prezzo_effettivo(richiesta.tipo_esame, refertatore=richiesta.refertatore,
+                                sconto=_sconto(richiesta.richiedente))
+    except PrezzoNonDisponibile:
+        return None
+
+
+def esperti_con_prezzo(tipo, richiedente=None):
     """Refertatori referenti per il tipo, con prezzo, tempo di risposta e
     disponibilita' accanto. Gli assenti ci sono (con il rientro): si vedono,
     non si scelgono. L'urgenza non cambia ne' prezzo ne' tempo: e' solo un
@@ -56,7 +84,7 @@ def esperti_con_prezzo(tipo):
     righe = []
     for r in referenti:
         try:
-            prezzo = prezzo_effettivo(tipo, refertatore=r)
+            prezzo = prezzo_effettivo(tipo, refertatore=r, sconto=_sconto(richiedente))
         except PrezzoNonDisponibile:
             prezzo = None
         tempo = tempi.get(r.pk)

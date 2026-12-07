@@ -6,7 +6,7 @@ import csv
 
 COLONNE = ['data', 'codice_richiesta', 'tipo_esame', 'intestatario', 'tipo_richiedente', 'refertatore',
            'soggetto_emittente', 'imponibile', 'supplementi', 'aliquota_iva', 'totale', 'origine_prezzo',
-           'stato_fatturazione', 'numero_fattura']
+           'stato_fatturazione', 'numero_fattura', 'sconto_percentuale', 'sconto_motivo']
 
 
 def del_mese(anno, mese):
@@ -26,6 +26,7 @@ def scrivi_csv(prestazioni, file):
         w.writerow([p.data.isoformat(), p.richiesta.codice, p.tipo_esame, p.intestatario().denominazione,
                     p.richiedente.tipo, str(p.refertatore), p.soggetto_emittente, p.imponibile, p.supplementi,
                     p.aliquota_iva, p.totale, p.origine_prezzo,
-                    fatt.stato if fatt else '', fatt.numero_fattura if fatt else ''])
+                    fatt.stato if fatt else '', fatt.numero_fattura if fatt else '',
+                    p.sconto_percentuale, p.sconto_motivo])
         n += 1
     return n

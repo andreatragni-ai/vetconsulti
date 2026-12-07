@@ -35,9 +35,11 @@ il mese dopo, le prestazioni gia' fatte restano com'erano.
 """
 
 from datetime import date, timedelta
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -436,6 +438,13 @@ class Richiedente(models.Model):
     ordine_provinciale = models.CharField(max_length=100, blank=True)
     ruolo = models.CharField(
         max_length=20, choices=RuoloRichiedente.choices, default=RuoloRichiedente.VETERINARIO)
+    # Sconto personale (TC3-10, Andre 7/12/2026: alla persona, non alla
+    # clinica): vale su ogni caso che manda da quando si salva; si fissa
+    # nella Prestazione alla firma. Il motivo e' obbligatorio se c'e' sconto.
+    sconto_percentuale = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal('0.00'),
+        validators=[MinValueValidator(Decimal('0')), MaxValueValidator(Decimal('100'))])
+    sconto_motivo = models.CharField(max_length=100, blank=True, help_text='Es. studente, osservatorio.')
     creato_il = models.DateTimeField(auto_now_add=True)
 
     class Meta:

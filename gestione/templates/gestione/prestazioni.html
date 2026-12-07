@@ -42,7 +42,7 @@
       <td><a href="{% url 'gestione:caso' p.richiesta_id %}">{{ p.richiesta.titolo }}</a><br><span class="codice-caso">{{ p.richiesta.codice }}</span></td>
       <td>{{ p.intestatario.denominazione }}</td>
       <td>{{ p.refertatore }}{% if p.soggetto_emittente == 'REFERTATORE' %}<br><span class="codice-caso">fattura in proprio</span>{% endif %}</td>
-      <td class="text-end num-tab">€ {{ p.totale }}{% if p.supplementi %}<br><span class="codice-caso">+ suppl. € {{ p.supplementi }}</span>{% endif %}</td>
+      <td class="text-end num-tab">€ {{ p.totale }}{% if p.supplementi %}<br><span class="codice-caso">+ suppl. € {{ p.supplementi }}</span>{% endif %}{% if p.sconto_percentuale %}<br><span class="codice-caso">sconto {{ p.sconto_percentuale|floatformat:"-2" }}% · {{ p.sconto_motivo }}</span>{% endif %}</td>
       <td>
         <form method="post" action="{% url 'gestione:fatturazione_cambia' p.pk %}" class="d-flex flex-wrap gap-1 align-items-center">{% csrf_token %}
           <select class="form-select form-select-sm w-auto" name="stato" aria-label="Stato">

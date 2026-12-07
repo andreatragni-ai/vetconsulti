@@ -54,7 +54,7 @@
           {% endfor %}
           {% if esperti %}
           <label class="form-label mt-2" for="motivo-sposta">Motivo <span class="text-danger">*</span></label>
-          <textarea class="form-control mb-2" id="motivo-sposta" name="motivo" rows="2" maxlength="500" required placeholder="Es. il dott. Ferrari e' in ospedale; nessuna risposta al telefono."></textarea>
+          <textarea class="form-control mb-2" id="motivo-sposta" name="motivo" rows="2" maxlength="500"{% if richiesta.refertatore_id %} required{% endif %} placeholder="Es. il dott. Ferrari e' in ospedale; nessuna risposta al telefono."></textarea>
           <div class="form-text mb-2">Resta nella storia del caso. Chi ha chiesto vede solo a chi e' passato, non il motivo.</div>
           <button class="btn-nuova" type="submit"><i class="bi bi-arrow-left-right me-1"></i>Affida</button>
           {% endif %}

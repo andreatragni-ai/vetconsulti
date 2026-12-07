@@ -15,7 +15,7 @@
       <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso %}
         {% if r.integrazione %}<span class="richiesta-integrazione"><i class="bi bi-chat-left-text me-1"></i>«{{ r.integrazione.testo|truncatechars:160 }}»</span>{% endif %}</td>
       <td>{{ r.get_tipo_esame_display }}</td>
-      <td>{{ r.refertatore|default:"—" }}</td>
+      <td>{% if r.refertatore %}{{ r.refertatore }}{% elif r.senza_preferenza %}<span class="text-muted">nessuna preferenza</span>{% else %}—{% endif %}</td>
       <td>{% if r.integrazione %}<span class="pill-stato pill-stato--attesa">Integrazione richiesta</span>{% else %}<span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% endif %}</td>
       <td class="text-end">
         {% if r.integrazione %}<a class="btn-nuova" href="{% url 'consulti:passo_carica' r.pk %}"><i class="bi bi-plus-lg me-1"></i>Carica</a>
@@ -41,7 +41,7 @@
     <tr class="riga-cliccabile{% if r.risposta_da_leggere %} riga-da-leggere{% endif %}" onclick="window.location='{{ url_caso }}'">
       <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso nuovo=r.risposta_da_leggere %}</td>
       <td>{{ r.get_tipo_esame_display }}</td>
-      <td>{{ r.refertatore|default:"—" }}</td>
+      <td>{% if r.refertatore %}{{ r.refertatore }}{% elif r.senza_preferenza %}<span class="text-muted">nessuna preferenza</span>{% else %}—{% endif %}</td>
       <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% if r.referto.versione > 1 %} <span class="text-muted small">rettificato</span>{% endif %}</td>
       <td class="num-tab text-muted">{{ r.risposta_il|date:"d/m/Y H:i" }}</td>
     </tr>

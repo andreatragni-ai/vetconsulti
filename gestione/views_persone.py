@@ -23,6 +23,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import PasswordResetForm
 from django.db import transaction
+from django.db.models import Count, Q
 from django.forms import modelformset_factory
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -31,10 +32,11 @@ from accounts.forms import CompetenzaForm, DatiFatturazioneForm, NuovoRefertator
 from accounts.models import (Clinica, CompetenzaRefertatore, Refertatore, Richiedente, SoggettoEmittente,
                              TipoRichiedente)
 from listino.prezzi import PrezzoNonDisponibile, prezzo_effettivo
+from consulti.models import StatoRichiesta
 from notifiche import servizi
 
 from .accesso import solo_gestione
-from .forms import RefertatoreGestioneForm, UtenteForm
+from .forms import RefertatoreGestioneForm, ScontoForm, UtenteForm
 
 logger = logging.getLogger('accounts')
 User = get_user_model()
@@ -168,6 +170,41 @@ def iscrizioni(request):
         'cliniche_ok': [c for c in cliniche if c.approvata],
         'liberi_ok': [r for r in liberi if r.approvato],
     })
+
+
+@solo_gestione
+def iscritti(request):
+    """Chi e' dentro, con quanti casi ha inviato e lo sconto (TC3-10). Le
+    bozze non contano: «casi» sono quelli arrivati a un consulente."""
+    dentro = (Q(tipo=TipoRichiedente.CLINICA, clinica__approvata=True)
+              | Q(tipo=TipoRichiedente.LIBERO_PROFESSIONISTA, approvato=True))   # come approvazione_ok()
+    persone = (Richiedente.objects.filter(dentro)
+               .select_related('user', 'clinica')
+               .annotate(casi=Count('richieste', filter=~Q(richieste__stato=StatoRichiesta.BOZZA)))
+               .order_by('user__last_name', 'user__first_name'))
+    return render(request, 'gestione/iscritti.html', {
+        'sezione': 'iscritti',
+        'righe': [(r, ScontoForm(instance=r, prefix=f's{r.pk}')) for r in persone],
+    })
+
+
+@solo_gestione
+@require_POST
+def iscritto_sconto(request, pk):
+    richiedente = get_object_or_404(Richiedente, pk=pk)
+    form = ScontoForm(request.POST, instance=richiedente, prefix=f's{pk}')
+    if form.is_valid():
+        form.save()
+        r = form.instance
+        if r.sconto_percentuale:
+            messages.success(request, f'{r.denominazione}: sconto del {r.sconto_percentuale.normalize()}% '
+                                      f'({r.sconto_motivo}) dai prossimi casi.')
+        else:
+            messages.success(request, f'{r.denominazione}: nessuno sconto dai prossimi casi.')
+    else:
+        errori = '; '.join(e for lista in form.errors.values() for e in lista)
+        messages.error(request, f'{richiedente.denominazione}: {errori}')
+    return redirect('gestione:iscritti')
 
 
 @solo_gestione

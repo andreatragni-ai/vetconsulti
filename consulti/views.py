@@ -274,10 +274,14 @@ def invia(request, pk):
         if richiesta.modificabile:
             return redirect(percorso.url_passo(richiesta, 4))
         return redirect('consulti:dettaglio', pk=pk)
-    from notifiche.servizi import avvisa_caso_arrivato
-    avvisa_caso_arrivato(richiesta)
+    from notifiche.servizi import avvisa_caso_arrivato, avvisa_gestore_da_assegnare
     # Cosa succede adesso lo dice il riquadro della pagina del caso (_esito_caso.html).
-    messages.success(request, f'Richiesta inviata a {richiesta.refertatore}.')
+    if richiesta.refertatore_id:
+        avvisa_caso_arrivato(richiesta)
+        messages.success(request, f'Richiesta inviata a {richiesta.refertatore}.')
+    else:
+        avvisa_gestore_da_assegnare(richiesta)
+        messages.success(request, 'Richiesta inviata: la affidiamo noi a un consulente libero.')
     return redirect('consulti:dettaglio', pk=pk)
 
 
@@ -323,6 +327,11 @@ def riassegna(request, pk):
     except TransizioneNonValida as e:
         messages.error(request, str(e))
         return redirect('consulti:dettaglio', pk=pk)
+    if richiesta.senza_preferenza:
+        # Ora il consulente l'ha scelto lui, col prezzo che il select gli
+        # mostrava: il listino di «Nessuna preferenza» non vale piu' (TC3-10).
+        richiesta.senza_preferenza = False
+        richiesta.save(update_fields=['senza_preferenza'])
     from notifiche.servizi import avvisa_caso_arrivato
     avvisa_caso_arrivato(richiesta)
     messages.success(request, f'{richiesta.codice} girato a {refertatore}.')

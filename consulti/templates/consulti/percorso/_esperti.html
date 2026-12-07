@@ -1,8 +1,9 @@
 {% comment %}
-Schede dei consulenti per il tipo scelto al passo 1 (passo 2, incluso da
+In testa la scheda «Nessuna preferenza» (TC3-10): prezzo di listino, il
+caso lo affida la Gestione. Schede dei consulenti per il tipo scelto al passo 1 (passo 2, incluso da
 esame.html). Contesto: esperti [{refertatore, prezzo, disponibile, rientro,
 tempo (a parole, calcolato: consulti/tempi.py), tempo_casi, giorni_tempo,
-minimo_tempo, sceglibile}], selezionato (pk come stringa), tipo_scelto,
+minimo_tempo, sceglibile}], prezzo_listino e richiedente (sconto: TC3-10), selezionato (pk come stringa), tipo_scelto,
 tipo_label. L'urgenza non cambia ne' prezzo ne' tempo (TC3-02). Chi e' «Non disponibile» si vede, con il rientro, ma non si
 sceglie (e il form lo rifiuta comunque: EsameForm.clean_refertatore). In
 testa alla scheda la foto dell'esperto (consegna protetta, url_foto) o, se
@@ -14,7 +15,20 @@ manca, le sue iniziali su fondo neutro.
   <div class="alert alert-warning mb-0"><i class="bi bi-person-x me-1"></i>Per {{ tipo_label }} non c'e' ancora nessun consulente sul portale. Scegli un altro tipo di esame al passo 1, oppure riprova piu' avanti.</div>
 {% else %}
   <p class="small text-muted mb-2">Solo chi si occupa di {{ tipo_label }}. Prezzi IVA inclusa: si paga solo a risposta firmata.</p>
+  {% if richiedente.sconto_percentuale %}<div class="alert alert-info py-2 small"><i class="bi bi-tag me-1" aria-hidden="true"></i>Hai uno sconto del <strong>{{ richiedente.sconto_percentuale|floatformat:"-2" }}%</strong>{% if richiedente.sconto_motivo %} ({{ richiedente.sconto_motivo }}){% endif %}: i prezzi qui sotto sono gia' scontati.</div>{% endif %}
   <div class="schede-scelta" role="radiogroup" aria-label="Consulente">
+    <div>
+      <input type="radio" class="btn-check" name="refertatore" id="esperto-nessuna" value="nessuna"{% if selezionato == 'nessuna' %} checked{% endif %} required>
+      <label class="scheda-scelta scheda-esperto" for="esperto-nessuna">
+        <span class="esperto-testa">
+          <span class="esperto-foto"><span class="esperto-iniziali" aria-hidden="true"><i class="bi bi-shuffle"></i></span></span>
+          <span class="esperto-nome"><span class="titolo">Nessuna preferenza</span><span class="specializzazione">Lo affidiamo noi a un consulente libero</span></span>
+        </span>
+        {% if prezzo_listino %}{% include "consulti/percorso/_prezzo_scheda.html" with prezzo=prezzo_listino %}{% else %}<span class="prezzo">Prezzo da definire</span>{% endif %}
+        <span class="tempo"><i class="bi bi-stopwatch me-1" aria-hidden="true"></i>Prezzo di listino</span>
+        <i class="bi bi-check-circle-fill spunta" aria-hidden="true"></i>
+      </label>
+    </div>
     {% for e in esperti %}{% with r=e.refertatore %}
     <div>
       <input type="radio" class="btn-check" name="refertatore" id="esperto-{{ r.pk }}" value="{{ r.pk }}"{% if e.sceglibile and selezionato == r.pk|stringformat:"s" %} checked{% endif %}{% if not e.sceglibile %} disabled{% endif %} required>
@@ -27,8 +41,7 @@ manca, le sue iniziali su fondo neutro.
           </span>
         </span>
         {% if e.prezzo %}
-          <span class="prezzo">€ {{ e.prezzo.totale }} <small class="fw-normal">IVA inclusa</small></span>
-          <span class="imponibile">imponibile € {{ e.prezzo.imponibile_totale }}</span>
+          {% include "consulti/percorso/_prezzo_scheda.html" with prezzo=e.prezzo %}
         {% else %}
           <span class="prezzo">Prezzo da definire</span>
         {% endif %}

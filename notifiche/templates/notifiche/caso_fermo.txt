@@ -1,4 +1,4 @@
-Il caso {{ richiesta.codice }} ({{ richiesta.get_tipo_esame_display }}{% if richiesta.urgenza %}, urgente{% endif %}) e' stato inviato il {{ richiesta.inviata_il|date:"d/m" }} alle {{ richiesta.inviata_il|date:"H:i" }} a {{ richiesta.refertatore }} e nessuno l'ha ancora preso in carico.
+Il caso {{ richiesta.codice }} ({{ richiesta.get_tipo_esame_display }}{% if richiesta.urgenza %}, urgente{% endif %}) e' stato inviato il {{ richiesta.inviata_il|date:"d/m" }} alle {{ richiesta.inviata_il|date:"H:i" }} {% if richiesta.refertatore_id %}a {{ richiesta.refertatore }} e nessuno l'ha ancora preso in carico{% else %}con «Nessuna preferenza» e non e' ancora stato affidato{% endif %}.
 
 Se serve, affidalo a un altro consulente dalla Gestione:
 

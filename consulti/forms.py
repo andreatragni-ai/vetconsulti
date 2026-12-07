@@ -239,12 +239,17 @@ class EsameForm(forms.ModelForm):
     o quello della bozza): il consulente si sceglie fra i suoi referenti, e
     chi e' assente si vede ma non si sceglie.
 
+    Oppure «Nessuna preferenza» (TC3-10): il caso parte senza consulente e
+    la Gestione lo affida; il prezzo e' quello di listino.
+
     «Urgente» dal 7/12/2026 e' solo un segnale (SPEC_teleconsulto_v3,
     TC3-02): il caso va in cima alla lista del consulente. Niente
     supplemento, niente 4 ore, nessun consulente escluso."""
 
+    NESSUNA = 'nessuna'
+
     refertatore = forms.ModelChoiceField(
-        label='Consulente', queryset=Refertatore.objects.none(),
+        label='Consulente', queryset=Refertatore.objects.none(), required=False,
         error_messages={'required': 'Scegli il consulente a cui mandare il caso.',
                         'invalid_choice': 'Questo consulente non referta il tipo di esame scelto: '
                                           'scegline uno dall\'elenco.'})
@@ -273,20 +278,37 @@ class EsameForm(forms.ModelForm):
         error_messages = {'quesito': {'required': 'Scrivi cosa vuoi sapere: e\' la domanda a cui il '
                                                   'consulente risponde.'}}
 
-    def __init__(self, *args, tipo=None, **kwargs):
+    def __init__(self, *args, tipo=None, richiedente=None, **kwargs):
+        # «Nessuna preferenza» (TC3-10) arriva come refertatore=nessuna: per
+        # il campo del modello diventa vuoto, e lo si ricorda qui.
+        dati = args[0] if args else kwargs.get('data')
+        self.nessuna_preferenza = bool(dati) and dati.get('refertatore') == self.NESSUNA
+        if self.nessuna_preferenza:
+            dati = dati.copy()
+            dati['refertatore'] = ''
+            args = (dati,) + tuple(args[1:]) if args else args
+            if 'data' in kwargs:
+                kwargs['data'] = dati
         super().__init__(*args, **kwargs)
         self.fields['quesito'].required = True
         _bootstrap(self)
         self.tipo = tipo or getattr(self.instance, 'tipo_esame', None)
+        self.richiedente = richiedente or getattr(self.instance, 'richiedente', None)
         self.fields['refertatore'].queryset = (Refertatore.referenti_per(self.tipo) if self.tipo
                                                else Refertatore.objects.none())
 
     def clean_refertatore(self):
         refertatore = self.cleaned_data['refertatore']
+        if refertatore is None and not self.nessuna_preferenza:
+            raise forms.ValidationError('Scegli il consulente a cui mandare il caso, o «Nessuna preferenza».')
         if refertatore is not None and not refertatore.disponibile_oggi:
             rientro = f' (rientra il {refertatore.rientro:%d/%m/%Y})' if refertatore.rientro else ''
             raise forms.ValidationError(f'{refertatore} non e\' disponibile{rientro}: scegli un altro collega.')
         return refertatore
+
+    def save(self, commit=True):
+        self.instance.senza_preferenza = self.nessuna_preferenza
+        return super().save(commit=commit)
 
 
 # ── Decisioni del refertatore ────────────────────────────────────────────────

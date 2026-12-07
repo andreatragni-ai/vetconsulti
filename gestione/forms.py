@@ -35,9 +35,10 @@ class RefertatoreGestioneForm(forms.ModelForm):
     class Meta:
         model = Refertatore
         fields = ['titolo', 'specializzazione', 'numero_iscrizione', 'ordine_provinciale', 'messaggio',
-                  'foto', 'firma', 'attivo', 'assente_dal', 'assente_al', 'soggetto_emittente']
+                  'foto', 'firma', 'attivo', 'non_disponibile', 'assente_dal', 'assente_al', 'soggetto_emittente']
         labels = {
             'attivo': 'Riceve casi',
+            'non_disponibile': 'Non disponibile (l\'interruttore del consulente)',
             'firma': 'Firma per il referto',
             'messaggio': 'Messaggio accanto al nome',
             'soggetto_emittente': 'Chi emette la fattura',
@@ -45,6 +46,8 @@ class RefertatoreGestioneForm(forms.ModelForm):
         }
         help_texts = {
             'attivo': 'Spento: sparisce dall\'elenco degli esperti. I casi che ha gia\' restano suoi.',
+            'non_disponibile': 'Si vede nell\'elenco ma non si sceglie. Di solito lo gestisce lui da «Casi ricevuti».',
+            'assente_al': 'Finita l\'assenza resta non disponibile finche\' non riattiva (riceve un promemoria).',
             'firma': 'Immagine della firma, stampata in fondo al PDF del referto.',
             'foto': 'La vedono i colleghi quando scelgono l\'esperto.',
             'soggetto_emittente': '',

@@ -81,5 +81,5 @@ def esperti_per(richiesta):
         if ref.pk == richiesta.refertatore_id and richiesta.stato != StatoRichiesta.DECLINATA:
             continue
         voci.append({'refertatore': ref, 'ostacolo': None,
-                     'assente': not ref.disponibile_oggi, 'rientro': ref.assente_al})
+                     'assente': not ref.disponibile_oggi, 'rientro': ref.rientro})
     return voci

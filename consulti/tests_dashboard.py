@@ -81,7 +81,7 @@ def test_in_attesa_integrazione_in_cima_e_bozza_in_fondo(loggato, mondo):
     assert 'Integrazione richiesta' in pagina and '«Manca la derivazione II lunga.»' in pagina
     assert f'href="{reverse("consulti:passo_carica", args=[integrazione.pk])}"' in pagina
     assert f'href="{reverse("consulti:dettaglio", args=[bozza.pk])}">Riprendi<' in pagina
-    entro = timezone.localtime(inviato.inviata_il + timedelta(hours=24))
+    entro = timezone.localtime(inviato.inviata_il + timedelta(hours=48))   # 48 per tutti (TC3-09)
     assert f'risposta attesa entro il {entro:%d/%m} alle {entro:%H:%M}' in pagina
 
 

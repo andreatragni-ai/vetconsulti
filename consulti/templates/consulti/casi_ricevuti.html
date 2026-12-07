@@ -11,6 +11,7 @@ in_ritardo}] (ore e scadenza da consulti.regole), da_decidere (quanti INVIATA, Â
   <h4 class="mb-0">Casi ricevuti</h4>
   {% if da_decidere %}<span class="pill-stato pill-stato--corso">{{ da_decidere }} {% if da_decidere == 1 %}nuovo{% else %}nuovi{% endif %}</span>{% endif %}
 </div>
+{% include "accounts/_disponibilita.html" %}
 
 <div class="ovic-card"><div class="card-header-ovic">Da lavorare</div><div class="table-responsive">
 <table class="tbl-risultati align-middle">

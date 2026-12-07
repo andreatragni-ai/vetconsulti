@@ -82,7 +82,20 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   da ElevenLabs e Anthropic; per accenderlo serve anche ELEVENLABS_API_KEY
   in `/etc/consulti/secrets.env`. Aperti: cosa cambia per la clinica
   («differenti», da definire con Andre); l'informativa cita ancora il
-  tecnico. Nessuna migrazione. Prossimo: TC3-09 (consulenti).
+  tecnico. Nessuna migrazione. TC3-09 (branch `feat/consulenti`,
+  7/12/2026, mockup e scelte di Andre): tempo di risposta SOLO calcolato
+  (`consulti/tempi.py`: mediana invio → chiusura con risposta, ultimi 90
+  giorni, da 5 consulti; sotto, «Nuovo sul portale»); le ore dichiarate
+  spariscono da schede, profilo e Gestione e la scadenza e' 48 ore per
+  tutti (sollecito a 24). Disponibilita': interruttore «Disponibile» in
+  testa a «Casi ricevuti» e nel profilo + assenza programmata dal/al, che
+  comincia da sola e NON finisce da sola (promemoria il giorno dopo, avviso
+  in pagina, si riattiva a mano). 24 ore senza presa in carico: una email a
+  EMAIL_GESTORE e il riquadro «Nessuno li ha presi in carico» nel cruscotto;
+  si affida dalla scheda del caso in Gestione. Al deploy: `migrate`
+  (accounts 0004 chiude le assenze gia' finite, notifiche 0008). Da
+  aggiornare con Andre: i Termini dicono ancora «tempo di risposta
+  dichiarato». Prossimo: TC3-10 (amministrazione).
   Sullo staging dal 5/12/2026: migrazioni, `carica_catalogo_eco` (31
   righe), `CONSULTI_SMISTAMENTO_AI=False`, cron `converti_clip` ogni
   minuto. TC-2026-0004 (clip vere del Mindray) resta li' per scelta di

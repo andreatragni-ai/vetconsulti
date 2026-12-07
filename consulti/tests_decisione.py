@@ -238,7 +238,7 @@ def test_casi_ricevuti_urgenti_in_cima_e_contatore(client, caso_inviato, mondo):
     pagina = client.get(reverse('consulti:casi_ricevuti')).content.decode()
     assert pagina.index(urgente.codice) < pagina.index(caso_inviato.codice)
     assert 'Casi ricevuti (2)' in pagina           # contatore della navbar: 2 da decidere
-    assert '24 h' in pagina                         # tempo di risposta dichiarato
+    assert '48 h' in pagina                         # tempo di risposta: 48 per tutti (TC3-09)
     caso_inviato.prendi_in_carico(mondo.ref)
     assert 'Casi ricevuti (1)' in client.get(reverse('consulti:casi_ricevuti')).content.decode()
 
@@ -250,13 +250,12 @@ def test_solo_refertatore_va_ai_casi_ricevuti(client, mondo):
 
 
 def test_ore_risposta(caso_inviato, mondo):
-    assert regole.ore_risposta(caso_inviato) == 24          # dalla competenza
+    """48 ore per tutti (TC3-09): le ore dichiarate nella competenza (24 nel
+    mondo dei test) non contano piu', l'urgenza neppure (TC3-02)."""
+    assert regole.ore_risposta(caso_inviato) == 48
     caso_inviato.urgenza = True
-    assert regole.ore_risposta(caso_inviato) == 24          # urgente: solo un segnale (TC3-02), stesse ore
-    caso_inviato.urgenza = False
+    assert regole.ore_risposta(caso_inviato) == 48
     caso_inviato.refertatore = mondo.ref2
-    assert regole.ore_risposta(caso_inviato) == 48          # non dichiarato
-    caso_inviato.urgenza = True
     assert regole.ore_risposta(caso_inviato) == 48
 
 

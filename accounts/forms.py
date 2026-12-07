@@ -238,13 +238,13 @@ class RefertatoreProfiloForm(forms.ModelForm):
     class Meta:
         model = Refertatore
         fields = ['titolo', 'specializzazione', 'numero_iscrizione', 'ordine_provinciale',
-                  'foto', 'firma', 'assente_dal', 'assente_al', 'messaggio']
+                  'foto', 'firma', 'messaggio']
+        # La disponibilita' (interruttore e assenza) ha il suo riquadro:
+        # accounts/_disponibilita.html, vista accounts.disponibilita (TC3-09).
         labels = {'foto': 'Foto'}
         help_texts = {'foto': 'La vedono i colleghi quando scelgono a chi mandare il caso. JPG o PNG.'}
         widgets = {
             'foto': FotoInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
-            'assente_dal': forms.DateInput(attrs={'type': 'date'}),
-            'assente_al': forms.DateInput(attrs={'type': 'date'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -256,7 +256,8 @@ class CompetenzaForm(forms.ModelForm):
     class Meta:
         model = CompetenzaRefertatore
         # accetta_urgenze non si mostra piu': dal 7/12/2026 l'urgenza e' solo un segnale (TC3-02).
-        fields = ['tipo_esame', 'referente', 'prezzo_personalizzato', 'tempo_risposta_ore']
+        # tempo_risposta_ore neppure: il tempo e' calcolato (TC3-09).
+        fields = ['tipo_esame', 'referente', 'prezzo_personalizzato']
         widgets = {'tipo_esame': forms.HiddenInput()}
 
     def __init__(self, *args, **kwargs):

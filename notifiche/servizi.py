@@ -110,6 +110,15 @@ def sollecita_refertatore(richiesta, ore_risposta=None):
                   richiesta, link=_link_refertazione(richiesta))
 
 
+def ricorda_rientro(refertatore):
+    """L'assenza programmata e' finita ma il consulente risulta ancora non
+    disponibile: si riattiva a mano (TC3-09, sorveglia_consulti)."""
+    return _invia(TipoInvio.RIENTRO, refertatore.user.email,
+                  '[VetWay Consulti] Sei rientrato? Riattiva la disponibilita\'',
+                  'notifiche/rientro.txt', {'refertatore': refertatore},
+                  link=_assoluto(reverse('consulti:casi_ricevuti')))
+
+
 def avvisa_presa_rilasciata(richiesta, ore=None):
     """La presa in carico e' scaduta ed e' stata rilasciata (sorveglia_consulti)."""
     ref = richiesta.refertatore
@@ -263,3 +272,13 @@ def avvisa_richiedente_approvato(richiedente):
                   'notifiche/approvazione.txt',
                   {'richiedente': richiedente, 'puo_richiedere': richiedente.puo_richiedere},
                   link=_assoluto(reverse('consulti:nuova')))
+
+
+def avvisa_gestore_caso_fermo(richiesta, ore):
+    """Nessuno ha preso in carico il caso entro `ore` dall'invio: il gestore
+    lo affida a un altro consulente dalla Gestione (TC3-09). Solo codice,
+    tipo e consulente: niente paziente ne' quesito (TC3-07)."""
+    return _invia(TipoInvio.CASO_FERMO, settings.EMAIL_GESTORE,
+                  f'[VetWay Consulti] Caso fermo da {ore} ore: {richiesta.codice}',
+                  'notifiche/caso_fermo.txt', {'ore': ore}, richiesta,
+                  link=_assoluto(reverse('gestione:caso', args=[richiesta.pk])))

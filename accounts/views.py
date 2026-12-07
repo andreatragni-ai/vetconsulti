@@ -316,3 +316,45 @@ def refertatore_diventa_richiedente(request):
             dati.save(update_fields=['richiedente', 'predefinita'])
     messages.success(request, 'Ora puoi anche chiedere consulti a tuo nome.')
     return redirect('accounts:profilo_richiedente')
+
+
+@login_required
+@require_POST
+def disponibilita(request):
+    """L'interruttore «Disponibile» e l'assenza programmata del consulente
+    (TC3-09, accounts/_disponibilita.html). Torna alla pagina da cui e'
+    partito, se e' del portale."""
+    from datetime import date as _date
+
+    from django.core.exceptions import ValidationError
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    ref = getattr(request.user, 'refertatore', None)
+    if ref is None:
+        raise Http404
+    azione = request.POST.get('azione')
+    if azione == 'spegni':
+        ref.spegni()
+        messages.info(request, 'Ora sei «Non disponibile»: i colleghi non possono mandarti casi nuovi.')
+    elif azione == 'accendi':
+        ref.riattiva()
+        messages.success(request, 'Sei di nuovo disponibile.')
+    elif azione == 'togli_assenza':
+        ref.programma_assenza(None, None)
+        messages.success(request, 'Assenza tolta.')
+    elif azione == 'assenza':
+        try:
+            dal = _date.fromisoformat(request.POST['dal']) if request.POST.get('dal') else None
+            al = _date.fromisoformat(request.POST.get('al', ''))
+            ref.programma_assenza(dal, al)
+        except ValueError:
+            messages.error(request, 'Scrivi almeno l\'ultimo giorno dell\'assenza.')
+        except ValidationError as e:
+            messages.error(request, ' '.join(e.messages))
+        else:
+            messages.success(request, f'Assenza programmata fino al {al:%d/%m/%Y}.')
+    torna = request.POST.get('torna', '')
+    if not url_has_allowed_host_and_scheme(torna, allowed_hosts={request.get_host()},
+                                           require_https=request.is_secure()):
+        torna = reverse('consulti:casi_ricevuti')
+    return redirect(torna + '#disponibilita' if '#' not in torna else torna)

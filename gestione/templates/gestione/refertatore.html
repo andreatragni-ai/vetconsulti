@@ -36,6 +36,7 @@
   <div class="col-lg-7">
     <div class="ovic-card"><div class="card-header-ovic">Disponibilita'</div><div class="card-body-ovic">
       {% include "_campo_form.html" with campo=form_r.attivo %}
+      {% include "_campo_form.html" with campo=form_r.non_disponibile %}
       <div class="row">
         <div class="col-md-6">{% include "_campo_form.html" with campo=form_r.assente_dal %}</div>
         <div class="col-md-6">{% include "_campo_form.html" with campo=form_r.assente_al %}</div>
@@ -47,7 +48,7 @@
       {{ formset.management_form }}
       <div class="table-responsive">
       <table class="tbl-risultati align-middle">
-        <thead><tr><th>Esame</th><th>Referta</th><th>Prezzo €</th><th>Risponde in (ore)</th></tr></thead>
+        <thead><tr><th>Esame</th><th>Referta</th><th>Prezzo €</th></tr></thead>
         <tbody>
         {% for riga in righe %}{% with f=riga.form %}
           <tr>
@@ -56,8 +57,6 @@
             <td>{{ f.referente }}</td>
             <td>{{ f.prezzo_personalizzato }}<div class="form-text mt-0">vuoto = listino{% if riga.listino %} ({{ riga.listino }}){% endif %}</div>
               {% for e in f.prezzo_personalizzato.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
-            <td>{{ f.tempo_risposta_ore }}<div class="form-text mt-0">vuoto = 48</div>
-              {% for e in f.tempo_risposta_ore.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
           </tr>
         {% endwith %}{% endfor %}
         </tbody>

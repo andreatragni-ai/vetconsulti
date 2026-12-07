@@ -41,7 +41,7 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
 {% if ref and not ref.disponibile_oggi %}
 <div class="alert alert-warning d-flex gap-2 align-items-start">
   <i class="bi bi-calendar-x mt-1" aria-hidden="true"></i>
-  <div>{{ ref }} risulta assente{% if ref.assente_al %} fino al {{ ref.assente_al|date:"j F" }}{% endif %}: vedrebbe il caso al rientro. <a href="{{ url_2 }}">Scegli un altro consulente</a>.</div>
+  <div>{{ ref }} non e' disponibile{% if ref.rientro %} (rientra il {{ ref.rientro|date:"j F"|lower }}){% endif %}: non puo' ricevere il caso. <a href="{{ url_2 }}">Scegli un altro consulente</a>.</div>
 </div>
 {% endif %}
 

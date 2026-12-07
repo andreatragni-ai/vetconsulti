@@ -13,7 +13,9 @@ L'admin di Django resta per le riparazioni, fuori dalla barra.
 """
 
 import logging
+from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -43,9 +45,12 @@ def cruscotto(request):
     se non c'e' niente da fare lo dice, invece di mostrare zeri."""
     aperti = q.elenco('aperti')
     oggi = timezone.localdate()
+    soglia = timezone.now() - timedelta(hours=settings.CONSULTI_ORE_AVVISO_GESTORE)
+    fermi = [r for r in aperti if r.stato == StatoRichiesta.INVIATA and r.inviata_il and r.inviata_il < soglia]
     return render(request, 'gestione/cruscotto.html', {
         'sezione': 'cruscotto',
-        'in_ritardo': [r for r in aperti if r.in_ritardo],
+        'fermi': fermi, 'ore_avviso': settings.CONSULTI_ORE_AVVISO_GESTORE,
+        'in_ritardo': [r for r in aperti if r.in_ritardo and r not in fermi],
         'urgenti': [r for r in aperti if r.urgenza and not r.in_ritardo and r.stato != StatoRichiesta.DECLINATA],
         'declinati': [r for r in aperti if r.stato == StatoRichiesta.DECLINATA],
         'n_aperti': len(aperti),

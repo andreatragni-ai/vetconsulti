@@ -45,7 +45,7 @@
           <div class="form-check">
             <input class="form-check-input" type="radio" name="refertatore" value="{{ v.refertatore.pk }}" id="esp-{{ v.refertatore.pk }}" {% if v.ostacolo %}disabled{% endif %} required>
             <label class="form-check-label" for="esp-{{ v.refertatore.pk }}">{{ v.refertatore }}
-              {% if v.assente %}<span class="text-muted small">· assente{% if v.rientro %} fino al {{ v.rientro|date:"d/m" }}{% endif %}</span>{% endif %}
+              {% if v.assente %}<span class="text-muted small">· non disponibile{% if v.rientro %}, rientra il {{ v.rientro|date:"d/m" }}{% endif %}</span>{% endif %}
               {% if v.ostacolo %}<span class="text-muted small">· {{ v.ostacolo }}</span>{% endif %}
             </label>
           </div>

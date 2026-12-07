@@ -20,8 +20,8 @@ sempre `regole.perche_non_puoi_inviare`; qui si usa la stessa regola per
 dire quale passo e' completo, non se ne scrive un'altra.
 """
 
-from datetime import timedelta
 
+from django.conf import settings
 from django.urls import reverse
 
 from . import regole
@@ -49,16 +49,23 @@ def esperti_con_prezzo(tipo):
     from accounts.models import Refertatore
     from listino.prezzi import PrezzoNonDisponibile, prezzo_effettivo
 
+    from .tempi import a_parole, tempi_tipici
+
+    referenti = list(Refertatore.referenti_per(tipo))
+    tempi = tempi_tipici(referenti)
     righe = []
-    for r in Refertatore.referenti_per(tipo):
-        comp = r.competenza_per(tipo)
+    for r in referenti:
         try:
             prezzo = prezzo_effettivo(tipo, refertatore=r)
         except PrezzoNonDisponibile:
             prezzo = None
+        tempo = tempi.get(r.pk)
         righe.append({'refertatore': r, 'prezzo': prezzo, 'disponibile': r.disponibile_oggi,
-                      'rientro': r.assente_al + timedelta(days=1) if r.assente_al else None,
-                      'tempo': comp.tempo_risposta_ore if comp else None,
+                      'rientro': r.rientro,
+                      'tempo': a_parole(tempo['ore']) if tempo else None,
+                      'tempo_casi': tempo['casi'] if tempo else 0,
+                      'giorni_tempo': settings.CONSULTI_TEMPO_GIORNI,
+                      'minimo_tempo': settings.CONSULTI_TEMPO_MINIMO_CASI,
                       'sceglibile': r.disponibile_oggi})
     return righe
 

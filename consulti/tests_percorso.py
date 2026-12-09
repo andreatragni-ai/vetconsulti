@@ -445,6 +445,10 @@ def test_eco_ogni_riga_accetta_filmato_o_immagine(loggato, bozza_eco, catalogo):
                      .values_list('proiezione_id', 'allegato__categoria'))
     assert categorie == {statica.pk: CategoriaAllegato.ECO_CLIP, clip.pk: CategoriaAllegato.ECO_STATICA}
     ProiezioneCaricata.objects.filter(richiesta=bozza_eco).delete()
+    # Le righe dicono cosa e' meglio: flussi in immagine, B-mode in filmato;
+    # la riga «Altro» lascia scegliere.
+    pagina = loggato.get(reverse('consulti:passo_carica', args=[bozza_eco.pk])).content.decode()
+    assert 'Meglio un&#x27;immagine' in pagina and 'Meglio un filmato' in pagina
     # Il DICOM non si accetta (5/12/2026): si dice di esportare in MP4 o AVI.
     for riga in (statica, clip):
         risposta = _carica(loggato, bozza_eco, 'proiezione', _file('x.dcm', b'DICM'), proiezione=riga.pk)

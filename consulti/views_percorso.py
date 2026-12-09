@@ -302,9 +302,11 @@ def _riga_proiezione(p, caricate):
     riferimento (la prima grande, le altre miniature), il file caricato
     (ProiezioneCaricata con l'allegato: una riga = un file) e la zona finche'
     la riga e' vuota."""
-    testo, testo_tocco, sottotesto = TESTI_ZONA.get(p.tipo_media, TESTI_ZONA['ENTRAMBI'])
+    # La riga «Altro» non consiglia niente: puo' essere un B-mode o un flusso.
+    media = 'ENTRAMBI' if p.libera else p.tipo_media
+    testo, testo_tocco, sottotesto = TESTI_ZONA.get(media, TESTI_ZONA['ENTRAMBI'])
     sottotesto += f' · filmati fino a {settings.ECO_CLIP_MAX_BYTE // (1024 * 1024)} MB'
-    icona, atteso = ATTESO.get(p.tipo_media, ATTESO['ENTRAMBI'])
+    icona, atteso = ATTESO.get(media, ATTESO['ENTRAMBI'])
     immagini = list(p.immagini.all())
     return {'proiezione': p, 'caricate': caricate, 'fatta': bool(caricate), 'zona_aperta': not caricate,
             'immagini': immagini, 'prima': immagini[0] if immagini else None, 'altre': immagini[1:],

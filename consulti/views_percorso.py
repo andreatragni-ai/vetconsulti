@@ -284,14 +284,16 @@ def _file_per_categorie(allegati, categorie):
 
 
 TESTI_ZONA = {
-    # tipo_media -> (testo con il mouse, testo al tocco, sottotesto)
-    'CLIP': ('Trascina qui il filmato', 'Tocca per scegliere il filmato',
-             f'MP4, AVI o MOV · {regole.frase_durata_clip()}'),
-    'STATICA': ('Trascina qui l\'immagine', 'Tocca per scegliere l\'immagine', 'JPG o PNG'),
+    # tipo_media -> (testo con il mouse, testo al tocco, sottotesto). Ogni riga
+    # prende filmati e immagini (9/12/2026): tipo_media dice cosa e' meglio.
+    'CLIP': ('Trascina qui il filmato o l\'immagine', 'Tocca per scegliere il file',
+             f'Meglio un filmato (MP4, AVI o MOV · {regole.frase_durata_clip()}); va bene anche un\'immagine'),
+    'STATICA': ('Trascina qui l\'immagine o il filmato', 'Tocca per scegliere il file',
+                'Meglio un\'immagine (JPG o PNG); va bene anche un filmato'),
     'ENTRAMBI': ('Trascina qui il filmato o l\'immagine', 'Tocca per scegliere il file',
                  f'Un file: filmato ({regole.frase_durata_clip()}) oppure immagine'),
 }
-ATTESO = {'CLIP': ('camera-reels', 'Filmato'), 'STATICA': ('image', 'Immagine'),
+ATTESO = {'CLIP': ('camera-reels', 'Meglio un filmato'), 'STATICA': ('image', 'Meglio un\'immagine'),
           'ENTRAMBI': ('collection-play', 'Filmato o immagine')}
 
 
@@ -301,13 +303,12 @@ def _riga_proiezione(p, caricate):
     (ProiezioneCaricata con l'allegato: una riga = un file) e la zona finche'
     la riga e' vuota."""
     testo, testo_tocco, sottotesto = TESTI_ZONA.get(p.tipo_media, TESTI_ZONA['ENTRAMBI'])
-    if p.tipo_media != 'STATICA':
-        sottotesto += f' · fino a {settings.ECO_CLIP_MAX_BYTE // (1024 * 1024)} MB'
+    sottotesto += f' · filmati fino a {settings.ECO_CLIP_MAX_BYTE // (1024 * 1024)} MB'
     icona, atteso = ATTESO.get(p.tipo_media, ATTESO['ENTRAMBI'])
     immagini = list(p.immagini.all())
     return {'proiezione': p, 'caricate': caricate, 'fatta': bool(caricate), 'zona_aperta': not caricate,
             'immagini': immagini, 'prima': immagini[0] if immagini else None, 'altre': immagini[1:],
-            'accetta': caricamento.accetta_per(p), 'filmato': p.tipo_media in ('CLIP', 'ENTRAMBI'),
+            'accetta': caricamento.accetta_per(p), 'filmato': True,
             'testo': testo, 'testo_tocco': testo_tocco, 'sottotesto': sottotesto,
             'icona_atteso': icona, 'atteso': atteso}
 

@@ -114,12 +114,7 @@ def _compatibile(allegato, proiezione=None, referto=False):
         return None
     if genere == 'pdf':
         return f'«{nome}» e\' un PDF: puo\' essere solo il referto dell\'ecografo.'
-    if genere == 'dicom' or proiezione.tipo_media == 'ENTRAMBI':
-        return None
-    if proiezione.tipo_media == 'CLIP' and genere != 'video':
-        return f'In «{proiezione.nome}» va un filmato: «{nome}» e\' un\'immagine.'
-    if proiezione.tipo_media == 'STATICA' and genere != 'immagine':
-        return f'In «{proiezione.nome}» va un\'immagine: «{nome}» e\' un filmato.'
+    # Filmato o immagine vanno in qualunque riga (9/12/2026, come il passo 3).
     return None
 
 

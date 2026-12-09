@@ -132,17 +132,12 @@ ACCETTA = {
     SLOT_PROIEZIONE: 'video/*,image/*,.avi,.mov,.mkv,.wmv',
     SLOT_CARTELLA: '.pdf,application/pdf,video/*,image/*,.avi,.mov,.mkv,.wmv',
 }
-ACCETTA_CLIP = 'video/*,.mp4,.mov,.avi,.mkv,.wmv'
-ACCETTA_STATICA = 'image/*'
 
 
 def accetta_per(proiezione):
-    """L'attributo accept del selettore file di una riga di proiezione."""
-    from eco.models import TipoMedia
-    if proiezione.tipo_media == TipoMedia.CLIP:
-        return ACCETTA_CLIP
-    if proiezione.tipo_media == TipoMedia.STATICA:
-        return ACCETTA_STATICA
+    """L'attributo accept del selettore file di una riga di proiezione: ogni
+    riga prende filmati e immagini (Andre, 9/12/2026: «bisogna avere tutte le
+    opzioni possibili»). `tipo_media` del catalogo dice solo cosa e' meglio."""
     return ACCETTA[SLOT_PROIEZIONE]
 
 
@@ -179,8 +174,8 @@ def _mb(byte):
 def categoria_per(slot, nome, mime='', proiezione=None):
     """La categoria dell'allegato per un file caricato in quello slot, o
     CaricamentoNonValido con la frase che dice cosa serve. Per le proiezioni
-    conta anche cosa si aspetta la riga (`tipo_media`): un filmato in una
-    riga «immagine» si rifiuta. Un DICOM si rifiuta ovunque."""
+    va bene un filmato o un'immagine, qualunque cosa consigli la riga
+    (`tipo_media`). Un DICOM si rifiuta ovunque."""
     genere = genere_file(nome, mime)
     nome_breve = os.path.basename(nome or '') or 'il file'
     if genere == 'dicom':
@@ -214,20 +209,12 @@ def categoria_per(slot, nome, mime='', proiezione=None):
         raise CaricamentoNonValido(
             f'«{nome_breve}» non e\' un file dell\'esame: servono il PDF delle misure, i filmati e le immagini.')
     if slot == SLOT_PROIEZIONE:
-        from eco.models import TipoMedia
-        media = proiezione.tipo_media if proiezione is not None else TipoMedia.ENTRAMBI
-        vuole_clip = media in (TipoMedia.CLIP, TipoMedia.ENTRAMBI)
-        vuole_statica = media in (TipoMedia.STATICA, TipoMedia.ENTRAMBI)
-        if genere == 'video' and vuole_clip:
-            return CategoriaAllegato.ECO_CLIP
-        if genere == 'immagine' and vuole_statica:
-            return CategoriaAllegato.ECO_STATICA
-        if genere == 'immagine':
-            raise CaricamentoNonValido(
-                f'In questa riga va un filmato (MP4, AVI o MOV): «{nome_breve}» e\' un\'immagine.')
+        # Filmato o immagine in qualunque riga (9/12/2026): un fermo immagine
+        # del B-mode o un Doppler registrato come filmato sono materiale buono.
         if genere == 'video':
-            raise CaricamentoNonValido(
-                f'In questa riga va un\'immagine (JPG o PNG): «{nome_breve}» e\' un filmato.')
+            return CategoriaAllegato.ECO_CLIP
+        if genere == 'immagine':
+            return CategoriaAllegato.ECO_STATICA
         raise CaricamentoNonValido(
             f'Per una proiezione carica un filmato (MP4, AVI, MOV) o un\'immagine (JPG, PNG): '
             f'«{nome_breve}» non e\' ne\' l\'uno ne\' l\'altro.')

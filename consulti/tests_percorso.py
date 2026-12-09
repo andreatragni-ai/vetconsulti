@@ -432,12 +432,19 @@ def test_eco_riga_crea_e_rimuove_la_proiezione_caricata(loggato, bozza_eco, cata
     assert not ProiezioneCaricata.objects.filter(richiesta=bozza_eco).exists()
 
 
-def test_eco_la_riga_accetta_cio_che_si_aspetta(loggato, bozza_eco, catalogo):
+def test_eco_ogni_riga_accetta_filmato_o_immagine(loggato, bozza_eco, catalogo):
+    """Andre, 9/12/2026: «bisogna avere tutte le opzioni possibili». Un
+    filmato in una riga «immagine» e un'immagine in una riga «filmato»
+    entrano, ognuno con la sua categoria; il DICOM resta fuori."""
     statica, clip = catalogo['pd_statica'], catalogo['pd_clip']
     risposta = _carica(loggato, bozza_eco, 'proiezione', _file('x.mp4', MP4), proiezione=statica.pk)
-    assert risposta.status_code == 400 and 'va un\'immagine' in risposta.json()['errore']
+    assert risposta.status_code == 200, risposta.content
     risposta = _carica(loggato, bozza_eco, 'proiezione', _file('x.png', PNG), proiezione=clip.pk)
-    assert risposta.status_code == 400 and 'va un filmato' in risposta.json()['errore']
+    assert risposta.status_code == 200, risposta.content
+    categorie = dict(ProiezioneCaricata.objects.filter(richiesta=bozza_eco)
+                     .values_list('proiezione_id', 'allegato__categoria'))
+    assert categorie == {statica.pk: CategoriaAllegato.ECO_CLIP, clip.pk: CategoriaAllegato.ECO_STATICA}
+    ProiezioneCaricata.objects.filter(richiesta=bozza_eco).delete()
     # Il DICOM non si accetta (5/12/2026): si dice di esportare in MP4 o AVI.
     for riga in (statica, clip):
         risposta = _carica(loggato, bozza_eco, 'proiezione', _file('x.dcm', b'DICM'), proiezione=riga.pk)

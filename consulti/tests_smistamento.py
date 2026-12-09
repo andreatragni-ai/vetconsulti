@@ -233,9 +233,8 @@ def test_sposta_scambia_e_rispetta_il_tipo_di_file(loggato, esame_caricato, cata
                 .values_list('allegato__nome_originale', 'proiezione__codice'))
     assert dove == {'IMG_0001.mp4': 'PDC', 'IMG_0002.mp4': 'AP4'}
     assert PropostaSmistamento.objects.get(allegato=c2).motivo.startswith('Scambiato con')
-    # Un'immagine non va in una riga filmato, un filmato non e' il referto.
-    r = _sposta(loggato, esame_caricato, img, f'proiezione:{ap4.pk}')
-    assert r.status_code == 400 and 'va un filmato' in r.json()['errore']
+    # Un'immagine va anche in una riga filmato (9/12/2026); un filmato non e' il referto.
+    assert _sposta(loggato, esame_caricato, img, f'proiezione:{pds.pk}').status_code == 200
     r = _sposta(loggato, esame_caricato, c1, 'referto')
     assert r.status_code == 400 and 'e\' un PDF' in r.json()['errore']
     assert _sposta(loggato, esame_caricato, pdf, 'referto').status_code == 200

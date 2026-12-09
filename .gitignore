@@ -18,3 +18,4 @@ logs/
 
 # Test e cache
 .pytest_cache/
+*.sqlite3.*

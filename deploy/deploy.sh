@@ -36,6 +36,7 @@ rsync -avz --delete \
   --exclude='.gitignore' \
   --exclude='db_dev.sqlite3' \
   --exclude='*.sqlite3' \
+  --exclude='*.sqlite3.*' \
   --exclude='media/' \
   --exclude='staticfiles/' \
   --exclude='logs/' \

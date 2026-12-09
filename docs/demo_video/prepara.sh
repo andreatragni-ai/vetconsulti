@@ -2,7 +2,7 @@
 # Rimette il portale LOCALE nello stato di partenza del video per Paolo
 # (docs/demo_video/SCALETTA.md). Si rilancia prima di ogni ripresa.
 #
-# - il database locale va da parte (db_dev.sqlite3.<ora>.bak, non si cancella);
+# - il database locale va da parte in ~/progetti/vetconsulti-db-demo (non si cancella);
 # - migrate + seed_demo: account dimostrativi e i due casi gia' inviati;
 # - un consulto eco gia' firmato (recita_consulto), cosi' «Prestazioni» ha una riga;
 # - un ECG inviato da Marco Rossi con «Nessuna preferenza», per il riquadro
@@ -16,8 +16,12 @@ case "${DJANGO_SETTINGS_MODULE:-}" in *prod*) echo "Solo in locale."; exit 1;; e
 export PYTHONPATH=. DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib
 PY=venv/bin/python
 
+# Il vecchio database va FUORI dal progetto: dentro, deploy.sh lo copierebbe
+# sul server (successo il 9/12/2026).
+ARCHIVIO="$HOME/progetti/vetconsulti-db-demo"
+mkdir -p "$ARCHIVIO"
 if [ -f db_dev.sqlite3 ]; then
-  mv db_dev.sqlite3 "db_dev.sqlite3.$(date +%Y%m%d-%H%M%S).bak"
+  mv db_dev.sqlite3 "$ARCHIVIO/db_dev.$(date +%Y%m%d-%H%M%S).sqlite3"
 fi
 $PY manage.py migrate -v0
 $PY manage.py seed_demo | grep -v -i password

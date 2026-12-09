@@ -262,7 +262,15 @@ class Refertatore(models.Model):
     @property
     def nome_completo(self):
         nome = self.user.get_full_name() or self.user.username
-        return f'{self.titolo} {nome}'.strip()
+        return f'{self.titolo_pulito} {nome}'.strip()
+
+    @property
+    def titolo_pulito(self):
+        """Il titolo senza nome e cognome: chi scrive «Dott. Andrea Tragni» nel
+        titolo non deve leggere «Dott. Andrea Tragni Andrea Tragni» (9/12/2026)."""
+        da_togliere = {p.casefold() for p in
+                       f'{self.user.first_name} {self.user.last_name}'.split() if p}
+        return ' '.join(p for p in (self.titolo or '').split() if p.casefold() not in da_togliere)
 
     @property
     def iniziali(self):
@@ -284,6 +292,8 @@ class Refertatore(models.Model):
         return f'{reverse("foto_refertatore", args=[self.pk])}?v={versione}'
 
     def save(self, *args, **kwargs):
+        if self.user_id:
+            self.titolo = self.titolo_pulito
         if self.foto and not getattr(self.foto, '_committed', True):
             from .foto import riduci
             self.foto = riduci(self.foto)

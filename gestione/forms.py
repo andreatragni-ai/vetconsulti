@@ -51,7 +51,7 @@ class RefertatoreGestioneForm(forms.ModelForm):
             'firma': 'Immagine della firma, stampata in fondo al PDF del referto.',
             'foto': 'La vedono i colleghi quando scelgono l\'esperto.',
             'soggetto_emittente': '',
-            'titolo': '',
+            'titolo': 'Solo il titolo: Dott., Dott.ssa, Prof. Nome e cognome sono sopra.',
         }
         widgets = {
             'foto': FotoInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),

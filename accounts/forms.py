@@ -242,7 +242,7 @@ class RefertatoreProfiloForm(forms.ModelForm):
         # La disponibilita' (interruttore e assenza) ha il suo riquadro:
         # accounts/_disponibilita.html, vista accounts.disponibilita (TC3-09).
         labels = {'foto': 'Foto'}
-        help_texts = {'foto': 'La vedono i colleghi quando scelgono a chi mandare il caso. JPG o PNG.'}
+        help_texts = {'titolo': 'Solo il titolo: Dott., Dott.ssa, Prof.', 'foto': 'La vedono i colleghi quando scelgono a chi mandare il caso. JPG o PNG.'}
         widgets = {
             'foto': FotoInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
         }
@@ -280,7 +280,8 @@ class NuovoRefertatoreForm(forms.Form):
     first_name = forms.CharField(label='Nome', max_length=150)
     last_name = forms.CharField(label='Cognome', max_length=150)
     email = forms.EmailField(label='Email')
-    titolo = forms.CharField(label='Titolo', max_length=50, required=False, initial='Dott.')
+    titolo = forms.CharField(label='Titolo', max_length=50, required=False, initial='Dott.',
+                             help_text='Solo il titolo: Dott., Dott.ssa, Prof.')
     specializzazione = forms.CharField(label='Specializzazione', max_length=200, required=False)
     numero_iscrizione = forms.CharField(label='N. iscrizione', max_length=30, required=False)
     ordine_provinciale = forms.CharField(label='Ordine provinciale', max_length=100, required=False)

@@ -15,7 +15,7 @@ FRASI_DECLINA = [
     'Non mi occupo di questa specie.',
     'Assente fino al ',
     'Caso fuori dalla mia competenza: meglio un collega.',
-    'Non riesco a rispettare i tempi di risposta dichiarati.',
+    'Non riesco a rispondere entro i tempi.',
 ]
 
 ALTRO = 'Altro'

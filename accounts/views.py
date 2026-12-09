@@ -189,6 +189,14 @@ def conferma_email(request, uidb64, token):
     if not utente.is_active:
         utente.is_active = True
         utente.save(update_fields=['is_active'])
+    if request.user.is_authenticated and request.user.pk != utente.pk:
+        # Chi e' gia' dentro con un altro account resta se stesso: aprire il
+        # link di qualcun altro (un collega, un account di prova) non deve
+        # cambiare l'utente sotto i piedi. L'email e' confermata comunque.
+        messages.info(request, f'Email di {utente.get_full_name() or utente.username} confermata. Sei ancora '
+                               f'entrato come {request.user.get_full_name() or request.user.username}: per usare '
+                               f'l\'altro account esci e accedi con quello.')
+        return redirect('accounts:home')
     login(request, utente)
     messages.success(request, 'Email confermata. Completa il profilo per chiedere un consulto.')
     return redirect('accounts:profilo_richiedente')

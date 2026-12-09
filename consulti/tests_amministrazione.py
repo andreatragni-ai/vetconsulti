@@ -204,3 +204,12 @@ def test_la_dicitura_del_pagamento_e_la_richiesta_del_consulto(client, mondo):
     client.post(reverse('consulti:nuova'), {'tipo_esame': 'ECG', 'nome': 'Fido', 'specie': 'CANE', 'sesso': 'M'})
     pagina = _t(client.get(reverse('consulti:nuova_esame')))
     assert 'si paga la richiesta del consulto' in pagina and 'risposta firmata' not in pagina
+
+
+def test_il_riepilogo_senza_preferenza_non_dice_invia_a_puntini(client, mondo):
+    """Il pulsante diceva «Invia a ...»: con «Nessuna preferenza» dice «Invia»
+    e spiega che il caso lo affida la Gestione."""
+    r = _bozza(mondo, senza_preferenza=True)
+    client.force_login(mondo.richiedente.user)
+    pagina = _t(client.get(reverse('consulti:passo_riepilogo', args=[r.pk])))
+    assert 'Invia a ...' not in pagina and 'affidiamo noi il caso' in pagina

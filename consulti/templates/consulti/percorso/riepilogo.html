@@ -110,8 +110,9 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
 
 <form method="post" action="{% url 'consulti:invia' richiesta.pk %}" class="percorso-barra">{% csrf_token %}
   <div class="principale">
-    <button type="submit" class="btn-nuova"{% if motivo_blocco %} disabled aria-describedby="perche-invio"{% endif %}><i class="bi bi-send" aria-hidden="true"></i> Invia a {{ ref|default:"..." }}</button>
+    <button type="submit" class="btn-nuova"{% if motivo_blocco %} disabled aria-describedby="perche-invio"{% endif %}><i class="bi bi-send" aria-hidden="true"></i> {% if ref %}Invia a {{ ref }}{% else %}Invia{% endif %}</button>
     {% if motivo_blocco %}<span class="perche" id="perche-invio">{{ motivo_blocco }}</span>
+    {% elif richiesta.senza_preferenza and not ref %}<span class="perche">Nessuna preferenza: affidiamo noi il caso a un consulente libero e ti scriviamo quando l'ha ricevuto. Dopo l'invio i file non si modificano piu'{% if consigliati_mancanti %}, salvo le integrazioni che il consulente ti chiede{% endif %}.</span>
     {% elif ref %}<span class="perche">{{ ref.user.get_full_name|default:ref.nome_completo }} ricevera' una email con il caso. Dopo l'invio i file non si modificano piu'{% if consigliati_mancanti %}, salvo le integrazioni che l'esperto ti chiede{% endif %}.</span>{% endif %}
   </div>
   <a class="btn-indietro" href="{{ url_3 }}"><i class="bi bi-arrow-left"></i> Indietro</a>

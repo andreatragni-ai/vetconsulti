@@ -114,3 +114,17 @@ def test_rilascio_conta_le_ore_da_quando_l_integrazione_e_arrivata(caso_in_caric
         _sorveglia()
     caso_in_carico.refresh_from_db()
     assert caso_in_carico.stato == StatoRichiesta.INVIATA
+
+
+def test_caso_rilasciato_con_integrazione_aperta_accetta_ancora_i_file(caso_in_carico, mondo):
+    """TC-2026-0004 su staging (10/12/2026): rilasciato il 30/11, prima del
+    fix del 5/12, con l'integrazione aperta. Il collega deve poter caricare
+    lo stesso e dire «Ho caricato le integrazioni»."""
+    caso_in_carico.chiedi_integrazione('Mancano EPSS in M-mode e i flussi.', mondo.ref.user)
+    caso_in_carico.rilascia_presa_in_carico(motivo='Rilascio automatico dopo 24 ore senza referto.')
+    caso_in_carico.refresh_from_db()
+    assert caso_in_carico.stato == StatoRichiesta.INVIATA
+    assert caso_in_carico.apre_al_caricamento
+    assert not caso_in_carico.modificabile
+    caso_in_carico.evadi_integrazioni(mondo.richiedente.user)
+    assert not caso_in_carico.apre_al_caricamento

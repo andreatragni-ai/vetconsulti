@@ -353,8 +353,11 @@ class Richiesta(models.Model):
         """Il richiedente puo' aggiungere file: in bozza sempre, dopo l'invio
         solo se c'e' un'integrazione aperta. Non rende modificabile il resto
         del caso (paziente, esame, esperto): quello resta `modificabile`."""
+        # Anche INVIATA: un caso rilasciato con l'integrazione ancora aperta
+        # (succedeva prima del 5/12/2026, TC-2026-0004) aspetta lo stesso i file.
         return self.modificabile or bool(
-            self.stato == StatoRichiesta.PRESA_IN_CARICO and self.integrazione_aperta())
+            self.stato in (StatoRichiesta.PRESA_IN_CARICO, StatoRichiesta.INVIATA)
+            and self.integrazione_aperta())
 
     def rilascia_presa_in_carico(self, utente=None, motivo=''):
         """Torna INVIATA: il refertatore resta indicato, ma il caso e' di

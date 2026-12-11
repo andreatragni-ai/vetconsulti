@@ -28,7 +28,7 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   `claude/redesign-ui-98a6c7` (NON in `main`, non sullo staging): una pagina
   alla volta, ognuna con il suo mockup `static/mockup/redesign_NN_*.html`
   approvato da Andre. Fatte la cornice (barra unica, pie' di pagina, pillole
-  di stato) e «I miei casi»; le altre pagine hanno ancora l'aspetto vecchio
+  di stato), «I miei casi» e la pagina del caso; le altre pagine hanno ancora l'aspetto vecchio
   dentro la cornice nuova. Tutto in `consulti.css` (variabili `--cx-*`):
   vetway-ui non si tocca finche' Andre non decide di portarlo su VetWay.
   Come si converte una pagina: `README.md`, «Grafica».

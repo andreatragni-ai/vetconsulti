@@ -8,11 +8,24 @@ Il titolo e' il paziente con l'esame; il codice sta accanto, piccolo.
 {% endcomment %}
 {% block title %}{{ richiesta.titolo }} — VetWay Consulti{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 barra-azioni-testata">
-  <h4 class="caso-titolo">{{ richiesta.titolo }} <span class="codice-caso ms-1">{{ richiesta.codice }}</span>
-    <span class="pill-stato{% if richiesta.tono_stato %} pill-stato--{{ richiesta.tono_stato }}{% endif %} ms-2">{{ richiesta.get_stato_display }}</span>
-    {% if richiesta.urgenza %}<span class="badge bg-danger ms-1">urgenza</span>{% endif %}</h4>
-  <a class="btn-testata-ghost" href="{% url 'consulti:mie_richieste' %}"><i class="bi bi-arrow-left"></i> Elenco</a>
+{% comment %}
+Seconda pagina del redesign (mockup approvato da Andre l'11/12/2026):
+colonna centrata; dentro .pagina-stretta i riquadri .ovic-card, i dati e il
+filo prendono da soli il nuovo aspetto (consulti.css), quindi le parti
+condivise con la refertazione non cambiano markup.
+{% endcomment %}
+<div class="pagina-stretta">
+<a class="torna-indietro" href="{% url 'consulti:mie_richieste' %}"><i class="bi bi-arrow-left"></i>I miei casi</a>
+<div class="testa-caso">
+  <span class="tondo-paziente grande" aria-hidden="true">{{ richiesta.titolo|first|upper }}</span>
+  <div>
+    <h1 class="caso-titolo">{{ richiesta.titolo }}</h1>
+    <div class="sotto-titolo">
+      <span class="codice-caso">{{ richiesta.codice }}</span>
+      <span class="pill-stato{% if richiesta.tono_stato %} pill-stato--{{ richiesta.tono_stato }}{% endif %}">{{ richiesta.get_stato_display }}</span>
+      {% if richiesta.urgenza %}<span class="segnale-urgenza"><i class="bi bi-lightning-fill"></i>urgenza</span>{% endif %}
+    </div>
+  </div>
 </div>
 {% include "consulti/_esito_caso.html" %}
 <div class="row">
@@ -34,25 +47,22 @@ Il titolo e' il paziente con l'esame; il codice sta accanto, piccolo.
     {% include "consulti/_storico_paziente.html" %}
   </div>
   <div class="col-lg-7">
-    <div class="ovic-card"><div class="card-header-ovic">Allegati</div><div class="card-body-ovic">
-      <div class="table-responsive">
-      <table class="tbl-risultati mb-0">
-        <tbody>
+    <div class="ovic-card"><div class="card-header-ovic">Allegati{% if voci_file %}<span class="conta">{{ voci_file|length }} file</span>{% endif %}</div>
+      <div class="elenco-file">
         {% for v in voci_file %}{% with a=v.allegato %}
-          {% ifchanged v.gruppo %}{% if v.gruppo %}<tr class="riga-gruppo"><th colspan="4">{{ v.gruppo }}</th></tr>{% endif %}{% endifchanged %}
-          <tr>
-            <td>{{ v.proiezione|default:a.get_categoria_display }}{% if v.proiezione %} <span class="text-muted small">· {% if v.filmato %}filmato{% else %}{{ a.get_categoria_display|lower }}{% endif %}</span>{% endif %}</td>
-            <td><a href="{% url 'scarica_allegato' a.pk %}">{{ a.nome_originale|default:a.file.name }}</a></td>
-            <td class="text-muted num-tab">{{ a.dimensione|filesizeformat }}</td>
-            <td class="text-muted">{{ a.get_stato_display }}</td>
-          </tr>
-        {% endwith %}{% empty %}<tr><td class="text-muted">Nessun allegato.</td></tr>{% endfor %}
-        </tbody>
-      </table>
+        {% ifchanged v.gruppo %}{% if v.gruppo %}<div class="gruppo-file">{{ v.gruppo }}</div>{% endif %}{% endifchanged %}
+        <div class="riga-file">
+          <span class="icona{% if v.filmato %} filmato{% endif %}" aria-hidden="true"><i class="bi bi-{% if v.filmato %}play-fill{% elif v.genere == 'immagine' %}image{% elif v.genere == 'pdf' %}file-earmark-pdf{% else %}file-earmark{% endif %}"></i></span>
+          <span class="cosa">{{ v.proiezione|default:a.get_categoria_display }}{% if v.proiezione %} <small>· {% if v.filmato %}filmato{% else %}{{ a.get_categoria_display|lower }}{% endif %}</small>{% endif %}</span>
+          <a class="nome" href="{% url 'scarica_allegato' a.pk %}">{{ a.nome_originale|default:a.file.name }}</a>
+          <span class="meta num-tab"><span>{{ a.dimensione|filesizeformat }}</span><span>{{ a.get_stato_display }}</span></span>
+        </div>
+        {% endwith %}{% empty %}<div class="riga-file vuota">Nessun allegato.</div>{% endfor %}
       </div>
-    </div></div>
+    </div>
     {% include "consulti/_filo.html" with consulente=False %}
   </div>
+</div>
 </div>
 {% endblock %}
 

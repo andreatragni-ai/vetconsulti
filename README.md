@@ -106,7 +106,13 @@ Come lo usa il portale:
   `.pagina-stretta` (colonna centrata: barra e pie' di pagina si allineano
   da soli) e usa `.testa-pagina`, `.btn-principale` / `.btn-secondario`,
   `.scheda-elenco` + `.tbl-casi` (su telefono le righe diventano schede).
-  Fatte: cornice (barra, pie' di pagina, pillole di stato) e «I miei casi».
+  Dentro `.pagina-stretta` i riquadri `.ovic-card`, i dati di `_dato.html`,
+  `.btn-nuova`, le `.tbl-risultati` e il filo dei messaggi prendono da soli
+  il nuovo aspetto: per questo le parti condivise (`_filo`,
+  `_storico_paziente`, `_referto_firmato`) non hanno cambiato markup e nella
+  refertazione, non ancora convertita, si vedono come prima.
+  Fatte: cornice (barra, pie' di pagina, pillole di stato), «I miei casi» e
+  la pagina del caso (`.testa-caso`, `.punto-caso`, `.elenco-file`).
   Le altre pagine hanno ancora riquadri e tabelle con la testata scura.
 - `templates/auth_base.html` e' l'host sopra `vetway_ui/auth_base.html`
   (login, scelta registrazione, reset password, esiti).

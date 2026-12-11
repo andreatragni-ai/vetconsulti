@@ -792,7 +792,9 @@ def test_la_pagina_del_caso_si_chiama_come_il_paziente(caso_inviato, client, mon
     client.force_login(mondo.richiedente.user)
     pagina = _t(client.get(reverse('consulti:dettaglio', args=[caso_inviato.pk])))
     assert '<title>Fido · Elettrocardiogramma — VetWay Consulti</title>' in pagina
-    assert 'Fido · Elettrocardiogramma <span class="codice-caso ms-1">' + caso_inviato.codice in pagina
+    assert '<h1 class="caso-titolo">Fido · Elettrocardiogramma</h1>' in pagina
+    assert f'<span class="codice-caso">{caso_inviato.codice}</span>' in pagina
+    assert 'class="torna-indietro" href="' + reverse('consulti:mie_richieste') in pagina
     # Il motivo dell'esame non si chiede piu': vuoto, niente etichetta col trattino.
     assert 'Motivo dell' not in pagina
 

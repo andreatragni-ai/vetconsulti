@@ -7,7 +7,7 @@ scadenza (consulti.regole), integrazione_aperta (l'esperto
 ha chiesto altro materiale: finche' e' aperta il caricamento e' riaperto).
 {% endcomment %}
 {% if integrazione_aperta %}
-<div class="ovic-card"><div class="card-header-ovic">L'esperto ha bisogno di altro materiale</div><div class="card-body-ovic">
+<div class="ovic-card scheda-avviso"><div class="card-header-ovic"><i class="bi bi-plus-square me-2"></i>L'esperto ha bisogno di altro materiale</div><div class="card-body-ovic">
   <p class="small text-muted mb-2">{{ richiesta.refertatore }} ha preso in carico il caso{% if richiesta.con_riserva %} con riserva{% endif %} e chiede, il {{ integrazione_aperta.chiesta_il|date:"d/m/Y" }}:</p>
   {% include "_dato.html" with label="Cosa serve" val=integrazione_aperta.testo multiline=True %}
   {% if e_richiedente %}
@@ -49,14 +49,14 @@ ha chiesto altro materiale: finche' e' aperta il caricamento e' riaperto).
   </div></div>
 
 {% elif richiesta.stato == 'PRESA_IN_CARICO' %}
-  <div class="alert alert-info py-2"><i class="bi bi-hourglass-split me-1"></i><strong>{{ richiesta.refertatore }}</strong> ha preso in carico il caso il {{ richiesta.presa_in_carico_il|date:"d/m/Y" }} alle {{ richiesta.presa_in_carico_il|date:"H:i" }}: riceverai un'email quando il {{ richiesta.lessico.documento }} e' firmato.{% if scadenza %} Risposta attesa entro il {{ scadenza|date:"d/m" }} alle {{ scadenza|date:"H:i" }}{% if richiesta.urgenza %} (segnato come urgente){% endif %}.{% endif %}</div>
+  <div class="punto-caso"><i class="bi bi-hourglass-split"></i><div class="testo"><strong>{{ richiesta.refertatore }}</strong> ha preso in carico il caso il {{ richiesta.presa_in_carico_il|date:"d/m/Y" }} alle {{ richiesta.presa_in_carico_il|date:"H:i" }}: riceverai un'email quando il {{ richiesta.lessico.documento }} e' firmato.{% if scadenza %} Risposta attesa entro il {{ scadenza|date:"d/m" }} alle {{ scadenza|date:"H:i" }}{% if richiesta.urgenza %} (segnato come urgente){% endif %}.{% endif %}</div></div>
 
 {% elif richiesta.stato == 'INVIATA' %}
-  <div class="alert alert-info py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
-    {% if richiesta.da_assegnare %}<span><i class="bi bi-send-check me-1"></i>Inviato il {{ richiesta.inviata_il|date:"d/m/Y" }} alle {{ richiesta.inviata_il|date:"H:i" }} con «Nessuna preferenza»: lo affidiamo a un consulente libero e ti scriviamo quando l'abbiamo fatto.</span>
-    {% else %}<span><i class="bi bi-send-check me-1"></i>Inviato a <strong>{{ richiesta.refertatore }}</strong> il {{ richiesta.inviata_il|date:"d/m/Y" }} alle {{ richiesta.inviata_il|date:"H:i" }}. {% if e_richiedente %}{{ richiesta.refertatore.user.get_full_name|default:richiesta.refertatore.nome_completo }} ricevera' una email con il caso. Ti avviseremo quando il {{ richiesta.lessico.documento }} e' pronto.{% else %}In attesa che lo prenda in carico.{% endif %}{% if scadenza %} Risposta attesa entro il {{ scadenza|date:"d/m" }} alle {{ scadenza|date:"H:i" }}{% if richiesta.urgenza %} (segnato come urgente){% endif %}.{% endif %}</span>{% endif %}
+  <div class="punto-caso"><i class="bi bi-send-check"></i>
+    {% if richiesta.da_assegnare %}<div class="testo">Inviato il {{ richiesta.inviata_il|date:"d/m/Y" }} alle {{ richiesta.inviata_il|date:"H:i" }} con «Nessuna preferenza»: lo affidiamo a un consulente libero e ti scriviamo quando l'abbiamo fatto.</div>
+    {% else %}<div class="testo">Inviato a <strong>{{ richiesta.refertatore }}</strong> il {{ richiesta.inviata_il|date:"d/m/Y" }} alle {{ richiesta.inviata_il|date:"H:i" }}. <small>{% if e_richiedente %}{{ richiesta.refertatore.user.get_full_name|default:richiesta.refertatore.nome_completo }} ricevera' una email con il caso. Ti avviseremo quando il {{ richiesta.lessico.documento }} e' pronto.{% else %}In attesa che lo prenda in carico.{% endif %}{% if scadenza %} Risposta attesa entro il {{ scadenza|date:"d/m" }} alle {{ scadenza|date:"H:i" }}{% if richiesta.urgenza %} (segnato come urgente){% endif %}.{% endif %}</small></div>{% endif %}
     {% if puo_annullare %}
-    <button type="button" class="btn btn-outline-danger btn-sm"
+    <button type="button" class="btn-pericolo"
             data-bs-toggle="modal" data-bs-target="#modalConfermaElimina"
             data-elimina-href="{% url 'consulti:annulla' richiesta.pk %}"
             data-elimina-titolo="Annullare la richiesta per {{ richiesta.titolo }} ({{ richiesta.codice }})?"

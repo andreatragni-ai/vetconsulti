@@ -116,7 +116,7 @@ def test_pagina_del_caso_stesso_ordine(client, mondo, eco_inviata):
     pagina = html.unescape(client.get(reverse('consulti:dettaglio', args=[eco_inviata.pk])).content.decode())
     posizioni = [pagina.index(n) for n in ('referto.pdf', 'pd_clip1.mp4', 'pd_img.png', 'sub_img.png',
                                            'ps_clip.mp4', 'libero.mp4')]
-    assert posizioni == sorted(posizioni) and '<tr class="riga-gruppo"><th colspan="4">Sottoxifoidea' in pagina
+    assert posizioni == sorted(posizioni) and '<div class="gruppo-file">Sottoxifoidea' in pagina
 
 
 def test_ecg_prima_il_pdf_poi_le_foto_senza_gruppi(mondo, caso_inviato):

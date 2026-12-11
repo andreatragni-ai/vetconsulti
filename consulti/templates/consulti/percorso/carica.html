@@ -21,6 +21,7 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
 {% endcomment %}
 {% block title %}{{ richiesta.titolo }} · carica gli esami — VetWay Consulti{% endblock %}
 {% block content %}
+<div class="pagina-stretta percorso percorso-largo">
 {% if integrazione_aperta %}
 <div class="alert alert-warning">
   <i class="bi bi-envelope-paper me-1" aria-hidden="true"></i>
@@ -69,7 +70,7 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
         <ul class="lista-controllo{% if forloop.first %} mt-2{% endif %}">
           {% for e in g.elementi %}
           <li class="{% if e.fatto %}fatto{% else %}da-fare{% endif %}">
-            <i class="bi {% if e.fatto %}bi-check-square-fill{% else %}bi-square{% endif %}" aria-hidden="true"></i>
+            <i class="bi {% if e.fatto %}bi-check-circle-fill{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
             <span class="voce"><span class="visually-hidden">{% if e.fatto %}Caricato: {% else %}Da caricare: {% endif %}</span><a href="#{{ e.chiave }}">{{ e.etichetta }}</a></span>
           </li>
           {% endfor %}
@@ -80,7 +81,7 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
         <ul class="lista-controllo">
           {% for r in righe_aggiunte %}{% with piena=r.posto|default:r.fatta %}
           <li class="{% if piena %}fatto{% else %}da-fare{% endif %}">
-            <i class="bi {% if piena %}bi-check-square-fill{% else %}bi-square{% endif %}" aria-hidden="true"></i>
+            <i class="bi {% if piena %}bi-check-circle-fill{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
             <span class="voce"><span class="visually-hidden">{% if piena %}Con il file: {% else %}Vuota: {% endif %}</span><a href="#proiezione_{{ r.proiezione.pk }}">{{ r.titolo }}</a></span>
           </li>
           {% endwith %}{% endfor %}
@@ -205,7 +206,8 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
       {% endif %}
     {% endif %}
   </div>
-  <a class="btn-indietro" href="{% url 'consulti:passo_esame' richiesta.pk %}"><i class="bi bi-arrow-left"></i> Indietro</a>
+  <a class="btn-indietro" href="{% url 'consulti:passo_esame' richiesta.pk %}"><i class="bi bi-arrow-left" aria-hidden="true"></i><span class="parola">Indietro</span></a>
+</div>
 </div>
 {% endblock %}
 {% block extra_body %}

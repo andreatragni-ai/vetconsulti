@@ -111,8 +111,13 @@ Come lo usa il portale:
   il nuovo aspetto: per questo le parti condivise (`_filo`,
   `_storico_paziente`, `_referto_firmato`) non hanno cambiato markup e nella
   refertazione, non ancora convertita, si vedono come prima.
-  Fatte: cornice (barra, pie' di pagina, pillole di stato), «I miei casi» e
-  la pagina del caso (`.testa-caso`, `.punto-caso`, `.elenco-file`).
+  Fatte: cornice (barra, pie' di pagina, pillole di stato), «I miei casi»,
+  la pagina del caso (`.testa-caso`, `.punto-caso`, `.elenco-file`) e la
+  richiesta guidata: i quattro passi stanno in `.pagina-stretta.percorso`
+  (colonna da 820 px; il passo 3 aggiunge `.percorso-largo`) e il blocco
+  «Redesign, richiesta guidata» in fondo a `consulti.css` ridisegna `.passi`,
+  `.scheda-scelta`, `.zona-carica`, `.riga-proiezione`, `.riepilogo-blocco` e
+  `.percorso-barra` senza cambiarne il markup.
   Le altre pagine hanno ancora riquadri e tabelle con la testata scura.
 - `templates/auth_base.html` e' l'host sopra `vetway_ui/auth_base.html`
   (login, scelta registrazione, reset password, esiti).

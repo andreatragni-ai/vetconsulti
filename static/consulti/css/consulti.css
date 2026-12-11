@@ -1459,3 +1459,188 @@ body { background: var(--ovic-grigio); }
   .pagina-stretta .filo .msg { max-width: 92%; }
   .pagina-stretta .componi .btn-nuova { flex: 1 1 100%; min-height: 46px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Redesign, richiesta guidata (.pagina-stretta.percorso): i quattro passi
+   di «Nuovo caso». I componenti sopra (.passi, .scheda-scelta, .zona-carica,
+   .riga-proiezione, .riepilogo-blocco, .percorso-barra) restano com'erano e
+   qui prendono il nuovo aspetto. Mockup 3 approvato da Andre l'11/12/2026.
+   I passi 1, 2 e 4 stanno in una colonna di lettura; il passo 3, con la
+   lista a fianco, usa tutta la larghezza (.percorso-largo).
+   ═══════════════════════════════════════════════════════════════════════ */
+.pagina-stretta.percorso { max-width: 820px; }
+.pagina-stretta.percorso-largo { max-width: var(--cx-larghezza); }
+.testa-percorso { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1.1rem; }
+.testa-percorso .caso-titolo { font-size: 1.55rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.testa-percorso .codice-caso { display: block; margin-top: .15rem; font-size: .88rem; font-weight: 400; letter-spacing: 0; color: var(--cx-testo-3); }
+
+/* I passi: una barra sola a segmenti; fatto = spunta, attuale = scuro. */
+.percorso .passi { gap: .25rem; padding: .35rem; background: var(--bs-white); border: 1px solid var(--ovic-bordo); border-radius: var(--cx-raggio); }
+.percorso .passi li { text-align: left; }
+.percorso .passi li + li::before { content: none; }
+.percorso .passi .passo { flex-direction: row; gap: .6rem; min-height: 44px; padding: .45rem .75rem; border-radius: 7px; color: var(--cx-testo-3); }
+.percorso .passi .numero { flex: none; width: 26px; height: 26px; border: 0; font-size: .8rem; background: var(--cx-riga); color: var(--cx-testo-2); }
+.percorso .passi .etichetta { font-size: .9rem; font-weight: 500; }
+.percorso .passi .fatto .passo { color: var(--ovic-testo); }
+.percorso .passi .fatto .numero { background: var(--cx-teal-chiaro); color: var(--cx-teal); }
+.percorso .passi .attuale .passo { background: var(--ovic-blu); color: var(--bs-white); }
+.percorso .passi .attuale .numero { background: var(--bs-white); color: var(--ovic-blu); }
+.percorso .passi .attuale .etichetta { color: var(--bs-white); font-weight: 600; }
+.percorso .passi a.passo:hover { background: var(--cx-riga); }
+.percorso .passi a.passo:hover .etichetta { text-decoration: none; color: var(--ovic-blu); }
+
+/* Campi e avvisi. */
+.percorso .form-label, .percorso legend.form-label { font-size: .9rem; font-weight: 600; color: var(--ovic-testo); }
+.percorso .form-control:not(.form-control-sm), .percorso .form-select:not(.form-select-sm) { min-height: 42px !important; padding: .5rem .7rem !important; font-size: .95rem !important; }
+.percorso .form-select:not(.form-select-sm) { padding-right: 2.2rem !important; }
+.percorso .form-text { color: var(--cx-testo-2); }
+.percorso .alert { border-radius: var(--cx-raggio); }
+
+/* Schede di scelta (tipo di esame, consulente). */
+.percorso .scheda-scelta { border-width: 1.5px; border-radius: var(--cx-raggio); }
+.percorso .scheda-scelta:hover { border-color: color-mix(in srgb, var(--cx-teal) 40%, var(--bs-white)); }
+.percorso .scheda-scelta > .icona {
+  flex: none; width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center;
+  font-size: 1.25rem; background: var(--cx-riga); color: var(--ovic-blu);
+}
+.percorso .scheda-scelta .titolo { font-weight: 600; color: var(--ovic-testo); }
+.percorso .scheda-scelta .descrizione { color: var(--cx-testo-2); }
+.percorso .scheda-scelta .spunta { font-size: 1.1rem; color: var(--cx-teal); }
+.percorso .btn-check:checked + .scheda-scelta {
+  border-color: var(--cx-teal); background: color-mix(in srgb, var(--cx-teal-chiaro) 40%, var(--bs-white));
+  box-shadow: 0 0 0 3px var(--cx-teal-chiaro);
+}
+.percorso .btn-check:checked + .scheda-scelta > .icona { background: var(--cx-teal-chiaro); color: var(--cx-teal); }
+.percorso .btn-check:focus-visible + .scheda-scelta { outline-color: color-mix(in srgb, var(--cx-teal) 40%, var(--bs-white)); }
+
+/* Cane / Gatto: due segmenti in un solo riquadro. */
+.percorso .scelta-rapida { display: inline-flex; flex-wrap: nowrap; gap: 3px; padding: 3px; border: 1px solid var(--ovic-bordo); border-radius: 8px; background: color-mix(in srgb, var(--ovic-grigio) 50%, var(--bs-white)); }
+.percorso .scelta-rapida .btn { min-height: 36px; border: 0; border-radius: 6px; background: none; color: var(--cx-testo-2); font-size: .92rem; }
+.percorso .scelta-rapida .btn-check:checked + .btn { background: var(--ovic-blu); color: var(--bs-white); }
+
+/* «Urgente» in un riquadro suo. */
+.percorso .scelta-urgente { padding: .8rem .9rem .8rem 2.5rem; border: 1px solid var(--ovic-bordo); border-radius: 8px; background: color-mix(in srgb, var(--ovic-grigio) 50%, var(--bs-white)); }
+.percorso .scelta-urgente .form-check-input { width: 18px; height: 18px; margin-top: .15rem; }
+.percorso .scelta-urgente .form-check-input:checked { background-color: var(--cx-teal); border-color: var(--cx-teal); }
+.percorso .scelta-urgente .bi-lightning-fill { color: var(--bs-danger-text-emphasis); }
+.percorso .dettatura-pulsante { min-height: 32px; display: inline-flex; align-items: center; gap: .3rem; }
+
+/* Scheda del consulente: foto tonda, prezzo in evidenza, tempo in fondo. */
+.percorso .schede-scelta:has(.scheda-esperto) { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.percorso .scheda-esperto .esperto-testa { margin-bottom: .5rem; padding-right: 1.2rem; }
+.percorso .esperto-foto { width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--cx-teal-chiaro); }
+.percorso .esperto-iniziali { font-size: 1rem; letter-spacing: 0; color: var(--cx-teal); }
+.percorso .scheda-esperto .specializzazione { color: var(--cx-testo-2); }
+.percorso .scheda-esperto .prezzo { margin-top: 0; font-size: 1.3rem; font-weight: 600; }
+.percorso .scheda-esperto .prezzo small { font-size: .82rem; color: var(--cx-testo-2); }
+.percorso .scheda-esperto .imponibile { font-size: .8rem; color: var(--cx-testo-3); }
+.percorso .scheda-esperto .tempo { align-self: stretch; margin-top: .45rem; padding-top: .45rem; border-top: 1px solid var(--cx-riga); font-size: .88rem; }
+.percorso .scheda-esperto .tempo + .small { font-size: .8rem; color: var(--cx-testo-3) !important; }
+
+/* Passo 3: cosa aiuta, zone di caricamento, file caricati, proiezioni. */
+.percorso .che-serve { border: 1px solid color-mix(in srgb, var(--cx-teal) 40%, var(--bs-white)); border-radius: var(--cx-raggio); background: var(--cx-teal-chiaro); padding: .9rem 1.1rem; }
+.percorso .che-serve h6 { font-size: .98rem; font-weight: 600; color: var(--ovic-blu); }
+.percorso .che-serve ul { font-size: .9rem; }
+.percorso .che-serve .nota { font-size: .84rem; color: var(--cx-testo-2); }
+.percorso .zona-carica-area { border-width: 1.5px; border-color: color-mix(in srgb, var(--cx-testo-3) 45%, var(--bs-white)); border-radius: var(--cx-raggio); background: color-mix(in srgb, var(--ovic-grigio) 50%, var(--bs-white)); padding: 1.25rem 1rem; }
+.percorso .zona-carica-area:hover, .percorso .zona-carica.trascina .zona-carica-area, .percorso .zona-cartella .zona-carica-area.trascina {
+  border-color: var(--cx-teal); background: color-mix(in srgb, var(--cx-teal-chiaro) 40%, var(--bs-white));
+}
+.percorso .zona-carica-area > .bi { font-size: 1.7rem; color: var(--cx-teal); }
+.percorso .zona-carica-area .sottotesto { font-size: .82rem; color: var(--cx-testo-2); max-width: 46rem; }
+.percorso .zona-carica-area .cta { min-height: 36px; padding: 0 .9rem; border-color: var(--ovic-bordo); border-radius: 8px; background: var(--bs-white); color: var(--ovic-blu); font-size: .88rem; font-weight: 600; }
+.percorso .zona-carica-area .cta:hover { border-color: var(--ovic-blu); }
+.percorso .zona-carica.compatta .zona-carica-area { justify-content: flex-start; gap: .3rem .8rem; padding: .7rem .9rem; text-align: left; }
+.percorso .zona-carica.compatta .zona-carica-area > .bi { font-size: 1.3rem; }
+.percorso .zona-carica.compatta .zona-carica-area .testo { font-size: .92rem; }
+.percorso .zona-carica.compatta .zona-carica-area .cta { margin-left: auto; }
+.percorso .file-caricato { gap: .5rem .75rem; padding: .65rem .8rem; border-radius: var(--cx-raggio); background: color-mix(in srgb, var(--bs-success-bg-subtle) 45%, var(--bs-white)); }
+.percorso .file-caricato .nome { font-size: .92rem; }
+.percorso .file-caricato .meta { font-size: .8rem; color: var(--cx-testo-2); }
+.percorso .file-caricato .azioni .btn, .percorso .posto-azioni .btn { font-size: .82rem; }
+.percorso .btn-outline-danger { background: none; color: var(--bs-danger-text-emphasis); border: 1px solid var(--bs-danger-border-subtle); }
+.percorso .btn-outline-danger:hover { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
+.percorso .riga-proiezione { grid-template-columns: 150px minmax(0, 1fr); gap: .4rem 1.1rem; padding: 1.1rem 0; border-top-color: var(--cx-riga); }
+.percorso .riga-proiezione:first-child { padding-top: 0; }
+.percorso .riga-proiezione .riferimento { border: 0; border-radius: 8px; }
+.percorso .miniature a { border: 0; border-radius: 5px; }
+.percorso .riga-proiezione .nome-proiezione { font-weight: 600; color: var(--ovic-testo); }
+.percorso .riga-proiezione .dati { font-size: .84rem; color: var(--cx-testo-2); }
+.percorso .riga-proiezione .testo-riga { font-size: .86rem; line-height: 1.45; }
+.percorso .istruzioni { font-size: .86rem; }
+.percorso .istruzioni > summary { font-weight: 500; color: var(--cx-teal); }
+.percorso .riga-proiezione.riga-aggiunta { border-left-color: var(--cx-teal); }
+/* Riga suggerita ancora vuota: dal 5/12/2026 niente blocca, quindi un promemoria e non un allarme. */
+.percorso .riga-proiezione.vuota-obbligatoria .zona .zona-carica-area { border-color: color-mix(in srgb, var(--cx-testo-3) 45%, var(--bs-white)); }
+.percorso .riga-vuota-avviso { font-weight: 500; color: var(--cx-testo-2); }
+.percorso .aggiungi-proiezione { border: 0; border-top: 1px solid var(--cx-riga); border-radius: 0; padding: 1rem 0 0; margin-top: 0; }
+.percorso .aggiungi-proiezione > summary.btn-nuova { min-height: 38px; }
+.percorso .aggiungi-perche { color: var(--cx-testo-2) !important; }
+
+/* La lista «Cosa e' suggerito» / «Cosa serve per inviare». */
+.percorso .contatore-obbligatori { font-weight: 600; color: var(--ovic-testo); }
+.percorso .lista-controllo { font-size: .9rem; }
+.percorso .lista-controllo .da-fare .voce { font-weight: 500; }
+.percorso .lista-controllo .da-fare .bi { color: var(--cx-testo-3); }
+.percorso .lista-controllo a { text-decoration: none; }
+.percorso .lista-controllo a:hover { text-decoration: underline; }
+.percorso .lista-controllo-gruppo { font-size: .72rem; font-weight: 600; color: var(--cx-testo-3); }
+@media (min-width: 992px) {
+  .percorso-largo [data-carica] > .col-lg-4 > .ovic-card:last-child { position: sticky; top: 1rem; }
+}
+
+/* Passo 4: il riepilogo. */
+.percorso .riepilogo-blocco { padding: 1.1rem 0; border-top-color: var(--cx-riga); }
+.percorso .riepilogo-blocco:first-child { padding-top: .1rem; }
+.percorso .riepilogo-blocco:last-child { padding-bottom: .1rem; }
+.percorso .riepilogo-blocco .testa { margin-bottom: .6rem; }
+.percorso .riepilogo-blocco h6 { font-size: .78rem; font-weight: 600; letter-spacing: .05em; color: var(--cx-testo-3); }
+.percorso .riepilogo-blocco .modifica { font-size: .86rem; font-weight: 500; text-decoration: none; color: var(--cx-teal); }
+.percorso .riepilogo-blocco dl { grid-template-columns: 10rem minmax(0, 1fr); gap: .35rem 1rem; font-size: .93rem; }
+.percorso .riepilogo-blocco dt { font-weight: 400; color: var(--cx-testo-2); }
+.percorso .riepilogo-blocco dd { font-weight: 500; }
+.percorso .riepilogo-prezzo { font-size: 1.6rem; font-weight: 600; }
+.percorso .riepilogo-prezzo small { color: var(--cx-testo-2); }
+
+/* Barra in fondo: «Indietro» a sinistra, il pulsante principale a destra con
+   accanto il suo perche'. Il fondo bianco arriva ai bordi della finestra
+   (border-image con outset: non allarga la pagina). */
+.percorso .percorso-barra {
+  flex-wrap: nowrap; margin-top: 1.25rem; padding: .7rem 0; border-top: 0; box-shadow: none;
+  background: var(--bs-white);
+  border-image: linear-gradient(var(--ovic-bordo) 1px, var(--bs-white) 1px) fill 0 / 0 / 0 100vmax;
+}
+.percorso .percorso-barra .principale { flex-direction: row-reverse; align-items: center; gap: 1rem; }
+.percorso .percorso-barra .principale form { margin: 0; }
+.percorso .percorso-barra .btn-nuova {
+  min-height: 46px; padding: 0 1.5rem; gap: .45rem; border: 0; border-radius: 8px; white-space: nowrap;
+  background: var(--ovic-blu); color: var(--bs-white); font-size: 1rem; font-weight: 600;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ovic-blu-dark) 25%, transparent);
+}
+.percorso .percorso-barra .btn-nuova:hover { background: var(--ovic-blu-dark); }
+.percorso .percorso-barra .btn-indietro { min-height: 46px; padding: 0 1.2rem; border-radius: 8px; background: var(--bs-white); font-size: 1rem; white-space: nowrap; }
+.percorso .percorso-barra .perche { font-size: .84rem; color: var(--cx-testo-2); }
+
+@media (max-width: 767.98px) {
+  .testa-percorso .caso-titolo { font-size: 1.3rem; }
+  .percorso .passi { padding: .25rem; }
+  .percorso .passi .passo { justify-content: center; padding: .45rem .2rem; }
+  .percorso .passi li:not(.attuale) .etichetta { display: none; }
+  .percorso .passi li.attuale { flex: 2.6 1 0; }
+  .percorso .passi .attuale .etichetta { font-size: .82rem; }
+  .percorso .scelta-rapida { display: flex; }
+  .percorso .scelta-rapida .btn { flex: 1; min-height: 44px; }
+  .percorso .riga-proiezione { grid-template-columns: 84px minmax(0, 1fr); gap: .4rem .75rem; }
+  .percorso .file-caricato .azioni { width: 100%; margin-left: 0; }
+  .percorso .file-caricato .azioni > * { flex: 1; }
+  .percorso .file-caricato .azioni .btn { width: 100%; justify-content: center; }
+  .percorso .zona-carica.compatta .zona-carica-area .cta { margin-left: 0; }
+  .percorso .riepilogo-blocco dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .percorso .riepilogo-blocco dd { margin-bottom: .5rem; }
+  .percorso .percorso-barra { align-items: flex-end; gap: .6rem; padding: .55rem 0; background: var(--bs-white); }
+  .percorso .percorso-barra .principale { flex-direction: column-reverse; align-items: stretch; gap: .4rem; min-width: 0; }
+  .percorso .percorso-barra .perche { font-size: .78rem; line-height: 1.3; text-align: left; }
+  .percorso .percorso-barra .btn-nuova { padding: 0 .8rem; white-space: normal; }
+  .percorso .percorso-barra .btn-indietro { padding: 0 .9rem; }
+  .percorso .percorso-barra .btn-indietro .parola { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

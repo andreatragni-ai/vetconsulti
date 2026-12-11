@@ -18,6 +18,7 @@ chi somiglia e lo propone in #archivio-proposte (consulti/anagrafica.py):
 {% endcomment %}
 {% block title %}{% if richiesta %}{{ richiesta.titolo }} · esame e paziente{% else %}Nuova richiesta{% endif %} — VetWay Consulti{% endblock %}
 {% block content %}
+<div class="pagina-stretta percorso">
 {% include "consulti/percorso/_testata.html" %}
 {% if not richiesta and not puo_richiedere %}<div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle me-1"></i>Puoi preparare la richiesta, ma per inviarla servono i dati di fatturazione: <a href="{% url 'accounts:profilo_richiedente' %}">completa il profilo</a>.</div>{% endif %}
 {% if ripreso %}<div class="alert alert-info py-2 small"><i class="bi bi-arrow-counterclockwise me-1"></i>Avevi gia' iniziato una richiesta: riparti da qui. <a href="{% url 'consulti:nuova' %}?ricomincia=1">Ricomincia da capo</a></div>{% endif %}
@@ -98,6 +99,7 @@ paziente giusto.{% endcomment %}
 </div>
 </form>
 {{ form.elenchi_razze|json_script:"razze-per-specie" }}
+</div>
 {% endblock %}
 {% block js %}{% load static vetway_ui %}
 <script src="{% vw_static 'consulti/js/elenco_filtrato.js' %}"></script>

@@ -10,6 +10,7 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
 {% endcomment %}
 {% block title %}{{ richiesta.titolo }} · invia — VetWay Consulti{% endblock %}
 {% block content %}
+<div class="pagina-stretta percorso">
 {% include "consulti/percorso/_testata.html" %}
 {% url 'consulti:passo_paziente' richiesta.pk as url_1 %}{% url 'consulti:passo_esame' richiesta.pk as url_2 %}{% url 'consulti:passo_carica' richiesta.pk as url_3 %}
 {% with ref=richiesta.refertatore %}
@@ -115,7 +116,8 @@ da spuntare (SPEC_teleconsulto_v3, 5/12/2026).
     {% elif richiesta.senza_preferenza and not ref %}<span class="perche">Nessuna preferenza: affidiamo noi il caso a un consulente libero e ti scriviamo quando l'ha ricevuto. Dopo l'invio i file non si modificano piu'{% if consigliati_mancanti %}, salvo le integrazioni che il consulente ti chiede{% endif %}.</span>
     {% elif ref %}<span class="perche">{{ ref.user.get_full_name|default:ref.nome_completo }} ricevera' una email con il caso. Dopo l'invio i file non si modificano piu'{% if consigliati_mancanti %}, salvo le integrazioni che l'esperto ti chiede{% endif %}.</span>{% endif %}
   </div>
-  <a class="btn-indietro" href="{{ url_3 }}"><i class="bi bi-arrow-left"></i> Indietro</a>
+  <a class="btn-indietro" href="{{ url_3 }}"><i class="bi bi-arrow-left" aria-hidden="true"></i><span class="parola">Indietro</span></a>
 </form>
 {% endwith %}
+</div>
 {% endblock %}

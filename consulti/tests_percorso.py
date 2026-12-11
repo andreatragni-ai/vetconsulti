@@ -799,6 +799,18 @@ def test_la_pagina_del_caso_si_chiama_come_il_paziente(caso_inviato, client, mon
     assert 'Motivo dell' not in pagina
 
 
+def test_i_passi_della_richiesta_hanno_la_testata_nuova(client, mondo):
+    """Redesign (11/12/2026): colonna centrata, «I miei casi» per tornare,
+    titolo in h1 e passi a segmenti; «Indietro» su telefono resta solo freccia
+    ma la parola c'e' sempre nel markup."""
+    client.force_login(mondo.richiedente.user)
+    pagina = _t(client.get(reverse('consulti:nuova')))
+    assert '<div class="pagina-stretta percorso">' in pagina
+    assert '<h1 class="caso-titolo">Nuova richiesta di consulto</h1>' in pagina
+    assert 'class="torna-indietro" href="' + reverse('consulti:mie_richieste') in pagina
+    assert '<ol class="passi">' in pagina and 'aria-current="step"' in pagina
+
+
 def test_racconto_dice_proiezione_e_sostituzione(loggato, bozza_eco, catalogo):
     from consulti.racconto import racconta
     p = catalogo['pd_clip']

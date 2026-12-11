@@ -4,7 +4,7 @@ interruttore «Disponibile» e «Programma un'assenza» dal/al. Incluso in testa
 a «Casi ricevuti» e nel profilo da esperto. Contesto: ref (Refertatore),
 oggi. Le POST vanno a accounts:disponibilita con `torna` = pagina corrente.
 {% endcomment %}
-<div class="ovic-card disponibilita mb-3" id="disponibilita"><div class="card-body-ovic">
+<div class="ovic-card disponibilita{% if not ref.disponibile_oggi %} spenta{% endif %} mb-3" id="disponibilita"><div class="card-body-ovic">
   <form method="post" action="{% url 'accounts:disponibilita' %}" class="d-flex align-items-center gap-3 flex-wrap">{% csrf_token %}
     <input type="hidden" name="torna" value="{{ request.get_full_path }}">
     <input type="hidden" name="azione" value="{% if ref.disponibile_oggi %}spegni{% else %}accendi{% endif %}">

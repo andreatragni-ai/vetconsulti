@@ -112,7 +112,12 @@ def test_l_urgente_sta_in_cima_ai_casi_ricevuti(client, mondo, caso_inviato):
     client.force_login(mondo.ref.user)
     elenco = _t(client.get(reverse('consulti:casi_ricevuti')))
     assert elenco.index(urgente.codice) < elenco.index(caso_inviato.codice)
-    assert '48 h <span class="small">(urgente)</span>' in elenco
+    assert '<span class="ore">48 h (urgente)</span>' in elenco
+    # Redesign (mockup 5, 11/12/2026): filetto rosso sull'urgente, blu sul
+    # nuovo non urgente; «Decidi» e' il pulsante pieno dei casi nuovi.
+    assert '<table class="tbl-casi tbl-ricevuti">' in elenco
+    assert 'class="riga-cliccabile riga-urgente"' in elenco and 'class="riga-cliccabile riga-nuova"' in elenco
+    assert 'class="btn-secondario btn-azione"' in elenco and '>Decidi</a>' in elenco
 
 
 def test_pagine_del_caso_dicono_urgente_senza_4_ore(client, mondo, urgente_inviato):

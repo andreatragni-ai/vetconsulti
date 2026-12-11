@@ -1693,3 +1693,47 @@ body { background: var(--ovic-grigio); }
   .scheda-piede .btn-nuova { flex: 1; min-height: 46px; }
   .scheda-piede .nota { display: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Redesign, «Casi ricevuti» del consulente (mockup 5 approvato da Andre
+   l'11/12/2026): .tbl-casi.tbl-ricevuti e la striscia della disponibilita'
+   (accounts/_disponibilita.html: stesso markup anche nel profilo del
+   consulente, non ancora convertito, dove resta com'era).
+   ═══════════════════════════════════════════════════════════════════════ */
+.testa-pagina.testa-ricevuti { justify-content: flex-start; margin-bottom: 1.1rem; }
+.tbl-ricevuti td small { display: block; font-size: .82rem; color: var(--cx-testo-3); }
+.tbl-ricevuti .c-quando { white-space: nowrap; color: var(--cx-testo-2); }
+.tbl-ricevuti .c-entro { white-space: nowrap; }
+.tbl-ricevuti .c-entro.caso-in-ritardo { color: var(--bs-danger-text-emphasis); font-weight: 600; }
+.tbl-ricevuti .c-entro.caso-in-ritardo small { color: inherit; font-weight: 500; }
+.tbl-casi tr.riga-urgente td:first-child { box-shadow: inset 3px 0 0 var(--bs-danger); }
+.tbl-casi tr.riga-nuova td:first-child { box-shadow: inset 3px 0 0 var(--cx-corso); }
+@media (max-width: 767.98px) {
+  .testa-pagina.testa-ricevuti { flex-direction: row; align-items: center; }
+  .tbl-ricevuti .c-da { grid-column: 1 / -1; order: 3; color: var(--cx-testo-2); font-size: .88rem; }
+  .tbl-ricevuti .c-da small { display: inline; }
+  .tbl-ricevuti .c-da small::before { content: " · "; }
+  .tbl-ricevuti .c-stato { text-align: right; }
+  .tbl-ricevuti .c-quando { order: 4; font-size: .82rem; color: var(--cx-testo-3); }
+  .tbl-ricevuti .c-quando small, .tbl-ricevuti .c-entro .ore { display: none; }
+  .tbl-ricevuti .c-entro { order: 5; justify-self: end; font-size: .82rem; }
+  .tbl-ricevuti .c-entro small { display: inline; font-size: inherit; color: inherit; }
+  .tbl-ricevuti .c-dopo { order: 6; }
+  .tbl-ricevuti .c-dopo.c-chiuso { order: 4; }
+  .tbl-casi tr.riga-urgente { box-shadow: inset 3px 0 0 var(--bs-danger); }
+  .tbl-casi tr.riga-nuova { box-shadow: inset 3px 0 0 var(--cx-corso); }
+}
+
+.pagina-stretta .disponibilita { margin-bottom: 1.75rem !important; }
+.pagina-stretta .disponibilita.spenta { background: color-mix(in srgb, var(--bs-warning-bg-subtle) 45%, var(--bs-white)); border-color: var(--bs-warning-border-subtle); }
+.pagina-stretta .disponibilita .card-body-ovic { padding: .8rem 1.1rem; }
+.pagina-stretta .disponibilita .form-switch { display: flex; align-items: center; gap: .6rem; padding-left: 0; }
+.pagina-stretta .disponibilita .form-switch .form-check-input { float: none; width: 42px; height: 24px; margin: 0; cursor: pointer; }
+.pagina-stretta .disponibilita .form-switch .form-check-input:checked { background-color: var(--bs-success); border-color: var(--bs-success); }
+.pagina-stretta .disponibilita .form-switch .form-check-input:focus { box-shadow: 0 0 0 3px var(--cx-teal-chiaro); border-color: var(--cx-teal); }
+.pagina-stretta .disponibilita .form-check-label { font-weight: 600; cursor: pointer; }
+.pagina-stretta .disponibilita form > .small.text-muted { flex: 1 1 18rem; font-size: .86rem; color: var(--cx-testo-2) !important; }
+.pagina-stretta .disponibilita details { font-size: .88rem; margin-top: .6rem !important; padding-top: .6rem; border-top: 1px solid var(--cx-riga); }
+.pagina-stretta .disponibilita details > summary { font-weight: 500; color: var(--cx-teal); cursor: pointer; }
+.pagina-stretta .disponibilita details .form-control { border-radius: 8px; min-height: 38px; }
+.pagina-stretta .disponibilita details p { font-size: .84rem; max-width: 46rem; }

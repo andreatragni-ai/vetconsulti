@@ -7,53 +7,63 @@ in_ritardo}] (ore e scadenza da consulti.regole), da_decidere (quanti INVIATA, �
 {% endcomment %}
 {% block title %}Casi ricevuti — VetWay Consulti{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3 barra-azioni-testata">
-  <h4 class="mb-0">Casi ricevuti</h4>
+{% comment %}
+Aspetto del redesign (mockup 5 approvato da Andre l'11/12/2026): colonna
+centrata, elenchi chiari (.tbl-casi.tbl-ricevuti) che su telefono diventano
+schede; filetto rosso sui casi urgenti e blu sui nuovi; «Decidi» pieno sui
+casi nuovi, «Referta» chiaro su quelli gia' presi in carico.
+{% endcomment %}
+<div class="pagina-stretta">
+<div class="testa-pagina testa-ricevuti">
+  <h1>Casi ricevuti</h1>
   {% if da_decidere %}<span class="pill-stato pill-stato--corso">{{ da_decidere }} {% if da_decidere == 1 %}nuovo{% else %}nuovi{% endif %}</span>{% endif %}
 </div>
 {% include "accounts/_disponibilita.html" %}
 
-<div class="ovic-card"><div class="card-header-ovic">Da lavorare</div><div class="table-responsive">
-<table class="tbl-risultati align-middle">
+<div class="dash-sezione"><h2>Da lavorare</h2>{% if aperti %}<span class="conta numero">{{ aperti|length }}</span>{% endif %}</div>
+<div class="scheda-elenco">
+<table class="tbl-casi tbl-ricevuti">
   <thead><tr><th>Paziente</th><th>Esame</th><th>Da</th><th>Stato</th><th>Inviato</th><th>Risposta entro</th><th></th></tr></thead>
   <tbody>
   {% for riga in aperti %}{% with r=riga.richiesta %}
     {% url 'referti:refertazione' r.pk as url_caso %}
-    <tr class="riga-cliccabile" onclick="window.location='{{ url_caso }}'">
-      <td>{% include "consulti/_cella_paziente.html" %}</td>
-      <td>{{ r.get_tipo_esame_display }}</td>
-      <td>{{ r.richiedente.user.get_full_name }}<br><span class="text-muted small">{{ r.intestatario.denominazione }}{% if not r.clinica_id %} (lib. prof.){% endif %}</span></td>
-      <td>{% with s=r.stato_consulente %}<span class="pill-stato{% if s.1 %} pill-stato--{{ s.1 }}{% endif %}">{{ s.0 }}</span>{% endwith %}
-        {% if r.con_riserva %}<br><span class="text-muted small" title="Presa in carico con riserva: hai chiesto integrazioni">con riserva</span>
-        {% elif r.inviata_incompleta %}<br><span class="text-muted small" title="Inviato senza tutte le proiezioni">esame incompleto</span>{% endif %}</td>
-      <td class="num-tab">da {{ riga.eta }}<br><span class="text-muted small">{{ r.inviata_il|date:"d/m H:i" }}</span></td>
-      <td class="num-tab{% if riga.in_ritardo %} caso-in-ritardo{% endif %}">{{ riga.ore_risposta }} h{% if r.urgenza %} <span class="small">(urgente)</span>{% endif %}<br><span class="small">{% if riga.in_ritardo %}scaduta il{% else %}entro il{% endif %} {{ riga.scadenza|date:"d/m H:i" }}</span></td>
-      <td class="td-kebab"><a class="btn-sel" href="{% url 'referti:refertazione' r.pk %}">{% if r.stato == 'INVIATA' %}Decidi{% else %}Referta{% endif %}</a></td>
+    <tr class="riga-cliccabile{% if r.urgenza %} riga-urgente{% elif r.stato == 'INVIATA' %} riga-nuova{% endif %}" onclick="window.location='{{ url_caso }}'">
+      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with tondo=1 %}</td>
+      <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
+      <td class="c-da">{{ r.richiedente.user.get_full_name }}<small>{{ r.intestatario.denominazione }}{% if not r.clinica_id %} (lib. prof.){% endif %}</small></td>
+      <td class="c-stato">{% with s=r.stato_consulente %}<span class="pill-stato{% if s.1 %} pill-stato--{{ s.1 }}{% endif %}">{{ s.0 }}</span>{% endwith %}
+        {% if r.con_riserva %}<small title="Presa in carico con riserva: hai chiesto integrazioni">con riserva</small>
+        {% elif r.inviata_incompleta %}<small title="Inviato senza tutte le proiezioni">esame incompleto</small>{% endif %}</td>
+      <td class="c-quando">da {{ riga.eta }}<small>{{ r.inviata_il|date:"d/m H:i" }}</small></td>
+      <td class="c-entro{% if riga.in_ritardo %} caso-in-ritardo{% endif %}"><span class="ore">{{ riga.ore_risposta }} h{% if r.urgenza %} (urgente){% endif %}</span><small>{% if riga.in_ritardo %}scaduta il{% else %}entro il{% endif %} {{ riga.scadenza|date:"d/m H:i" }}</small></td>
+      <td class="c-dopo"><a class="btn-secondario{% if r.stato == 'INVIATA' %} btn-azione{% endif %}" href="{{ url_caso }}">{% if r.stato == 'INVIATA' %}Decidi{% else %}Referta{% endif %}</a></td>
     </tr>
   {% endwith %}{% empty %}
-    <tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-inbox fs-3 d-block mb-2"></i>Nessun caso in attesa.</td></tr>
+    <tr><td colspan="7" class="vuoto"><i class="bi bi-inbox fs-3 d-block mb-2" aria-hidden="true"></i>Nessun caso in attesa.</td></tr>
   {% endfor %}
   </tbody>
 </table>
-</div></div>
+</div>
 
 {% if chiusi %}
-<div class="ovic-card"><div class="card-header-ovic">Chiusi di recente</div><div class="table-responsive">
-<table class="tbl-risultati align-middle">
+<div class="dash-sezione"><h2>Chiusi di recente</h2></div>
+<div class="scheda-elenco">
+<table class="tbl-casi tbl-ricevuti">
   <thead><tr><th>Paziente</th><th>Esame</th><th>Da</th><th>Stato</th><th>Chiuso</th></tr></thead>
   <tbody>
   {% for riga in chiusi %}{% with r=riga.richiesta %}
     {% url 'referti:refertazione' r.pk as url_caso %}
     <tr class="riga-cliccabile" onclick="window.location='{{ url_caso }}'">
-      <td>{% include "consulti/_cella_paziente.html" %}</td>
-      <td>{{ r.get_tipo_esame_display }}</td>
-      <td>{{ r.intestatario.denominazione }}</td>
-      <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span></td>
-      <td class="num-tab text-muted">{{ r.chiusa_il|date:"d/m/Y H:i" }}</td>
+      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with tondo=1 %}</td>
+      <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
+      <td class="c-da">{{ r.intestatario.denominazione }}</td>
+      <td class="c-stato"><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span></td>
+      <td class="c-dopo c-chiuso">{% if r.chiusa_il %}<span class="solo-scheda">Chiuso il </span>{{ r.chiusa_il|date:"d/m/Y H:i" }}{% endif %}</td>
     </tr>
   {% endwith %}{% endfor %}
   </tbody>
 </table>
-</div></div>
+</div>
 {% endif %}
+</div>
 {% endblock %}

@@ -126,6 +126,12 @@ Come lo usa il portale:
   dentro `.pagina-stretta`. Il profilo del consulente e' `.pagina-profilo`
   come quello di chi chiede, con le competenze una riga per esame
   (`.competenza`) e un solo «Salva profilo» (`.salva-profilo`).
+  Le schede centrate (accedi, «chi sei», password dimenticata, esiti, 400
+  e 500) non caricano `consulti.css`: il loro aspetto sta in
+  `static/consulti/css/accesso.css`, che `templates/auth_base.html` carica
+  dopo lo stile del pacchetto e che ridefinisce solo le classi `.auth-*`.
+  Iscrizione e cambio password sono `.pagina-profilo` (`.pagina-iscrizione`,
+  `.pagina-password`).
   La refertazione e' `.pagina-stretta.pagina-referta`: larga 1640 px (il
   visore ha bisogno di spazio), tre colonne in griglia da 1200 px; il
   visore, le azioni che si aprono (`.altre-azioni`) e la barra della firma

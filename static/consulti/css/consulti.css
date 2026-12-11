@@ -1871,3 +1871,26 @@ body:has(.pagina-referta) .consulti-footer-dentro { max-width: calc(1640px + 3re
   .salva-profilo .btn-nuova { flex: 1; min-height: 46px; justify-content: center; }
   .salva-profilo .nota { display: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Redesign, iscrizione e cambio password (mockup 8 approvato da Andre
+   l'11/12/2026). Le schede centrate (accedi, «chi sei», esiti) stanno in
+   accesso.css, perche' quelle pagine non caricano questo foglio.
+   ═══════════════════════════════════════════════════════════════════════ */
+.pagina-iscrizione .card-header-ovic > .bi { margin-right: .5rem; color: var(--cx-teal); }
+.pagina-iscrizione .pill-dopo { margin-left: auto; padding: .15rem .6rem; border-radius: 999px; background: var(--cx-riga); font-size: .78rem; font-weight: 600; color: var(--cx-testo-2); }
+.pagina-iscrizione .card-body-ovic > .row > [class*="col-"] > .mb-3:last-child { margin-bottom: 1rem !important; }
+.pagina-iscrizione .card-body-ovic > .row:last-child { margin-bottom: -1rem; }
+.pagina-iscrizione .card-body-ovic > p.small { font-size: .86rem; color: var(--cx-testo-2) !important; }
+.pagina-iscrizione .form-text, .pagina-password .form-text { font-size: .8rem; color: var(--cx-testo-3); }
+.pagina-iscrizione .form-check-input:checked { background-color: var(--cx-teal); border-color: var(--cx-teal); }
+.pagina-iscrizione .testa-pagina .sotto-testa a { color: var(--cx-teal); }
+.pagina-iscrizione .salva-profilo .btn-nuova { min-height: 46px; padding: 0 1.8rem; font-size: 1rem; }
+.pagina-stretta.pagina-password { max-width: 480px; }
+.scheda-piede.piede-dentro { margin: 1rem -1.1rem -1rem; }
+/* Il form di Django per il cambio password non mette .form-control sui campi. */
+.pagina-password input[type="password"], .pagina-password input[type="text"] {
+  display: block; width: 100%; min-height: 42px; padding: .5rem .7rem; font-size: .95rem;
+  border: 1px solid var(--ovic-bordo); border-radius: 8px; background: var(--bs-white); color: var(--ovic-testo);
+}
+.pagina-password input[type="password"]:focus, .pagina-password input[type="text"]:focus { outline: 0; border-color: var(--cx-teal); box-shadow: 0 0 0 3px var(--cx-teal-chiaro); }

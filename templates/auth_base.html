@@ -10,4 +10,14 @@ vetway-tokens.css: le variabili --ovic-* ci sono, le classi generiche no
 (solo .auth-* e le utility Bootstrap). I messages di Django compaiono da
 soli dentro .auth-box (blocco auth_messages del pacchetto).
 {% endcomment %}
+{% comment %}
+Redesign dell'11/12/2026 (mockup 8): fondo chiaro, marchio sopra la scheda,
+campi e pulsante piu' alti. Tutto in consulti/css/accesso.css, caricato DOPO
+lo <style> del pacchetto (che non si tocca). Niente che chieda la request:
+400 e 500 passano di qui senza context processor.
+{% endcomment %}
+{% load vetway_ui static %}
 {% block auth_title %}VetWay Consulti{% endblock %}
+{% block auth_extra_head %}<link href="{% vw_static 'consulti/css/accesso.css' %}" rel="stylesheet">{% endblock %}
+{% block auth_messages %}<a class="auth-marchio" href="/"><span class="simbolo"><img src="{% static 'vetway_ui/img/brand/vetway-simbolo-bianco-256.png' %}" alt=""></span>VetWay <span class="prodotto">Consulti</span></a>
+{{ block.super }}{% endblock %}

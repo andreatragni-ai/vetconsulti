@@ -596,3 +596,24 @@ def test_l_email_di_reimpostazione_dice_lo_username_gia_nell_oggetto(client, db)
                        'VetWay Consulti: reimposta la password di tandre']
     for m in mail.outbox:
         assert m.subject.rsplit(' ', 1)[-1] in m.body     # e anche nel testo, come prima
+
+
+# ── Redesign dell'11/12/2026 (mockup 8): accesso, iscrizione, password ──────
+
+@pytest.mark.django_db
+def test_accesso_e_iscrizione_hanno_l_aspetto_del_redesign(client):
+    from django.urls import reverse
+    accedi = client.get(reverse('accounts:accedi')).content.decode()
+    assert 'consulti/css/accesso.css' in accedi and 'class="auth-marchio"' in accedi
+    assert '<h2>Accedi</h2>' in accedi and 'Non hai un account?' in accedi
+    scelta = client.get(reverse('accounts:registrati')).content.decode()
+    assert scelta.count('class="scelta-tipo"') == 2
+    modulo = client.get(reverse('accounts:registrati_tipo', args=['clinica'])).content.decode()
+    assert 'pagina-stretta pagina-profilo pagina-iscrizione' in modulo
+    assert 'class="pill-dopo">puoi farlo dopo</span>' in modulo and 'blocco-form' not in modulo
+
+
+def test_la_pagina_500_ha_il_marchio_anche_senza_request():
+    from django.template.loader import render_to_string
+    pagina = render_to_string('500.html')
+    assert 'class="auth-marchio"' in pagina and 'consulti/css/accesso.css' in pagina

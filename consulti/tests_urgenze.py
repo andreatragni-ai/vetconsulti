@@ -124,6 +124,7 @@ def test_pagine_del_caso_dicono_urgente_senza_4_ore(client, mondo, urgente_invia
     client.force_login(mondo.ref.user)
     pagina = _t(client.get(reverse('referti:refertazione', args=[urgente_inviato.pk])))
     assert 'urgente</strong> · risposta attesa 48 h' in pagina and ' 4 h' not in pagina
+    assert 'class="segnale-urgenza pieno"' in pagina
     client.force_login(mondo.richiedente.user)
     entro = timezone.localtime(urgente_inviato.inviata_il + timedelta(hours=48))
     pagina = _t(client.get(reverse('consulti:dettaglio', args=[urgente_inviato.pk])))

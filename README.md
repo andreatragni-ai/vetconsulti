@@ -124,6 +124,10 @@ Come lo usa il portale:
   «Casi ricevuti» del consulente e' `.tbl-casi.tbl-ricevuti`; la striscia
   della disponibilita' (`accounts/_disponibilita.html`) cambia aspetto solo
   dentro `.pagina-stretta`, quindi nel profilo del consulente resta com'era.
+  La refertazione e' `.pagina-stretta.pagina-referta`: larga 1640 px (il
+  visore ha bisogno di spazio), tre colonne in griglia da 1200 px; il
+  visore, le azioni che si aprono (`.altre-azioni`) e la barra della firma
+  cambiano aspetto solo li' dentro.
   Le altre pagine hanno ancora riquadri e tabelle con la testata scura.
 - `templates/auth_base.html` e' l'host sopra `vetway_ui/auth_base.html`
   (login, scelta registrazione, reset password, esiti).

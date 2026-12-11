@@ -29,7 +29,7 @@ aperta carica il file (data-src -> src al primo clic): una clip da 200 MB
 non parte finche' non la si guarda.
 {% endcomment %}
 <div class="visore">
-  <div class="ovic-card"><div class="card-header-ovic">Allegati ({{ voci_visore|length }})</div><div class="card-body-ovic">
+  <div class="ovic-card"><div class="card-header-ovic">Allegati <span class="numero">{{ voci_visore|length }}</span></div><div class="card-body-ovic">
     {% if voci_visore %}
     <div class="visore-corpo">
     <div class="visore-scena">
@@ -41,6 +41,7 @@ non parte finche' non la si guarda.
         {% elif v.genere == 'immagine' %}
           <img {% if v.allegato.pk == iniziale.allegato.pk %}src{% else %}data-src{% endif %}="{{ url_file }}?inline=1" alt="{{ v.proiezione|default:v.allegato.get_categoria_display }}">
         {% elif v.genere == 'video' %}
+          <span class="visore-titolo">{{ v.proiezione|default:v.allegato.get_categoria_display }}</span>
           <video controls preload="metadata" playsinline {% if v.allegato.pk == iniziale.allegato.pk %}src{% else %}data-src{% endif %}="{{ url_file }}?inline=1"></video>
         {% else %}
           <div class="visore-altro"><i class="bi bi-file-earmark fs-2 d-block mb-2"></i>Questo formato non si apre nel browser.<br>

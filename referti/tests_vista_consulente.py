@@ -60,9 +60,9 @@ def test_gli_stati_del_consulente(consulente, mondo, caso_in_carico):
     elenco = _elenco(consulente)
     assert '>Integrazione richiesta</span>' in elenco and '>In lavorazione</span>' not in elenco
     pagina = _t(consulente.get(reverse('referti:refertazione', args=[caso_in_carico.pk])))
-    assert 'pill-stato--attesa ms-2">Integrazione richiesta</span>' in pagina
+    assert 'pill-stato--attesa">Integrazione richiesta</span>' in pagina
     pagina = _t(consulente.get(reverse('referti:refertazione', args=[nuovo.pk])))
-    assert 'pill-stato--corso ms-2">Nuovo</span>' in pagina
+    assert 'pill-stato--corso">Nuovo</span>' in pagina
 
 
 def test_la_pagina_ha_tre_colonne_dati_visore_consulto(consulente, caso_in_carico):
@@ -73,6 +73,21 @@ def test_la_pagina_ha_tre_colonne_dati_visore_consulto(consulente, caso_in_caric
     assert visore < consulto < dati
     # Il consulto e i messaggi a destra, il paziente e il quesito a sinistra.
     assert consulto < pagina.index('id="messaggi"') < dati < pagina.index('Paziente e quesito')
+
+
+def test_la_refertazione_ha_l_aspetto_del_redesign(consulente, mondo, caso_in_carico):
+    # Mockup 6 dell'11/12/2026: pagina larga, quesito in evidenza prima degli
+    # altri dati, editor con la barra della firma, declino fra le righe che
+    # si aprono.
+    pagina = _t(consulente.get(reverse('referti:refertazione', args=[caso_in_carico.pk])))
+    assert '<div class="pagina-stretta pagina-referta">' in pagina
+    assert 'class="torna-indietro"' in pagina and 'class="meta-referta"' in pagina
+    assert pagina.index('class="dato-quesito"') < pagina.index('class="griglia-dati"')
+    assert 'class="ovic-card scheda-editor"' in pagina and 'referto-barra' in pagina
+    assert '<details class="azioni-secondarie pericolo">' in pagina
+    nuovo = _inviato(mondo, 'Pallina')
+    pagina = _t(consulente.get(reverse('referti:refertazione', args=[nuovo.pk])))
+    assert 'class="btn-nuova btn-decisione"' in pagina
 
 
 def test_campi_del_consulto_eco(client, mondo):

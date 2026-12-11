@@ -1737,3 +1737,106 @@ body { background: var(--ovic-grigio); }
 .pagina-stretta .disponibilita details > summary { font-weight: 500; color: var(--cx-teal); cursor: pointer; }
 .pagina-stretta .disponibilita details .form-control { border-radius: 8px; min-height: 38px; }
 .pagina-stretta .disponibilita details p { font-size: .84rem; max-width: 46rem; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Redesign, pagina di refertazione (mockup 6 approvato da Andre
+   l'11/12/2026): .pagina-stretta.pagina-referta. Pagina larga: il visore ha
+   bisogno di spazio. Da 1200 px tre colonne (dati, visore, consulto e
+   messaggi), sotto si impilano visore, consulto, dati (TC3-08).
+   ═══════════════════════════════════════════════════════════════════════ */
+.pagina-stretta.pagina-referta { max-width: 1640px; }
+body:has(.pagina-referta) .consulti-barra-dentro,
+body:has(.pagina-referta) .consulti-footer-dentro { max-width: calc(1640px + 3rem); }
+.testa-referta { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .8rem; margin-bottom: .35rem; }
+.testa-referta .caso-titolo { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.2; }
+.testa-referta .codice-caso { font-size: .9rem; font-weight: 500; letter-spacing: 0; color: var(--cx-testo-3); }
+.segnale-urgenza.pieno { padding: .2rem .7rem; border-radius: 999px; background: var(--bs-danger-bg-subtle); font-weight: 700; }
+.meta-referta { display: flex; flex-wrap: wrap; gap: .15rem 1.1rem; margin-bottom: 1.1rem; font-size: .9rem; color: var(--cx-testo-2); }
+.meta-referta > span > .bi { margin-right: .35rem; color: var(--cx-testo-3); }
+.meta-referta strong { font-weight: 600; color: var(--ovic-testo); }
+
+.pagina-referta .vista-consulente { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 0; align-items: start; }
+.pagina-referta .vista-consulente > * { width: auto; max-width: none; padding: 0; margin: 0; min-width: 0; }
+@media (min-width: 1200px) { .pagina-referta .vista-consulente { grid-template-columns: 250px minmax(0, 1fr) 420px; } }
+.pagina-referta .ovic-card { margin-bottom: 1rem; }
+.pagina-referta .card-header-ovic .numero { margin-left: .45rem; font-weight: 500; font-size: .86rem; color: var(--cx-testo-3); }
+
+/* Dati del caso: il quesito per primo e in evidenza. */
+.dati-referta .chi-paziente { display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+.dati-referta .chi-paziente strong { display: block; font-size: 1.02rem; }
+.dati-referta .chi-paziente small { font-size: .84rem; color: var(--cx-testo-3); }
+.dati-referta .dato-quesito { margin-bottom: .9rem; padding: .6rem .75rem; border-radius: 8px; background: var(--cx-teal-chiaro); }
+.dati-referta .dato-quesito .dato { margin: 0; }
+.dati-referta .dato-quesito .dato-label { color: var(--cx-teal); font-weight: 600; }
+.dati-referta .dato-quesito .dato-valore { font-weight: 500; }
+.dati-referta .griglia-dati { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .8rem; }
+.dati-referta .dato:has(.dato-testo) { padding-top: .9rem; border-top: 1px solid var(--cx-riga); }
+
+/* Visore: scena scura, elenco senza riquadri, la scheda aperta in evidenza. */
+.pagina-referta .visore-corpo { gap: .9rem; }
+.pagina-referta .visore-scena { background: var(--bs-black); border: 0; border-radius: 8px; }
+.pagina-referta .visore-scena .visore-altro { color: var(--bs-white); }
+.pagina-referta .visore-scena .visore-altro a { color: var(--bs-white); }
+.visore-titolo { position: absolute; top: .6rem; left: .6rem; z-index: 3; max-width: calc(100% - 1.2rem); padding: .2rem .6rem; border-radius: 6px; background: rgba(0, 0, 0, .62); color: var(--bs-white); font-size: .8rem; font-weight: 500; pointer-events: none; }
+.pagina-referta .visore-freccia { width: 40px; height: 40px; }
+.pagina-referta .visore-conta { font-weight: 600; }
+.pagina-referta .visore-blocco { border: 0; padding: 0; background: none; margin-bottom: .7rem; }
+.pagina-referta .visore-gruppo { font-size: .7rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--cx-testo-3); margin-bottom: .2rem; }
+.pagina-referta .visore-gruppo .conta { display: none; }
+.pagina-referta .visore-schede { gap: .2rem; }
+.pagina-referta .visore-scheda { gap: .6rem; padding: .4rem .5rem; border-color: transparent; border-radius: 8px; background: none; font-size: .85rem; }
+.pagina-referta .visore-scheda:hover { background: var(--ovic-grigio); border-color: transparent; }
+.pagina-referta .visore-scheda:focus-visible { outline: 3px solid var(--cx-teal-chiaro); }
+.pagina-referta .visore-scheda .nome { font-weight: 600; }
+.pagina-referta .visore-scheda .tipo { font-size: .76rem; color: var(--cx-testo-3); }
+.pagina-referta .visore-scheda .miniatura { width: 44px; height: 34px; border-radius: 6px; background: var(--ovic-blu); color: var(--bs-white); font-size: 1rem; }
+.pagina-referta .visore-scheda .miniatura:has(.bi-file-earmark-pdf) { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
+.pagina-referta .visore-scheda.attiva { background: var(--cx-teal-chiaro); border-color: var(--cx-teal); color: var(--ovic-testo); }
+.pagina-referta .visore-scheda.attiva .tipo { color: var(--cx-testo-3); opacity: 1; }
+.pagina-referta .visore-scheda.attiva .miniatura { color: var(--bs-white); }
+.pagina-referta .visore-scheda.attiva .miniatura:has(.bi-file-earmark-pdf) { color: var(--bs-danger-text-emphasis); }
+.pagina-referta .visore-scheda.chiesta { border: 1px dashed var(--bs-warning-border-subtle); background: var(--bs-warning-bg-subtle); }
+.pagina-referta .visore-scheda.chiesta .miniatura { background: none; color: var(--bs-warning-text-emphasis); }
+.pagina-referta .visore-scheda.chiesta .tipo { color: var(--bs-warning-text-emphasis); }
+.pagina-referta .chiedi-proiezione { width: 100%; padding: .5rem; border: 1px dashed var(--ovic-bordo); border-radius: 8px; background: none; font-size: .86rem; font-weight: 600; color: var(--cx-teal); }
+.pagina-referta .chiedi-proiezione:hover { border-color: var(--cx-teal); }
+.pagina-referta .visore kbd { background: var(--ovic-grigio); color: var(--cx-testo-2); border: 1px solid var(--ovic-bordo); }
+.pagina-referta .visore-didascalia a { color: var(--cx-teal); font-weight: 500; text-decoration: none; }
+@media (max-width: 991.98px) { .pagina-referta .visore-scheda { border-color: var(--ovic-bordo); } }
+
+/* Decisione e azioni secondarie: righe che si aprono. */
+.pagina-referta .alert { border-radius: 8px; }
+.pagina-referta .btn-nuova.btn-decisione { width: 100%; min-height: 46px; justify-content: center; font-size: 1rem; }
+.pagina-referta .altre-azioni { margin-top: 1rem; border-top: 1px solid var(--cx-riga); }
+.pagina-referta .altre-azioni.sole { margin-top: 0; border-top: 0; padding-top: 0; padding-bottom: 0; }
+.pagina-referta .altre-azioni > details + details { border-top: 1px solid var(--cx-riga); }
+.pagina-referta .azioni-secondarie > summary { list-style: none; display: flex; align-items: center; gap: .6rem; padding: .7rem 0; font-size: .92rem; font-weight: 500; color: var(--ovic-testo); }
+.pagina-referta .azioni-secondarie > summary::-webkit-details-marker { display: none; }
+.pagina-referta .azioni-secondarie > summary > .bi { width: 1.1rem; text-align: center; color: var(--cx-testo-3); }
+.pagina-referta .azioni-secondarie > summary::after { content: "\F282"; font-family: "bootstrap-icons"; margin-left: auto; font-size: .8rem; color: var(--cx-testo-3); }
+.pagina-referta .azioni-secondarie[open] > summary::after { content: "\F286"; }
+.pagina-referta .azioni-secondarie > summary small { display: block; font-size: .8rem; font-weight: 400; color: var(--cx-testo-3); }
+.pagina-referta .azioni-secondarie.pericolo > summary, .pagina-referta .azioni-secondarie.pericolo > summary > .bi { color: var(--bs-danger-text-emphasis); }
+.pagina-referta .azioni-secondarie > summary + * { margin-top: 0; padding-bottom: .9rem; }
+.pagina-referta .frasi-rapide .btn { border-radius: 999px; font-weight: 500; font-size: .8rem; }
+.pagina-referta .form-label { font-size: .86rem; font-weight: 600; }
+.pagina-referta textarea.form-control { font-size: .93rem !important; padding: .55rem .7rem !important; }
+.pagina-referta .dettatura-pulsante { border-radius: 999px; font-weight: 500; }
+
+/* Editor: «Detta» accanto all'etichetta (da 768 px), barra della firma in
+   fondo al riquadro, che resta in vista mentre si scrive. */
+.pagina-referta .scheda-editor { overflow: visible; }
+.pagina-referta .scheda-editor > .card-header-ovic { border-radius: var(--cx-raggio) var(--cx-raggio) 0 0; }
+@media (min-width: 768px) {
+  .pagina-referta #form-referto .campo-dettatura { position: relative; }
+  .pagina-referta #form-referto .campo-dettatura .dettatura-barra { position: absolute; top: -.15rem; right: 0; }
+  .pagina-referta #form-referto .campo-dettatura .dettatura { margin-bottom: .9rem; }
+}
+.pagina-referta .referto-barra {
+  position: sticky; bottom: 0; z-index: 5; margin: .25rem -1.1rem -1rem; padding: .75rem 1.1rem;
+  background: var(--bs-white); border-top: 1px solid var(--cx-riga); border-radius: 0 0 var(--cx-raggio) var(--cx-raggio);
+}
+.pagina-referta .referto-barra #stato-salvataggio { order: -1; flex: 1 1 100%; }
+.pagina-referta .referto-barra #stato-salvataggio:empty { display: none; }
+.pagina-referta .referto-barra .btn-nuova { flex: 1; justify-content: center; }
+.pagina-referta .referto-barra .btn { min-height: 40px; display: inline-flex; align-items: center; }

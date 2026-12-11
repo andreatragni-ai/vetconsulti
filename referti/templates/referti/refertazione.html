@@ -16,16 +16,25 @@ sono rotte diverse: la firma passa dalla modale di conferma del pacchetto.
 {% endcomment %}
 {% block title %}{{ richiesta.titolo }} — {{ richiesta.lessico.documento }} — VetWay Consulti{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2 barra-azioni-testata">
-  <h4 class="caso-titolo">{{ richiesta.titolo }} <span class="codice-caso ms-1">{{ richiesta.codice }}</span>
-    {% with st=richiesta.stato_consulente %}<span class="pill-stato{% if st.1 %} pill-stato--{{ st.1 }}{% endif %} ms-2">{{ st.0 }}</span>{% endwith %}
-    {% if richiesta.urgenza %}<span class="badge bg-danger ms-1">urgenza</span>{% endif %}</h4>
-  <a class="btn-testata-ghost" href="{% url 'consulti:casi_ricevuti' %}"><i class="bi bi-arrow-left"></i> Casi ricevuti</a>
+{% comment %}
+Aspetto del redesign (mockup 6 approvato da Andre l'11/12/2026): pagina
+larga (.pagina-stretta.pagina-referta: il visore ha bisogno di spazio),
+riquadri chiari, quesito in evidenza, «Prendi in carico» grande e le altre
+decisioni in righe che si aprono, «Salva bozza» e «Firma» in fondo al
+riquadro del consulto.
+{% endcomment %}
+<div class="pagina-stretta pagina-referta">
+<a class="torna-indietro" href="{% url 'consulti:casi_ricevuti' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Casi ricevuti</a>
+<div class="testa-referta">
+  <h1 class="caso-titolo">{{ richiesta.titolo }}</h1>
+  <span class="codice-caso">{{ richiesta.codice }}</span>
+  {% with st=richiesta.stato_consulente %}<span class="pill-stato{% if st.1 %} pill-stato--{{ st.1 }}{% endif %}">{{ st.0 }}</span>{% endwith %}
+  {% if richiesta.urgenza %}<span class="segnale-urgenza pieno"><i class="bi bi-lightning-fill" aria-hidden="true"></i>Urgente</span>{% endif %}
 </div>
-<p class="ovic-meta mb-3">
-  Da <strong>{{ richiesta.richiedente.user.get_full_name }}</strong> ({{ richiesta.intestatario.denominazione }}{% if not richiesta.clinica_id %}, libero professionista{% endif %})
-  {% if richiesta.inviata_il %}· inviato il {{ richiesta.inviata_il|date:"d/m/Y H:i" }}{% endif %}
-  · {% if richiesta.urgenza %}<strong class="text-danger">urgente</strong> · {% endif %}risposta attesa {{ ore_risposta }} h{% if scadenza and richiesta.stato == 'INVIATA' or scadenza and richiesta.stato == 'PRESA_IN_CARICO' %}, entro il {{ scadenza|date:"d/m H:i" }}{% endif %}
+<p class="meta-referta">
+  <span><i class="bi bi-person" aria-hidden="true"></i>Da <strong>{{ richiesta.richiedente.user.get_full_name }}</strong> · {{ richiesta.intestatario.denominazione }}{% if not richiesta.clinica_id %} (libero professionista){% endif %}</span>
+  {% if richiesta.inviata_il %}<span><i class="bi bi-send" aria-hidden="true"></i>Inviato il {{ richiesta.inviata_il|date:"d/m/Y H:i" }}</span>{% endif %}
+  <span><i class="bi bi-clock" aria-hidden="true"></i>{% if richiesta.urgenza %}<strong class="text-danger">urgente</strong> · {% endif %}risposta attesa {{ ore_risposta }} h{% if scadenza and richiesta.stato == 'INVIATA' or scadenza and richiesta.stato == 'PRESA_IN_CARICO' %}, <strong>entro il {{ scadenza|date:"d/m H:i" }}</strong>{% endif %}</span>
 </p>
 
 {% comment %}TC3-08 (mockup approvato da Andre il 7/12/2026): da 1200 px tre
@@ -42,33 +51,34 @@ consulto e i messaggi. Sotto si impilano: visore, consulto, dati.{% endcomment %
     <div class="ovic-card"><div class="card-header-ovic">Decisione</div><div class="card-body-ovic">
       <p class="small mb-2">Guarda gli allegati e decidi: prendendolo in carico il caso diventa tuo e il richiedente lo vede sulla sua pagina.</p>
       {% include "referti/_esame_incompleto.html" %}
-      <form method="post" action="{% url 'consulti:prendi_in_carico' richiesta.pk %}" class="mb-3 barra-azioni-testata">{% csrf_token %}
-        <button type="submit" class="btn-nuova"><i class="bi bi-check2-circle me-1"></i>Prendi in carico</button>
+      <form method="post" action="{% url 'consulti:prendi_in_carico' richiesta.pk %}" class="barra-azioni-testata">{% csrf_token %}
+        <button type="submit" class="btn-nuova btn-decisione"><i class="bi bi-check2-circle me-1"></i>Prendi in carico</button>
       </form>
+      <div class="altre-azioni">
       <details class="azioni-secondarie" id="prendi-con-riserva"{% if richiesta.inviata_incompleta %} open{% endif %}>
-        <summary><i class="bi bi-exclamation-triangle me-1"></i>Prendi in carico con riserva (l'esame non basta cosi')</summary>
-        <p class="small text-muted mb-1">Il caso diventa tuo e il collega riceve per email cio' che gli chiedi; potra' caricarlo sul caso. I tempi di risposta continuano a correre.</p>
-        {% include "referti/_form_integrazione.html" with azione=url_prendi riserva=True campo_id="testo-riserva" etichetta="Prendi in carico con riserva" %}
+        <summary><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Prendi in carico con riserva<small>L'esame non basta cosi': chiedi un'integrazione</small></span></summary>
+        <div><p class="small text-muted mb-1">Il caso diventa tuo e il collega riceve per email cio' che gli chiedi; potra' caricarlo sul caso. I tempi di risposta continuano a correre.</p>
+        {% include "referti/_form_integrazione.html" with azione=url_prendi riserva=True campo_id="testo-riserva" etichetta="Prendi in carico con riserva" %}</div>
       </details>
-      <hr>
       {% comment %}Chiuso come la riserva: declinare e' l'azione meno
       frequente e non deve pesare piu' del prendere in carico (collaudo del
       14/11/2026).{% endcomment %}
-      <details class="azioni-secondarie">
-        <summary><i class="bi bi-arrow-return-left me-1"></i>Declina il caso</summary>
-        {% include "referti/_form_declina.html" %}
+      <details class="azioni-secondarie pericolo">
+        <summary><i class="bi bi-arrow-return-left" aria-hidden="true"></i><span>Declina il caso<small>Torna al richiedente con il tuo motivo</small></span></summary>
+        <div>{% include "referti/_form_declina.html" %}</div>
       </details>
+      </div>
     </div></div>
 
     {% elif richiesta.stato == 'PRESA_IN_CARICO' %}
     {# ── Editor del referto ───────────────────────────────────────── #}
-    <div class="ovic-card"><div class="card-header-ovic">{{ richiesta.lessico.titolo }}</div><div class="card-body-ovic">
+    <div class="ovic-card scheda-editor"><div class="card-header-ovic">{{ richiesta.lessico.titolo }}<span class="conta">bozza: il collega non la vede</span></div><div class="card-body-ovic">
       {% include "referti/_esame_incompleto.html" %}
       {% include "referti/_editor.html" with modo="firma" %}
     </div></div>
-    <div class="ovic-card"><div class="card-body-ovic">
+    <div class="ovic-card"><div class="card-body-ovic altre-azioni sole">
       <details class="azioni-secondarie">
-        <summary><i class="bi bi-slash-circle me-1"></i>{{ richiesta.lessico.non_si_puo }}</summary>
+        <summary><i class="bi bi-slash-circle" aria-hidden="true"></i><span>{{ richiesta.lessico.non_si_puo }}<small>Il caso si chiude e al collega non viene addebitato nulla</small></span></summary>
         <form method="post" action="{% url 'consulti:non_refertabile' richiesta.pk %}"
               data-conferma="Chiudere {{ richiesta.codice }} senza {{ richiesta.lessico.documento }}? Il richiedente riceve l'email con il motivo e non gli viene addebitato nulla.">{% csrf_token %}
           {% include "_campo_form.html" with campo=form_nr.voce %}
@@ -76,19 +86,18 @@ consulto e i messaggi. Sotto si impilano: visore, consulto, dati.{% endcomment %
           <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-slash-circle me-1"></i>{{ richiesta.lessico.chiudi_senza }}</button>
         </form>
       </details>
-      <hr>
-      <details class="azioni-secondarie">
-        <summary><i class="bi bi-arrow-return-left me-1"></i>Declina il caso</summary>
-        {% include "referti/_form_declina.html" %}
+      <details class="azioni-secondarie pericolo">
+        <summary><i class="bi bi-arrow-return-left" aria-hidden="true"></i><span>Declina il caso<small>Torna al richiedente con il tuo motivo</small></span></summary>
+        <div>{% include "referti/_form_declina.html" %}</div>
       </details>
     </div></div>
 
     {% elif richiesta.stato == 'REFERTATA' %}
     {# ── Referto firmato, versioni, rettifica ──────────────────────── #}
     {% if ultima %}{% include "referti/_referto_firmato.html" %}{% endif %}
-    <div class="ovic-card"><div class="card-header-ovic">Rettifica</div><div class="card-body-ovic">
+    <div class="ovic-card scheda-editor"><div class="card-body-ovic altre-azioni sole">
       <details class="azioni-secondarie"{% if rettifica_in_corso or form.motivo_rettifica.value %} open{% endif %}>
-        <summary><i class="bi bi-arrow-repeat me-1"></i>{% if rettifica_in_corso %}Rettifica in preparazione (non ancora emessa){% else %}Prepara una rettifica{% endif %}</summary>
+        <summary><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>{% if rettifica_in_corso %}Rettifica in preparazione (non ancora emessa){% else %}Prepara una rettifica{% endif %}<small>Correggi il testo e scrivi il motivo: esce come versione {{ referto.versione|add:1 }}</small></span></summary>
         <div>
           <p class="small text-muted">Correggi il testo e scrivi il motivo: la bozza si salva come prima della firma e il richiedente non la vede finche' non emetti la versione {{ referto.versione|add:1 }}. La prestazione non cambia.</p>
           {% include "referti/_editor.html" with modo="rettifica" %}
@@ -108,22 +117,26 @@ consulto e i messaggi. Sotto si impilano: visore, consulto, dati.{% endcomment %
   </div>
 
   <div class="col-xl-2 order-3 order-xl-1 colonna-dati">
-    <div class="ovic-card"><div class="card-header-ovic">Paziente e quesito</div><div class="card-body-ovic">
-      <div class="row">
-        <div class="col-6">{% include "_dato.html" with label="Paziente" val=richiesta.paziente %}</div>
-        <div class="col-6">{% include "_dato.html" with label="Proprietario" val=richiesta.paziente.cognome_proprietario %}</div>
-        <div class="col-6">{% include "_dato.html" with label="Sesso" val=richiesta.paziente.get_sesso_display %}</div>
-        <div class="col-6">{% if richiesta.paziente.data_nascita %}{% include "_dato.html" with label="Nato il" val=richiesta.paziente.data_nascita|date:"d/m/Y" %}{% else %}{% include "_dato.html" with label="Eta'" val=richiesta.paziente.eta_testo %}{% endif %}</div>
-        <div class="col-6">{% include "_dato.html" with label="Peso (kg)" val=richiesta.paziente.peso_kg %}</div>
-        {% if richiesta.motivo_esame %}<div class="col-6">{% include "_dato.html" with label="Motivo dell'esame" val=richiesta.motivo_esame %}</div>{% endif %}
+    <div class="ovic-card"><div class="card-header-ovic">Paziente e quesito</div><div class="card-body-ovic dati-referta">
+      {% with p=richiesta.paziente %}
+      <div class="chi-paziente"><span class="tondo-paziente" aria-hidden="true">{{ p.nome|default:richiesta.codice|first|upper }}</span>
+        <div><strong>{{ p.nome|default:richiesta.codice }}</strong><small>{{ p.get_specie_display }}{% if p.razza %}, {{ p.razza }}{% endif %}</small></div></div>
+      <div class="dato-quesito">{% include "_dato.html" with label="Quesito" val=richiesta.quesito multiline=True %}</div>
+      <div class="griglia-dati">
+        {% include "_dato.html" with label="Sesso" val=p.get_sesso_display %}
+        {% if p.data_nascita %}{% include "_dato.html" with label="Nato il" val=p.data_nascita|date:"d/m/Y" %}{% else %}{% include "_dato.html" with label="Eta'" val=p.eta_testo %}{% endif %}
+        {% include "_dato.html" with label="Peso (kg)" val=p.peso_kg %}
+        {% include "_dato.html" with label="Proprietario" val=p.cognome_proprietario %}
       </div>
-      {% include "_dato.html" with label="Quesito" val=richiesta.quesito multiline=True %}
+      {% endwith %}
+      {% if richiesta.motivo_esame %}{% include "_dato.html" with label="Motivo dell'esame" val=richiesta.motivo_esame %}{% endif %}
       {% include "_dato.html" with label="Anamnesi" val=richiesta.anamnesi multiline=True %}
       {% include "_dato.html" with label="Terapia in corso" val=richiesta.terapia multiline=True %}
     </div></div>
 
     {% include "consulti/_storico_paziente.html" %}
   </div>
+</div>
 </div>
 {% endblock %}
 

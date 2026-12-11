@@ -24,24 +24,24 @@ pagina nuova. «Scarica PDF» fa lo stesso con WeasyPrint (protocollo_pdf.html).
 </style>
 {% endblock %}
 {% block content %}
-<div class="protocollo">
-  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+<div class="pagina-stretta pagina-protocollo protocollo">
+  <div class="testa-pagina testa-protocollo">
     <div>
-      <h4 class="caso-titolo">Protocollo delle proiezioni eco</h4>
+      <h1>Protocollo delle proiezioni eco</h1>
       <p class="protocollo-sottotitolo mb-0">{{ obbligatorie }} proiezioni suggerite, nell'ordine in cui acquisirle; le altre si aggiungono se servono. Aiuta molto anche il PDF delle misure dell'ecografo.</p>
     </div>
-    <div class="protocollo-azioni d-flex gap-2 flex-wrap">
-      <button type="button" class="btn-nuova" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Stampa</button>
-      <a class="btn-testata-ghost" href="{% url 'eco:protocollo_pdf' %}"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Scarica PDF</a>
+    <div class="protocollo-azioni">
+      <button type="button" class="btn-secondario btn-azione" onclick="window.print()"><i class="bi bi-printer me-1" aria-hidden="true"></i>Stampa</button>
+      <a class="btn-secondario" href="{% url 'eco:protocollo_pdf' %}"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Scarica PDF</a>
     </div>
   </div>
-  <p class="protocollo-consiglio"><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>{{ consiglio }} Filmati di {{ frase_durata_clip }}; B-mode e color Doppler sono filmati separati.</p>
+  <p class="protocollo-consiglio"><i class="bi bi-lightbulb" aria-hidden="true"></i><span>{{ consiglio }} Filmati di {{ frase_durata_clip }}; B-mode e color Doppler sono filmati separati.</span></p>
 
   {% for g in gruppi %}
   <section class="ovic-card protocollo-finestra">
-    <div class="card-header-ovic">{{ g.etichetta }}</div>
+    <div class="card-header-ovic">{{ g.etichetta }}<span class="conta numero">{{ g.righe|length }} proiezion{{ g.righe|length|pluralize:"e,i" }}</span></div>
     <div class="card-body-ovic">
-      {% for r in g.righe %}{% include "eco/_protocollo_riga.html" %}{% endfor %}
+      {% for r in g.righe %}{% include "eco/_protocollo_riga.html" with con_pillola=1 %}{% endfor %}
     </div>
   </section>
   {% endfor %}
@@ -50,7 +50,7 @@ pagina nuova. «Scarica PDF» fa lo stesso con WeasyPrint (protocollo_pdf.html).
     <div class="card-header-ovic">Filmati liberi · facoltativi</div>
     <div class="card-body-ovic">
       <p class="protocollo-sottotitolo">Qualcosa che le righe sopra non coprono (un reperto, una finestra in piu'): al caricamento si scrive in breve cosa mostra.</p>
-      {% for r in liberi %}{% include "eco/_protocollo_riga.html" %}{% endfor %}
+      {% for r in liberi %}{% include "eco/_protocollo_riga.html" with con_pillola=1 %}{% endfor %}
     </div>
   </section>
   {% endif %}

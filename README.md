@@ -142,6 +142,11 @@ Come lo usa il portale:
   celle loro (`.c-persone`, `.c-sconto`, `.c-fattura`...); scheda e nuovo
   esperto sono anche `.pagina-profilo` (interruttori `.riga-leva`, righe
   `.competenza`); il listino ha i riquadri `.prezzi-listino`.
+  Le pagine minori: `.pagina-legale` (privacy e termini, colonna da
+  lettura), `.pagina-protocollo` (il protocollo eco a video: la stampa e
+  il PDF restano quelli di prima, la pillola «suggerita» arriva solo con
+  `con_pillola`), `.pagina-letta` (una versione firmata senza PDF) e
+  `.pagina-servizio` (404, 403, account senza profilo).
   La refertazione e' `.pagina-stretta.pagina-referta`: larga 1640 px (il
   visore ha bisogno di spazio), tre colonne in griglia da 1200 px; il
   visore, le azioni che si aprono (`.altre-azioni`) e la barra della firma

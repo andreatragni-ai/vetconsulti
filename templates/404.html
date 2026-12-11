@@ -8,14 +8,12 @@ debug di Django. Per collaudarla: DEBUG=False.
 {% endcomment %}
 {% block title %}Pagina non trovata — VetWay Consulti{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-7">
-  <div class="ovic-card"><div class="card-body-ovic text-center py-5">
-    <div class="display-6 mb-2"><i class="bi bi-compass"></i></div>
-    <h4>Questa pagina non c'e'</h4>
-    <p class="text-muted">Il link e' vecchio, oppure il caso e' stato archiviato. Puo' anche essere un caso di un collega: nel portale si vedono solo i propri.</p>
-    <div class="d-flex gap-2 justify-content-center flex-wrap mt-3">
-      {% if richiedente or refertatore %}<a class="btn-nuova" href="{% url 'consulti:mie_richieste' %}">I miei consulti</a>{% else %}<a class="btn-nuova" href="{% url 'accounts:home' %}">Torna all'inizio</a>{% endif %}
-    </div>
+<div class="pagina-stretta pagina-servizio">
+  <div class="ovic-card"><div class="card-body-ovic">
+    <div class="icona" aria-hidden="true"><i class="bi bi-compass"></i></div>
+    <h1>Questa pagina non c'e'</h1>
+    <p>Il link e' vecchio, oppure il caso e' stato archiviato. Puo' anche essere un caso di un collega: nel portale si vedono solo i propri.</p>
+    {% if richiedente or refertatore %}<a class="btn-secondario btn-azione" href="{% url 'consulti:mie_richieste' %}">I miei consulti</a>{% else %}<a class="btn-secondario btn-azione" href="{% url 'accounts:home' %}">Torna all'inizio</a>{% endif %}
   </div></div>
-</div></div>
+</div>
 {% endblock %}

@@ -534,6 +534,26 @@ def test_pagina_404_del_portale(client):
     assert 'Questa pagina non c\'e\'' in risp.content.decode()
 
 
+@pytest.mark.django_db
+def test_le_pagine_minori_hanno_l_aspetto_del_redesign(client, django_user_model):
+    """Mockup 11 (11/12/2026): privacy, termini, protocollo eco, 404, 403 e
+    «senza profilo» stanno nella colonna centrata del redesign."""
+    from django.template.loader import render_to_string
+    from django.urls import reverse
+    for nome in ('core:privacy', 'core:termini'):
+        html = client.get(reverse(nome)).content.decode()
+        assert 'pagina-stretta pagina-legale' in html and 'class="avviso-bozza"' in html
+        assert 'class="versione">Versione ' in html and 'alert-warning' not in html
+    html = client.get('/questa-pagina-non-esiste/').content.decode()
+    assert 'pagina-stretta pagina-servizio' in html and 'btn-secondario btn-azione' in html
+    assert 'pagina-servizio' in render_to_string('403.html', {'email_assistenza': 'a@esempio.it'})
+    client.force_login(django_user_model.objects.create_user('nessuno', password='x'))
+    html = client.get(reverse('accounts:home'), follow=True).content.decode()
+    assert 'pagina-servizio' in html and 'Il tuo account non ha ancora un profilo' in html
+    html = client.get(reverse('eco:protocollo')).content.decode()
+    assert 'pagina-stretta pagina-protocollo' in html and 'btn-testata-ghost' not in html
+
+
 def test_pagina_500_si_rende_senza_request():
     """django.views.defaults.server_error la rende SENZA request e senza
     context processor: se un giorno passasse a estendere base.html, il

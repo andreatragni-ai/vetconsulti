@@ -93,6 +93,18 @@ def test_il_profilo_non_chiede_piu_le_ore_ne_le_date(client, mondo):
     assert 'id="interruttore-disponibile"' in pagina and 'Programma un\'assenza' in pagina
 
 
+@pytest.mark.django_db
+def test_il_profilo_del_consulente_ha_l_aspetto_del_redesign(client, mondo):
+    # Mockup 7 dell'11/12/2026: colonna del profilo, una riga per competenza
+    # con «Referente» e il prezzo (vuoto = listino), un solo «Salva profilo».
+    client.force_login(mondo.ref.user)
+    pagina = _t(client.get(reverse('accounts:profilo_refertatore')))
+    assert '<div class="pagina-stretta pagina-profilo">' in pagina
+    assert pagina.count('<div class="competenza">') == 3 and 'placeholder="listino"' in pagina
+    assert pagina.count('Salva profilo') == 1 and 'class="salva-profilo"' in pagina
+    assert 'tbl-risultati' not in pagina
+
+
 # ── Disponibile e assenza programmata ────────────────────────────────────────
 
 @pytest.mark.django_db

@@ -1,52 +1,55 @@
 {% extends "base.html" %}
 {% block title %}Profilo esperto — VetWay Consulti{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3 barra-azioni-testata">
-  <h4 class="mb-0">Il mio profilo da esperto</h4>
-  <a class="btn-testata-ghost" href="{% url 'accounts:password_cambia' %}"><i class="bi bi-key"></i> Cambia password</a>
+{% comment %}
+Aspetto del redesign (mockup 7 approvato da Andre l'11/12/2026): una colonna
+stretta come il profilo di chi chiede, dati in griglia, una riga per
+competenza con l'interruttore «Referente» e il prezzo, un solo «Salva
+profilo» sotto i due riquadri (dati e competenze si salvano insieme).
+{% endcomment %}
+<div class="pagina-stretta pagina-profilo">
+<div class="testa-pagina">
+  <h1>Il mio profilo<span class="sotto-testa">Consulente{% if refertatore.specializzazione %} · {{ refertatore.specializzazione }}{% endif %}</span></h1>
+  <a class="btn-secondario" href="{% url 'accounts:password_cambia' %}"><i class="bi bi-key" aria-hidden="true"></i>Cambia password</a>
 </div>
 {% include "accounts/_disponibilita.html" with ref=refertatore %}
 <form method="post" enctype="multipart/form-data">{% csrf_token %}
-<div class="row">
-  <div class="col-lg-5">
-    <div class="ovic-card"><div class="card-header-ovic">Dati</div><div class="card-body-ovic">
-      {% for campo in form_p %}{% include "_campo_form.html" with campo=campo %}{% endfor %}
-      {% if refertatore.firma %}<div class="small text-muted mb-2">Firma attuale caricata.</div>{% endif %}
-      <div class="small">Fattura: {{ refertatore.get_soggetto_emittente_display }}</div>
-    </div></div>
-  </div>
-  <div class="col-lg-7">
-    <div class="ovic-card"><div class="card-header-ovic">Competenze</div><div class="card-body-ovic">
-      {{ formset.management_form }}
-      <div class="table-responsive">
-      <table class="tbl-risultati align-middle">
-        <thead><tr><th>Esame</th><th>Referente</th><th>Prezzo (imponibile)</th></tr></thead>
-        <tbody>
-        {% for f in formset %}
-          <tr>
-            <td>{{ f.id }}{{ f.tipo_esame }}<strong>{{ f.instance.get_tipo_esame_display }}</strong>
-              {% for e in f.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
-            <td>{{ f.referente }}</td>
-            <td>{{ f.prezzo_personalizzato }}{% for e in f.prezzo_personalizzato.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
+  <div class="ovic-card"><div class="card-header-ovic">Come ti vedono i colleghi</div><div class="card-body-ovic">
+    <div class="chi-sei">
+      <span class="tondo-paziente grande" aria-hidden="true">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</span>
+      <div><strong>{{ refertatore.nome_completo }}</strong><span>{{ refertatore.specializzazione }}{% if refertatore.ordine_provinciale %}{% if refertatore.specializzazione %} · {% endif %}Ordine di {{ refertatore.ordine_provinciale }}{% if refertatore.numero_iscrizione %} n. {{ refertatore.numero_iscrizione }}{% endif %}{% endif %}</span></div>
+    </div>
+    <div class="griglia-campi">{% for campo in form_p %}{% include "_campo_form.html" with campo=campo %}{% endfor %}</div>
+    {% if refertatore.firma %}<div class="firma-caricata"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Firma attuale caricata.</div>{% endif %}
+    <div class="nota-fattura"><i class="bi bi-receipt" aria-hidden="true"></i>Fattura: {{ refertatore.get_soggetto_emittente_display }}</div>
+  </div></div>
+
+  <div class="ovic-card"><div class="card-header-ovic">Competenze</div><div class="card-body-ovic">
+    <p class="aiuto-competenze">«Referente» = compari nell'elenco per quel tipo di esame. Prezzo vuoto = listino. I casi segnati «Urgente» ti arrivano in cima alla lista.</p>
+    {{ formset.management_form }}
+    <div class="competenze">
+    {% for f in formset %}
+      <div class="competenza">
+        <div class="esame">{{ f.id }}{{ f.tipo_esame }}{{ f.instance.get_tipo_esame_display }}
+          {% for e in f.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <label class="form-check form-switch mb-0">{{ f.referente }}<span class="form-check-label">Referente</span></label>
+        <div class="prezzo"><label class="visually-hidden" for="{{ f.prezzo_personalizzato.id_for_label }}">Prezzo (imponibile) — {{ f.instance.get_tipo_esame_display }}</label>{{ f.prezzo_personalizzato }}{% for e in f.prezzo_personalizzato.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
       </div>
-      <div class="form-text">Prezzo vuoto = listino. «Referente» = compari nell'elenco per quel tipo di esame. I casi segnati «Urgente» ti arrivano in cima alla lista.</div>
-    </div></div>
-    <button class="btn-nuova" type="submit"><i class="bi bi-save me-1"></i>Salva profilo</button>
-  </div>
-</div>
+    {% endfor %}
+    </div>
+  </div></div>
+  <div class="salva-profilo"><span class="nota">Salva insieme i dati e le competenze</span><button class="btn-nuova" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Salva profilo</button></div>
 </form>
-<div class="ovic-card mt-3"><div class="card-header-ovic">Chiedere consulti a tuo nome</div><div class="card-body-ovic small">
+
+<div class="ovic-card"><div class="card-header-ovic">Chiedere consulti a tuo nome</div><div class="card-body-ovic">
   {% if richiedente %}
     Sei anche richiedente ({{ richiedente.get_tipo_display|lower }}): <a href="{% url 'accounts:profilo_richiedente' %}">profilo richiedente</a>.
   {% else %}
-    <p class="mb-2">Puoi chiedere un consulto a un collega come libero professionista: la fattura sara' intestata a te{% if refertatore.dati_fatturazione %}, con i dati di fatturazione che hai gia' indicato{% endif %}.</p>
+    <p class="mb-3">Puoi chiedere un consulto a un collega come libero professionista: la fattura sara' intestata a te{% if refertatore.dati_fatturazione %}, con i dati di fatturazione che hai gia' indicato{% endif %}.</p>
     <form method="post" action="{% url 'accounts:refertatore_diventa_richiedente' %}">{% csrf_token %}
-      <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-person-plus me-1"></i>Attiva il profilo richiedente</button>
+      <button class="btn-secondario"><i class="bi bi-person-plus" aria-hidden="true"></i>Attiva il profilo richiedente</button>
     </form>
   {% endif %}
 </div></div>
+</div>
 {% endblock %}

@@ -263,6 +263,8 @@ class CompetenzaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _bootstrap(self)
+        # Prezzo vuoto = listino: lo dice il campo stesso (redesign, 11/12/2026).
+        self.fields['prezzo_personalizzato'].widget.attrs['placeholder'] = 'listino'
 
 
 def competenze_complete(refertatore):

@@ -123,7 +123,9 @@ Come lo usa il portale:
   in `.griglia-campi` e «Salva» in `.scheda-piede`.
   «Casi ricevuti» del consulente e' `.tbl-casi.tbl-ricevuti`; la striscia
   della disponibilita' (`accounts/_disponibilita.html`) cambia aspetto solo
-  dentro `.pagina-stretta`, quindi nel profilo del consulente resta com'era.
+  dentro `.pagina-stretta`. Il profilo del consulente e' `.pagina-profilo`
+  come quello di chi chiede, con le competenze una riga per esame
+  (`.competenza`) e un solo «Salva profilo» (`.salva-profilo`).
   La refertazione e' `.pagina-stretta.pagina-referta`: larga 1640 px (il
   visore ha bisogno di spazio), tre colonne in griglia da 1200 px; il
   visore, le azioni che si aprono (`.altre-azioni`) e la barra della firma

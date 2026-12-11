@@ -1697,8 +1697,7 @@ body { background: var(--ovic-grigio); }
 /* ═══════════════════════════════════════════════════════════════════════
    Redesign, «Casi ricevuti» del consulente (mockup 5 approvato da Andre
    l'11/12/2026): .tbl-casi.tbl-ricevuti e la striscia della disponibilita'
-   (accounts/_disponibilita.html: stesso markup anche nel profilo del
-   consulente, non ancora convertito, dove resta com'era).
+   (accounts/_disponibilita.html: la stessa nel profilo del consulente).
    ═══════════════════════════════════════════════════════════════════════ */
 .testa-pagina.testa-ricevuti { justify-content: flex-start; margin-bottom: 1.1rem; }
 .tbl-ricevuti td small { display: block; font-size: .82rem; color: var(--cx-testo-3); }
@@ -1840,3 +1839,35 @@ body:has(.pagina-referta) .consulti-footer-dentro { max-width: calc(1640px + 3re
 .pagina-referta .referto-barra #stato-salvataggio:empty { display: none; }
 .pagina-referta .referto-barra .btn-nuova { flex: 1; justify-content: center; }
 .pagina-referta .referto-barra .btn { min-height: 40px; display: inline-flex; align-items: center; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Redesign, profilo del consulente (mockup 7 approvato da Andre
+   l'11/12/2026): .pagina-profilo come il profilo di chi chiede, piu' le
+   competenze (una riga per esame) e il «Salva profilo» sotto i riquadri.
+   ═══════════════════════════════════════════════════════════════════════ */
+.pagina-profilo .griglia-campi > .mb-3:has([name$="messaggio"]) { grid-column: 1 / -1; }
+.pagina-profilo .form-control[type="file"] { padding: .4rem .5rem !important; font-size: .88rem !important; }
+.pagina-profilo .firma-caricata { margin-top: .6rem; font-size: .84rem; color: var(--bs-success-text-emphasis); }
+.pagina-profilo .nota-fattura { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--cx-riga); font-size: .9rem; color: var(--cx-testo-2); }
+.pagina-profilo .aiuto-competenze { margin-bottom: .3rem; font-size: .86rem; color: var(--cx-testo-2); }
+.competenza { display: grid; grid-template-columns: 1fr auto 170px; gap: .5rem 1.5rem; align-items: center; padding: .75rem 0; border-bottom: 1px solid var(--cx-riga); }
+.competenza:last-child { border-bottom: 0; padding-bottom: 0; }
+.competenza .esame { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.pagina-profilo .card-body-ovic > p { font-size: .92rem; color: var(--cx-testo-2); }
+.competenza:has(.form-check-input:not(:checked)) .esame { color: var(--cx-testo-2); }
+.competenza .form-switch { display: flex; align-items: center; gap: .6rem; padding-left: 0; font-size: .9rem; font-weight: 500; cursor: pointer; }
+.competenza .form-switch .form-check-input { float: none; width: 42px; height: 24px; margin: 0; cursor: pointer; }
+.competenza .form-switch .form-check-input:checked { background-color: var(--bs-success); border-color: var(--bs-success); }
+.competenza .form-switch .form-check-input:focus { box-shadow: 0 0 0 3px var(--cx-teal-chiaro); border-color: var(--cx-teal); }
+.competenza .prezzo { position: relative; }
+.competenza .prezzo::before { content: "€"; position: absolute; left: .7rem; top: 21px; transform: translateY(-50%); color: var(--cx-testo-3); }
+.competenza .prezzo .form-control { padding-left: 1.7rem !important; text-align: right; }
+.salva-profilo { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; margin: -.25rem 0 1.75rem; }
+.salva-profilo .nota { font-size: .84rem; color: var(--cx-testo-3); }
+.salva-profilo .btn-nuova { border: 0; min-height: 40px; padding: 0 1.3rem; }
+@media (max-width: 767.98px) {
+  .competenza { grid-template-columns: 1fr auto; }
+  .competenza .prezzo { grid-column: 1 / -1; }
+  .salva-profilo .btn-nuova { flex: 1; min-height: 46px; justify-content: center; }
+  .salva-profilo .nota { display: none; }
+}

@@ -147,3 +147,13 @@ def test_vecchi_declinati_e_annullati_stanno_in_tutti_i_casi_chiusi(loggato, mon
 def test_lo_staff_vede_i_casi_di_tutti(client, mondo, caso_inviato):
     client.force_login(mondo.staff)
     assert 'Fido' in _sezione(_dash(client), 'In attesa')
+
+
+def test_il_consulto_firmato_ha_un_riquadro_per_sezione_e_le_conclusioni_in_evidenza(client, mondo):
+    """Scelta C del mockup tc3_consulto_sezioni (11/12/2026)."""
+    r = _refertato(mondo, 'Sezioni')
+    client.force_login(mondo.richiedente.user)
+    pagina = client.get(reverse('consulti:dettaglio', args=[r.pk])).content.decode()
+    assert pagina.count('class="sezione-consulto"') == 2 and pagina.count('class="sezione-consulto chiave"') == 1
+    chiave = pagina.split('sezione-consulto chiave')[1].split('sezione-consulto"')[0]
+    assert 'Ritmo sinusale.' in chiave

@@ -13,9 +13,10 @@ Il PDF solo dove c'e' (lessico.con_pdf): il consulto eco si legge qui e basta.
     <div class="rettifica-nota"><i class="bi bi-arrow-repeat me-1"></i><strong>Rettifica</strong> del {{ ultima.firmato_il|date:"d/m/Y H:i" }}: sostituisce le versioni precedenti.<br>Motivo: {{ ultima.motivo_rettifica }}</div>
   {% endif %}
   {% with c=richiesta.lessico.caselle %}
-  {% include "_dato.html" with label=c.0 val=ultima.descrizione multiline=True %}
-  {% include "_dato.html" with label=c.1 val=ultima.conclusioni multiline=True %}
-  {% include "_dato.html" with label=c.2 val=ultima.raccomandazioni multiline=True %}
+  {# Un riquadro per sezione, le conclusioni in evidenza (mockup tc3_consulto_sezioni, scelta C, 11/12/2026). #}
+  <div class="sezione-consulto"><div class="sezione-consulto-titolo"><i class="bi bi-eye"></i>{{ c.0 }}</div><div class="sezione-consulto-testo">{{ ultima.descrizione|default:"–" }}</div></div>
+  <div class="sezione-consulto chiave"><div class="sezione-consulto-titolo"><i class="bi bi-clipboard2-pulse"></i>{{ c.1 }}</div><div class="sezione-consulto-testo">{{ ultima.conclusioni|default:"–" }}</div></div>
+  <div class="sezione-consulto"><div class="sezione-consulto-titolo"><i class="bi bi-prescription2"></i>{{ c.2 }}</div><div class="sezione-consulto-testo">{{ ultima.raccomandazioni|default:"–" }}</div></div>
   {% endwith %}
   {% for etichetta, valore in classificazione_ultima %}
     {% include "_dato.html" with label=etichetta val=valore %}

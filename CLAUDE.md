@@ -25,8 +25,7 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   codice di incasso finche' Andre non lo dice; il portale dice solo «si
   paga la richiesta del consulto», senza promettere quando.
 - **Redesign dell'interfaccia, fatto l'11/12/2026** (ramo
-  `claude/redesign-ui-98a6c7`, in `main` dallo stesso giorno; NON ancora
-  sullo staging: il deploy lo chiede Andre): una pagina
+  `claude/redesign-ui-98a6c7`, in `main` e sullo staging dallo stesso giorno): una pagina
   alla volta, ognuna con il suo mockup `static/mockup/redesign_NN_*.html`
   approvato da Andre. Fatte la cornice (barra unica, pie' di pagina, pillole
   di stato), «I miei casi», la pagina del caso, «Nuovo caso» (i quattro passi), casi chiusi e profilo di chi chiede, «Casi ricevuti», refertazione e profilo del consulente, accesso, iscrizione e password, tutta la Gestione e le pagine minori (privacy e termini, solo l'aspetto; protocollo eco; consulto letto; 404, 403, senza profilo): il redesign e' completo sul ramo. Tutto in `consulti.css` (variabili `--cx-*`):

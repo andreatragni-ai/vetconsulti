@@ -323,3 +323,27 @@ def test_prestazioni_del_mese_csv_e_stato(client, caso_in_carico, mondo):
     assert risp.url == f'{reverse("gestione:prestazioni")}?mese={mese}'     # mai un indirizzo dal form
     p.fatturazione.refresh_from_db()
     assert p.fatturazione.stato == 'FATTURATA' and p.fatturazione.numero_fattura == '12/2026'
+
+
+# ── Redesign dell'11/12/2026 (mockup 9): Gestione, i casi ──────────────────
+
+@pytest.mark.django_db
+def test_la_gestione_dei_casi_ha_l_aspetto_del_redesign(client, caso_in_carico, mondo):
+    client.force_login(mondo.staff)
+    fare = client.get(reverse('gestione:cruscotto')).content.decode()
+    # Le sezioni stanno sotto la barra, fuori dal contenuto, con la voce attiva.
+    assert fare.index('class="gestione-sezioni"') < fare.index('pagina-stretta pagina-gestione')
+    assert 'class="attiva" aria-current="page" href="%s"' % reverse('gestione:cruscotto') in fare
+    assert '<h1>Da fare</h1>' in fare and 'nav-tabs' not in fare
+    casi = client.get(reverse('gestione:casi')).content.decode()
+    assert 'tbl-casi tbl-gestione' in casi and 'class="segmenti"' in casi and 'tondo-paziente' in casi
+    caso = client.get(reverse('gestione:caso', args=[caso_in_carico.pk])).content.decode()
+    assert 'testa-caso-gestione' in caso and 'class="dato-quesito"' in caso
+    assert 'class="azioni-secondarie pericolo"' in caso
+
+
+@pytest.mark.django_db
+def test_le_sezioni_ci_sono_anche_sulle_pagine_non_ancora_convertite(client, mondo):
+    client.force_login(mondo.staff)
+    for nome in ('iscrizioni', 'iscritti', 'refertatori', 'listino', 'prestazioni'):
+        assert 'class="gestione-sezioni"' in client.get(reverse('gestione:' + nome)).content.decode(), nome

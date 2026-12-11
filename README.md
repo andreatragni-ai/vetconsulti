@@ -132,6 +132,12 @@ Come lo usa il portale:
   dopo lo stile del pacchetto e che ridefinisce solo le classi `.auth-*`.
   Iscrizione e cambio password sono `.pagina-profilo` (`.pagina-iscrizione`,
   `.pagina-password`).
+  La Gestione ha le sue sezioni in una seconda riga sotto la barra
+  (`gestione/_sezioni.html`, `.gestione-sezioni`): ogni pagina la mette nel
+  blocco `sotto_barra` di `templates/base.html`, non dentro `content`. Le
+  pagine dei casi («Da fare», «Casi», scheda del caso) sono
+  `.pagina-stretta.pagina-gestione` con gli elenchi `.tbl-casi.tbl-gestione`;
+  le azioni di emergenza riusano le righe che si aprono della refertazione.
   La refertazione e' `.pagina-stretta.pagina-referta`: larga 1640 px (il
   visore ha bisogno di spazio), tre colonne in griglia da 1200 px; il
   visore, le azioni che si aprono (`.altre-azioni`) e la barra della firma

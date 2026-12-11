@@ -1,17 +1,16 @@
 {% comment %}
-Le sezioni della Gestione, in testa a ogni pagina. Contesto: `sezione`
+Le sezioni della Gestione: una seconda riga sotto la barra (redesign, mockup 9
+approvato da Andre l'11/12/2026). Va nel blocco `sotto_barra` di base.html,
+non dentro `content`. Contesto: `sezione`
 (cruscotto | casi | iscrizioni | iscritti | refertatori | listino | prestazioni).
 Le voci si aggiungono qui quando la pagina esiste davvero.
 {% endcomment %}
-<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
-  <h4 class="mb-0">Gestione</h4>
-</div>
-<ul class="nav nav-tabs ovic-tabs mb-3">
-  <li class="nav-item"><a class="nav-link{% if sezione == 'cruscotto' %} active{% endif %}" href="{% url 'gestione:cruscotto' %}"><i class="bi bi-speedometer2 me-1"></i>Da fare</a></li>
-  <li class="nav-item"><a class="nav-link{% if sezione == 'casi' %} active{% endif %}" href="{% url 'gestione:casi' %}"><i class="bi bi-inbox me-1"></i>Casi</a></li>
-  <li class="nav-item"><a class="nav-link{% if sezione == 'iscrizioni' %} active{% endif %}" href="{% url 'gestione:iscrizioni' %}"><i class="bi bi-person-check me-1"></i>Iscrizioni</a></li>
-  <li class="nav-item"><a class="nav-link{% if sezione == 'iscritti' %} active{% endif %}" href="{% url 'gestione:iscritti' %}"><i class="bi bi-person-lines-fill me-1"></i>Iscritti</a></li>
-  <li class="nav-item"><a class="nav-link{% if sezione == 'refertatori' %} active{% endif %}" href="{% url 'gestione:refertatori' %}"><i class="bi bi-people me-1"></i>Esperti</a></li>
-  <li class="nav-item"><a class="nav-link{% if sezione == 'listino' %} active{% endif %}" href="{% url 'gestione:listino' %}"><i class="bi bi-currency-euro me-1"></i>Listino</a></li>
-  <li class="nav-item"><a class="nav-link{% if sezione == 'prestazioni' %} active{% endif %}" href="{% url 'gestione:prestazioni' %}"><i class="bi bi-receipt me-1"></i>Prestazioni</a></li>
-</ul>
+<nav class="gestione-sezioni" aria-label="Sezioni della Gestione"><div class="gestione-sezioni-dentro">
+  <a{% if sezione == 'cruscotto' %} class="attiva" aria-current="page"{% endif %} href="{% url 'gestione:cruscotto' %}"><i class="bi bi-speedometer2"></i>Da fare</a>
+  <a{% if sezione == 'casi' %} class="attiva" aria-current="page"{% endif %} href="{% url 'gestione:casi' %}"><i class="bi bi-inbox"></i>Casi</a>
+  <a{% if sezione == 'iscrizioni' %} class="attiva" aria-current="page"{% endif %} href="{% url 'gestione:iscrizioni' %}"><i class="bi bi-person-check"></i>Iscrizioni</a>
+  <a{% if sezione == 'iscritti' %} class="attiva" aria-current="page"{% endif %} href="{% url 'gestione:iscritti' %}"><i class="bi bi-person-lines-fill"></i>Iscritti</a>
+  <a{% if sezione == 'refertatori' %} class="attiva" aria-current="page"{% endif %} href="{% url 'gestione:refertatori' %}"><i class="bi bi-people"></i>Esperti</a>
+  <a{% if sezione == 'listino' %} class="attiva" aria-current="page"{% endif %} href="{% url 'gestione:listino' %}"><i class="bi bi-currency-euro"></i>Listino</a>
+  <a{% if sezione == 'prestazioni' %} class="attiva" aria-current="page"{% endif %} href="{% url 'gestione:prestazioni' %}"><i class="bi bi-receipt"></i>Prestazioni</a>
+</div></nav>

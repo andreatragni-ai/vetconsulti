@@ -228,7 +228,7 @@ def test_il_cruscotto_mostra_i_casi_fermi(client, caso_inviato, mondo):
     assert 'Nessuno li ha presi in carico' not in _t(client.get(reverse('gestione:cruscotto')))
     Richiesta.objects.filter(pk=caso_inviato.pk).update(inviata_il=timezone.now() - timedelta(hours=25))
     pagina = _t(client.get(reverse('gestione:cruscotto')))
-    assert 'Nessuno li ha presi in carico · 1' in pagina
+    assert 'Nessuno li ha presi in carico</h2><span class="conta numero">1</span>' in pagina
 
 
 @pytest.mark.django_db

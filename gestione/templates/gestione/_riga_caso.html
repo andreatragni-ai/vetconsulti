@@ -1,10 +1,10 @@
-{% comment %}Una riga dell'elenco casi della Gestione. Contesto: r (con scadenza e in_ritardo, gestione/casi.py).{% endcomment %}
+{% comment %}Una riga dell'elenco casi della Gestione (.tbl-casi.tbl-gestione). Contesto: r (con scadenza e in_ritardo, gestione/casi.py).{% endcomment %}
 {% url 'gestione:caso' r.pk as url_caso %}
-<tr class="riga-cliccabile" onclick="window.location='{{ url_caso }}'">
-  <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso %}</td>
-  <td>{{ r.get_tipo_esame_display }}</td>
-  <td>{{ r.intestatario.denominazione }}<br><span class="codice-caso">{{ r.richiedente.user.get_full_name }}</span></td>
-  <td>{% if r.refertatore %}{{ r.refertatore }}{% elif r.da_assegnare %}<span class="badge text-bg-warning">da assegnare</span>{% else %}—{% endif %}</td>
-  <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span></td>
-  <td class="num-tab">{% if r.scadenza %}<span class="{% if r.in_ritardo %}caso-in-ritardo{% else %}text-muted{% endif %}">{{ r.scadenza|date:"d/m H:i" }}{% if r.in_ritardo %} · in ritardo{% endif %}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+<tr class="riga-cliccabile{% if r.urgenza %} riga-urgente{% endif %}" onclick="window.location='{{ url_caso }}'">
+  <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso tondo=1 %}</td>
+  <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
+  <td class="c-chi">{{ r.intestatario.denominazione }}<small>{{ r.richiedente.user.get_full_name }}</small></td>
+  <td class="c-esperto">{% if r.refertatore %}{{ r.refertatore }}{% elif r.da_assegnare %}<span class="da-assegnare">da assegnare</span>{% else %}—{% endif %}</td>
+  <td class="c-stato"><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span></td>
+  <td class="c-entro{% if r.in_ritardo %} caso-in-ritardo{% endif %}">{% if r.scadenza %}{{ r.scadenza|date:"d/m H:i" }}{% if r.in_ritardo %}<small>in ritardo</small>{% endif %}{% else %}<span class="tenue">—</span>{% endif %}</td>
 </tr>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Iscrizioni — Gestione — VetWay Consulti{% endblock %}
+{% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-{% include "gestione/_sezioni.html" %}
 
 <div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-hourglass-split me-1"></i>Da approvare</div>
 {% if not cliniche_attesa and not liberi_attesa %}

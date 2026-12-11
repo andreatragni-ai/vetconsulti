@@ -1,96 +1,103 @@
 {% extends "base.html" %}
 {% block title %}Gestione — VetWay Consulti{% endblock %}
+{% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-{% include "gestione/_sezioni.html" %}
+{% comment %}
+Aspetto del redesign (mockup 9 approvato da Andre l'11/12/2026): ogni gruppo
+e' un titolo con il numero, una riga di spiegazione e l'elenco
+(.tbl-casi.tbl-gestione, che su telefono diventa schede); i gruppi di
+allarme hanno icona e numero in rosso; i riquadri piccoli stanno in fondo,
+a due a due.
+{% endcomment %}
+<div class="pagina-stretta pagina-gestione">
+<div class="testa-pagina testa-ricevuti"><h1>Da fare</h1></div>
 
 {% if not da_assegnare and not fermi and not in_ritardo and not urgenti and not declinati and not iscrizioni and not email_ko %}
-<div class="ovic-card"><div class="card-body-ovic text-center py-4">
-  <i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>
+<div class="ovic-card"><div class="card-body-ovic tutto-fatto">
+  <i class="bi bi-check2-circle" aria-hidden="true"></i>
   <strong>Niente da fare adesso.</strong>
-  <p class="text-muted mb-0 small">{{ n_aperti }} cas{{ n_aperti|pluralize:"o aperto,i aperti" }}, tutt{{ n_aperti|pluralize:"o,i" }} nei tempi. <a href="{% url 'gestione:casi' %}">Vedi i casi</a></p>
+  <p>{{ n_aperti }} cas{{ n_aperti|pluralize:"o aperto,i aperti" }}, tutt{{ n_aperti|pluralize:"o,i" }} nei tempi. <a href="{% url 'gestione:casi' %}">Vedi i casi</a></p>
 </div></div>
 {% endif %}
 
 {% if da_assegnare %}
-<div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-shuffle me-1"></i>Da assegnare · {{ da_assegnare|length }}</div>
-  <div class="card-body-ovic small text-muted pb-0">Casi con «Nessuna preferenza»: scegli il consulente. Gli arriva l'email come per un caso normale e il tempo di risposta parte da adesso.</div>
-  <div class="table-responsive"><table class="tbl-risultati align-middle">
-    <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Inviato</th><th>Affida a</th></tr></thead>
-    <tbody>{% for r in da_assegnare %}
-      <tr>
-        <td><a href="{% url 'gestione:caso' r.pk %}">{{ r.titolo }}</a><br><span class="codice-caso">{{ r.codice }}</span></td>
-        <td>{{ r.get_tipo_esame_display }}{% if r.urgenza %} <span class="text-danger small"><i class="bi bi-lightning-fill"></i>urgente</span>{% endif %}</td>
-        <td>{{ r.richiedente.user.get_full_name }}{% if r.clinica %}<br><span class="small text-muted">{{ r.clinica }}</span>{% endif %}</td>
-        <td>da {{ r.inviata_il|timesince }}</td>
-        <td>{% if r.esperti %}<form method="post" action="{% url 'gestione:sposta' r.pk %}" class="d-flex gap-2">{% csrf_token %}
-          <input type="hidden" name="torna" value="cruscotto">
-          <label class="visually-hidden" for="affida-{{ r.pk }}">Affida {{ r.codice }} a</label>
-          <select class="form-select form-select-sm" name="refertatore" id="affida-{{ r.pk }}" required>
-            {% for v in r.esperti %}<option value="{{ v.refertatore.pk }}"{% if v.assente %} disabled{% endif %}>{{ v.refertatore }} · {% if v.assente %}non disponibile{% elif v.tempo %}di solito {{ v.tempo }}{% else %}nuovo{% endif %}</option>{% endfor %}
-          </select>
-          <button class="btn-nuova btn-sm" type="submit">Affida</button>
-        </form>{% else %}<span class="text-muted small">Nessun consulente per questo esame</span>{% endif %}</td>
-      </tr>{% endfor %}
-    </tbody>
-  </table></div>
-</div>
+<div class="dash-sezione"><h2><i class="bi bi-shuffle"></i>Da assegnare</h2><span class="conta numero">{{ da_assegnare|length }}</span></div>
+<p class="spiega-sezione">Casi con «Nessuna preferenza»: scegli il consulente. Gli arriva l'email come per un caso normale e il tempo di risposta parte da adesso.</p>
+<div class="scheda-elenco"><table class="tbl-casi tbl-gestione">
+  <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Inviato</th><th>Affida a</th></tr></thead>
+  <tbody>{% for r in da_assegnare %}{% url 'gestione:caso' r.pk as url_caso %}
+    <tr{% if r.urgenza %} class="riga-urgente"{% endif %}>
+      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso tondo=1 %}</td>
+      <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
+      <td class="c-chi">{{ r.richiedente.user.get_full_name }}{% if r.clinica %}<small>{{ r.clinica }}</small>{% endif %}</td>
+      <td class="c-quando">da {{ r.inviata_il|timesince }}</td>
+      <td class="c-affida">{% if r.esperti %}<form method="post" action="{% url 'gestione:sposta' r.pk %}" class="affida">{% csrf_token %}
+        <input type="hidden" name="torna" value="cruscotto">
+        <label class="visually-hidden" for="affida-{{ r.pk }}">Affida {{ r.codice }} a</label>
+        <select class="form-select" name="refertatore" id="affida-{{ r.pk }}" required>
+          {% for v in r.esperti %}<option value="{{ v.refertatore.pk }}"{% if v.assente %} disabled{% endif %}>{{ v.refertatore }} · {% if v.assente %}non disponibile{% elif v.tempo %}di solito {{ v.tempo }}{% else %}nuovo{% endif %}</option>{% endfor %}
+        </select>
+        <button class="btn-secondario btn-azione" type="submit">Affida</button>
+      </form>{% else %}<span class="tenue">Nessun consulente per questo esame</span>{% endif %}</td>
+    </tr>{% endfor %}
+  </tbody>
+</table></div>
 {% endif %}
 
 {% if fermi %}
-<div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-hourglass-split me-1"></i>Nessuno li ha presi in carico · {{ fermi|length }}</div>
-  <div class="card-body-ovic small text-muted pb-0">Inviati da piu' di {{ ore_avviso }} ore e ancora fermi: affidali a un altro consulente dalla loro scheda. Per ognuno ti e' arrivata un'email.</div>
-  <div class="table-responsive"><table class="tbl-risultati align-middle">
-    <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Esperto</th><th>Stato</th><th>Scadenza</th></tr></thead>
-    <tbody>{% for r in fermi %}{% include "gestione/_riga_caso.html" %}{% endfor %}</tbody>
-  </table></div>
-</div>
+<div class="dash-sezione allarme"><h2><i class="bi bi-hourglass-split"></i>Nessuno li ha presi in carico</h2><span class="conta numero">{{ fermi|length }}</span></div>
+<p class="spiega-sezione">Inviati da piu' di {{ ore_avviso }} ore e ancora fermi: affidali a un altro consulente dalla loro scheda. Per ognuno ti e' arrivata un'email.</p>
+<div class="scheda-elenco"><table class="tbl-casi tbl-gestione">
+  <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Esperto</th><th>Stato</th><th>Risposta entro</th></tr></thead>
+  <tbody>{% for r in fermi %}{% include "gestione/_riga_caso.html" %}{% endfor %}</tbody>
+</table></div>
 {% endif %}
 
 {% if in_ritardo %}
-<div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-alarm me-1"></i>In ritardo · {{ in_ritardo|length }}</div>
-  <div class="card-body-ovic small text-muted pb-0">Oltre il tempo di risposta. Se l'esperto non risponde, affida il caso a un altro dalla sua scheda.</div>
-  <div class="table-responsive"><table class="tbl-risultati align-middle">
-    <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Esperto</th><th>Stato</th><th>Scadenza</th></tr></thead>
-    <tbody>{% for r in in_ritardo %}{% include "gestione/_riga_caso.html" %}{% endfor %}</tbody>
-  </table></div>
-</div>
+<div class="dash-sezione allarme"><h2><i class="bi bi-alarm"></i>In ritardo</h2><span class="conta numero">{{ in_ritardo|length }}</span></div>
+<p class="spiega-sezione">Oltre il tempo di risposta. Se l'esperto non risponde, affida il caso a un altro dalla sua scheda.</p>
+<div class="scheda-elenco"><table class="tbl-casi tbl-gestione">
+  <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Esperto</th><th>Stato</th><th>Risposta entro</th></tr></thead>
+  <tbody>{% for r in in_ritardo %}{% include "gestione/_riga_caso.html" %}{% endfor %}</tbody>
+</table></div>
 {% endif %}
 
 {% if urgenti %}
-<div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-lightning me-1"></i>Urgenti in corso · {{ urgenti|length }}</div>
-  <div class="table-responsive"><table class="tbl-risultati align-middle">
-    <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Esperto</th><th>Stato</th><th>Scadenza</th></tr></thead>
-    <tbody>{% for r in urgenti %}{% include "gestione/_riga_caso.html" %}{% endfor %}</tbody>
-  </table></div>
-</div>
+<div class="dash-sezione"><h2><i class="bi bi-lightning"></i>Urgenti in corso</h2><span class="conta numero">{{ urgenti|length }}</span></div>
+
+<div class="scheda-elenco"><table class="tbl-casi tbl-gestione">
+  <thead><tr><th>Paziente</th><th>Esame</th><th>Chi chiede</th><th>Esperto</th><th>Stato</th><th>Risposta entro</th></tr></thead>
+  <tbody>{% for r in urgenti %}{% include "gestione/_riga_caso.html" %}{% endfor %}</tbody>
+</table></div>
 {% endif %}
 
-<div class="row">
+<div class="riquadri-gestione">
   {% if iscrizioni %}
-  <div class="col-md-6"><div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-person-check me-1"></i>Iscrizioni da approvare</div><div class="card-body-ovic">
-    <p class="mb-2">{{ iscrizioni }} in attesa: finche' non le approvi possono preparare le richieste ma non inviarle.</p>
-    <a class="btn-nuova" href="{% url 'gestione:iscrizioni' %}">Approva</a>
-  </div></div></div>
+  <div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-person-check"></i>Iscrizioni da approvare<span class="conta numero">{{ iscrizioni }}</span></div><div class="card-body-ovic">
+    <p class="nota">{{ iscrizioni }} in attesa: finche' non le approvi possono preparare le richieste ma non inviarle.</p>
+    <a class="btn-secondario btn-azione" href="{% url 'gestione:iscrizioni' %}">Approva</a>
+  </div></div>
   {% endif %}
 
   {% if declinati %}
-  <div class="col-md-6"><div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-arrow-return-left me-1"></i>Declinati, fermi dal richiedente</div><div class="card-body-ovic">
-    <p class="small text-muted">Tocca a chi ha chiesto sceglierne un altro esperto. Se aspetta da troppo, puoi farlo tu dalla scheda.</p>
-    <ul class="mb-0">{% for r in declinati %}<li><a href="{% url 'gestione:caso' r.pk %}">{{ r.titolo }}</a> <span class="codice-caso">{{ r.codice }} · da {{ r.chiusa_il|timesince }}</span></li>{% endfor %}</ul>
-  </div></div></div>
+  <div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-arrow-return-left"></i>Declinati, fermi dal richiedente</div><div class="card-body-ovic">
+    <p class="nota">Tocca a chi ha chiesto sceglierne un altro esperto. Se aspetta da troppo, puoi farlo tu dalla scheda.</p>
+    <ul class="righe-gestione">{% for r in declinati %}<li><a href="{% url 'gestione:caso' r.pk %}">{{ r.titolo }}</a> <small class="codice-caso">{{ r.codice }} · da {{ r.chiusa_il|timesince }}</small></li>{% endfor %}</ul>
+  </div></div>
   {% endif %}
 
   {% if email_ko %}
-  <div class="col-md-6"><div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-envelope-exclamation me-1"></i>Email non partite · ultimi 7 giorni</div><div class="card-body-ovic">
-    <p class="small text-muted">Il portale e' andato avanti, ma il destinatario non sa niente: una telefonata risolve.</p>
-    <ul class="mb-0 small">{% for e in email_ko %}<li>{{ e.inviata_il|date:"d/m H:i" }} · {{ e.get_tipo_display }} → {{ e.destinatario|default:"(nessun indirizzo)" }}{% if e.richiesta %} · <a href="{% url 'gestione:caso' e.richiesta.pk %}">{{ e.richiesta.codice }}</a>{% endif %}</li>{% endfor %}</ul>
-  </div></div></div>
+  <div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-envelope-exclamation"></i>Email non partite · ultimi 7 giorni</div><div class="card-body-ovic">
+    <p class="nota">Il portale e' andato avanti, ma il destinatario non sa niente: una telefonata risolve.</p>
+    <ul class="righe-gestione">{% for e in email_ko %}<li><span>{{ e.get_tipo_display }} → {{ e.destinatario|default:"(nessun indirizzo)" }}{% if e.richiesta %} · <a href="{% url 'gestione:caso' e.richiesta.pk %}">{{ e.richiesta.codice }}</a>{% endif %}</span><small>{{ e.inviata_il|date:"d/m H:i" }}</small></li>{% endfor %}</ul>
+  </div></div>
   {% endif %}
 
   {% if assenti %}
-  <div class="col-md-6"><div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-calendar-x me-1"></i>Consulenti non disponibili oggi</div><div class="card-body-ovic">
-    <ul class="mb-0">{% for r in assenti %}<li>{{ r }}{% if r.rientro %} <span class="text-muted small">rientra il {{ r.rientro|date:"d/m" }}</span>{% elif r.rientro_mancato %} <span class="text-muted small">assenza finita, non ha riattivato</span>{% endif %}</li>{% endfor %}</ul>
-  </div></div></div>
+  <div class="ovic-card"><div class="card-header-ovic"><i class="bi bi-calendar-x"></i>Consulenti non disponibili oggi</div><div class="card-body-ovic">
+    <ul class="righe-gestione">{% for r in assenti %}<li><span>{{ r }}</span>{% if r.rientro %}<small>rientra il {{ r.rientro|date:"d/m" }}</small>{% elif r.rientro_mancato %}<small>assenza finita, non ha riattivato</small>{% endif %}</li>{% endfor %}</ul>
+  </div></div>
   {% endif %}
+</div>
 </div>
 {% endblock %}

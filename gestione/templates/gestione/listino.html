@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load humanize %}
 {% block title %}Listino — Gestione — VetWay Consulti{% endblock %}
+{% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-{% include "gestione/_sezioni.html" %}
 <p class="small text-muted">Prezzi imponibili, IVA esclusa. Un prezzo nuovo parte da una data e non tocca i consulti gia' fatti. Il prezzo personalizzato di un esperto si imposta nella sua scheda e vince sul listino.</p>
 
 <div class="row">

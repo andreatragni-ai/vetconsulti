@@ -1806,17 +1806,17 @@ body:has(.pagina-referta) .consulti-footer-dentro { max-width: calc(1640px + 3re
 /* Decisione e azioni secondarie: righe che si aprono. */
 .pagina-referta .alert { border-radius: 8px; }
 .pagina-referta .btn-nuova.btn-decisione { width: 100%; min-height: 46px; justify-content: center; font-size: 1rem; }
-.pagina-referta .altre-azioni { margin-top: 1rem; border-top: 1px solid var(--cx-riga); }
-.pagina-referta .altre-azioni.sole { margin-top: 0; border-top: 0; padding-top: 0; padding-bottom: 0; }
-.pagina-referta .altre-azioni > details + details { border-top: 1px solid var(--cx-riga); }
-.pagina-referta .azioni-secondarie > summary { list-style: none; display: flex; align-items: center; gap: .6rem; padding: .7rem 0; font-size: .92rem; font-weight: 500; color: var(--ovic-testo); }
-.pagina-referta .azioni-secondarie > summary::-webkit-details-marker { display: none; }
-.pagina-referta .azioni-secondarie > summary > .bi { width: 1.1rem; text-align: center; color: var(--cx-testo-3); }
-.pagina-referta .azioni-secondarie > summary::after { content: "\F282"; font-family: "bootstrap-icons"; margin-left: auto; font-size: .8rem; color: var(--cx-testo-3); }
-.pagina-referta .azioni-secondarie[open] > summary::after { content: "\F286"; }
-.pagina-referta .azioni-secondarie > summary small { display: block; font-size: .8rem; font-weight: 400; color: var(--cx-testo-3); }
-.pagina-referta .azioni-secondarie.pericolo > summary, .pagina-referta .azioni-secondarie.pericolo > summary > .bi { color: var(--bs-danger-text-emphasis); }
-.pagina-referta .azioni-secondarie > summary + * { margin-top: 0; padding-bottom: .9rem; }
+:is(.pagina-referta, .pagina-gestione) .altre-azioni { margin-top: 1rem; border-top: 1px solid var(--cx-riga); }
+:is(.pagina-referta, .pagina-gestione) .altre-azioni.sole { margin-top: 0; border-top: 0; padding-top: 0; padding-bottom: 0; }
+:is(.pagina-referta, .pagina-gestione) .altre-azioni > details + details { border-top: 1px solid var(--cx-riga); }
+:is(.pagina-referta, .pagina-gestione) .azioni-secondarie > summary { list-style: none; display: flex; align-items: center; gap: .6rem; padding: .7rem 0; font-size: .92rem; font-weight: 500; color: var(--ovic-testo); }
+:is(.pagina-referta, .pagina-gestione) .azioni-secondarie > summary::-webkit-details-marker { display: none; }
+:is(.pagina-referta, .pagina-gestione) .azioni-secondarie > summary > .bi { width: 1.1rem; text-align: center; color: var(--cx-testo-3); }
+:is(.pagina-referta, .pagina-gestione) .azioni-secondarie > summary::after { content: "\F282"; font-family: "bootstrap-icons"; margin-left: auto; font-size: .8rem; color: var(--cx-testo-3); }
+:is(.pagina-referta, .pagina-gestione) .azioni-secondarie[open] > summary::after { content: "\F286"; }
+:is(.pagina-referta, .pagina-gestione) .azioni-secondarie > summary small { display: block; font-size: .8rem; font-weight: 400; color: var(--cx-testo-3); }
+:is(.pagina-referta, .pagina-gestione) .azioni-secondarie.pericolo > summary, :is(.pagina-referta, .pagina-gestione) .azioni-secondarie.pericolo > summary > .bi { color: var(--bs-danger-text-emphasis); }
+:is(.pagina-referta, .pagina-gestione) .azioni-secondarie > summary + * { margin-top: 0; padding-bottom: .9rem; }
 .pagina-referta .frasi-rapide .btn { border-radius: 999px; font-weight: 500; font-size: .8rem; }
 .pagina-referta .form-label { font-size: .86rem; font-weight: 600; }
 .pagina-referta textarea.form-control { font-size: .93rem !important; padding: .55rem .7rem !important; }
@@ -1894,3 +1894,118 @@ body:has(.pagina-referta) .consulti-footer-dentro { max-width: calc(1640px + 3re
   border: 1px solid var(--ovic-bordo); border-radius: 8px; background: var(--bs-white); color: var(--ovic-testo);
 }
 .pagina-password input[type="password"]:focus, .pagina-password input[type="text"]:focus { outline: 0; border-color: var(--cx-teal); box-shadow: 0 0 0 3px var(--cx-teal-chiaro); }
+
+
+/* =============================================================
+   Redesign, Gestione: i casi (mockup 9 approvato da Andre l'11/12/2026).
+   .gestione-sezioni e' la seconda riga sotto la barra (blocco sotto_barra
+   di base.html); .pagina-gestione le pagine; .tbl-casi.tbl-gestione gli
+   elenchi. Le azioni di emergenza riusano le righe della refertazione.
+   ============================================================= */
+.gestione-sezioni { background: var(--bs-white); border-bottom: 1px solid var(--ovic-bordo); }
+.gestione-sezioni-dentro { display: flex; gap: .15rem; height: 46px; padding: 0 1.5rem; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
+.gestione-sezioni-dentro::-webkit-scrollbar { display: none; }
+body:has(.pagina-stretta) .gestione-sezioni-dentro { max-width: calc(var(--cx-larghezza) + 3rem); }
+.gestione-sezioni a {
+  display: inline-flex; align-items: center; gap: .4rem; padding: 0 .8rem; white-space: nowrap; text-decoration: none;
+  color: var(--cx-testo-2); font-size: .9rem; font-weight: 500; border-bottom: 2px solid transparent;
+}
+.gestione-sezioni a:first-child { padding-left: 0; }
+.gestione-sezioni a:hover { color: var(--ovic-blu); }
+.gestione-sezioni a.attiva { color: var(--ovic-blu); font-weight: 600; border-bottom-color: var(--cx-teal); }
+
+.pagina-gestione .dash-sezione { margin-bottom: .2rem; }
+.pagina-gestione .dash-sezione h2 { display: inline-flex; align-items: center; gap: .45rem; }
+.pagina-gestione .dash-sezione h2 .bi { color: var(--cx-teal); font-size: 1rem; }
+.pagina-gestione .dash-sezione.allarme h2 .bi { color: var(--bs-danger-text-emphasis); }
+.pagina-gestione .dash-sezione.allarme .conta.numero { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
+.pagina-gestione .dash-sezione + .scheda-elenco { margin-top: .7rem; }
+.spiega-sezione { max-width: 52rem; margin: 0 0 .7rem; font-size: .88rem; color: var(--cx-testo-2); }
+.pagina-gestione .scheda-elenco { margin-bottom: 2rem; }
+.tbl-gestione th { white-space: nowrap; }
+.tbl-gestione td small { display: block; font-size: .82rem; color: var(--cx-testo-3); }
+.tbl-gestione .c-entro, .tbl-gestione .c-quando { white-space: nowrap; color: var(--cx-testo-2); }
+.tbl-gestione .c-entro.caso-in-ritardo { color: var(--bs-danger-text-emphasis); font-weight: 600; }
+.tbl-gestione .c-entro.caso-in-ritardo small { color: inherit; font-weight: 500; }
+.tbl-gestione .c-affida { width: 1%; }
+.da-assegnare {
+  display: inline-block; padding: .1rem .6rem; border-radius: 999px; white-space: nowrap; font-size: .8rem; font-weight: 600;
+  background: var(--bs-warning-bg-subtle); border: 1px solid var(--bs-warning-border-subtle); color: var(--bs-warning-text-emphasis);
+}
+.pagina-gestione .affida { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.pagina-gestione .affida .form-select { width: 15rem; min-height: 38px; font-size: .9rem !important; }
+.pagina-gestione .affida .btn-secondario { min-height: 38px; }
+.pagina-gestione .tutto-fatto { text-align: center; padding: 2.5rem 1rem; }
+.pagina-gestione .tutto-fatto .bi { display: block; font-size: 2rem; color: var(--bs-success); margin-bottom: .4rem; }
+.pagina-gestione .tutto-fatto p { margin: .2rem 0 0; font-size: .9rem; color: var(--cx-testo-2); }
+.pagina-gestione .tutto-fatto a { color: var(--cx-teal); }
+.riquadri-gestione { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+.riquadri-gestione .ovic-card { margin-bottom: 0; }
+.pagina-gestione .card-header-ovic .conta.numero { background: var(--cx-riga); color: var(--cx-testo-2); border-radius: 999px; padding: 0 .55rem; font-weight: 600; font-size: .8rem; line-height: 1.5rem; }
+.pagina-gestione .card-header-ovic > .bi { margin-right: .45rem; color: var(--cx-teal); }
+.pagina-gestione .card-body-ovic > p.nota { margin: 0 0 .6rem; font-size: .86rem; color: var(--cx-testo-2); }
+.righe-gestione { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.righe-gestione li { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .45rem 0; border-top: 1px solid var(--cx-riga); }
+.righe-gestione li:first-child { border-top: 0; padding-top: 0; }
+.righe-gestione li:last-child { padding-bottom: 0; }
+.righe-gestione a { font-weight: 600; text-decoration: none; color: var(--ovic-testo); }
+.righe-gestione a:hover { color: var(--cx-teal); text-decoration: underline; }
+.righe-gestione small { font-size: .82rem; color: var(--cx-testo-3); white-space: nowrap; }
+
+.filtri-gestione { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.segmenti { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--cx-riga); }
+.segmenti a { padding: .35rem .9rem; border-radius: 7px; white-space: nowrap; text-decoration: none; font-size: .88rem; font-weight: 500; color: var(--cx-testo-2); }
+.segmenti a.attivo { background: var(--bs-white); color: var(--ovic-blu); font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--ovic-blu) 18%, transparent); }
+.filtri-gestione .cerca { position: relative; flex: 1; max-width: 22rem; }
+.filtri-gestione .cerca .bi { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: var(--cx-testo-3); }
+.filtri-gestione .cerca .form-control { min-height: 38px; padding-left: 2.1rem !important; font-size: .9rem !important; }
+
+.testa-pagina.testa-caso-gestione { margin-bottom: 1.25rem; }
+.testa-caso-gestione .chi { display: flex; align-items: center; gap: .9rem; min-width: 0; }
+.testa-caso-gestione h1 { font-size: 1.5rem; line-height: 1.2; }
+.testa-caso-gestione .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .25rem; font-size: .88rem; }
+.testa-caso-gestione .codice-caso { font-size: .88rem; color: var(--cx-testo-3); }
+.pagina-gestione .dati-referta .griglia-dati { gap: 0 1.5rem; }
+.pagina-gestione .dati-referta .dato-valore { overflow-wrap: anywhere; }
+.pagina-gestione .altre-azioni { margin-top: .4rem; }
+.pagina-gestione .azioni-secondarie > summary small { margin-top: .05rem; }
+.pagina-gestione .azioni-secondarie .form-label { font-size: .86rem; font-weight: 600; }
+.pagina-gestione .azioni-secondarie textarea.form-control { font-size: .93rem !important; padding: .55rem .7rem !important; }
+.pagina-gestione .azioni-secondarie .form-check { padding-top: .2rem; padding-bottom: .2rem; }
+.pagina-gestione .racconto { font-size: .88rem; }
+.pagina-gestione .racconto li { border-bottom-color: var(--cx-riga); padding: .45rem 0; }
+.pagina-gestione .racconto li:first-child { padding-top: 0; }
+.pagina-gestione .racconto li:last-child { padding-bottom: 0; }
+.pagina-gestione .racconto .quando { display: block; font-size: .8rem; color: var(--cx-testo-3); }
+.pagina-gestione .email-caso { font-size: .86rem; }
+.pagina-gestione .email-caso > div { padding: .3rem 0; }
+.pagina-gestione .tenue { color: var(--cx-testo-3); }
+
+@media (max-width: 767.98px) {
+  .gestione-sezioni-dentro { padding: 0 .9rem; }
+  .gestione-sezioni a { padding: 0 .7rem; }
+  .tbl-gestione .c-chi, .tbl-gestione .c-affida { grid-column: 1 / -1; }
+  .tbl-gestione .c-paziente { order: 1; }
+  .tbl-gestione .c-esame { order: 2; }
+  .tbl-gestione .c-stato, .tbl-gestione .c-quando { order: 3; justify-self: end; }
+  .tbl-gestione .c-quando { font-size: .82rem; }
+  .tbl-gestione .c-chi { order: 4; color: var(--cx-testo-2); font-size: .88rem; }
+  .tbl-gestione .c-chi small { display: inline; }
+  .tbl-gestione .c-chi small::before { content: " · "; }
+  .tbl-gestione .c-esperto { order: 5; font-size: .85rem; }
+  .tbl-gestione .c-esperto::before { content: "Esperto: "; color: var(--cx-testo-3); }
+  .tbl-gestione .c-entro { order: 6; justify-self: end; font-size: .82rem; }
+  .tbl-gestione .c-entro small { display: inline; font-size: inherit; }
+  .tbl-gestione .c-entro small::before { content: " · "; }
+  .tbl-gestione .c-affida { order: 7; width: auto; }
+  .pagina-gestione .affida { flex-wrap: wrap; }
+  .pagina-gestione .affida .form-select { flex: 1 1 100%; width: auto; min-height: 44px; }
+  .pagina-gestione .affida .btn-secondario { flex: 1; min-height: 44px; }
+  .riquadri-gestione { grid-template-columns: 1fr; }
+  .filtri-gestione { flex-direction: column; align-items: stretch; }
+  .filtri-gestione .cerca { max-width: none; }
+  .segmenti a { flex: 1; text-align: center; padding: .45rem .4rem; }
+  .testa-caso-gestione .btn-secondario { min-height: 44px; }
+  .pagina-gestione .dati-referta .griglia-dati { grid-template-columns: 1fr; }
+  .pagina-gestione .dati-referta .griglia-dati > div:empty { display: none; }
+}

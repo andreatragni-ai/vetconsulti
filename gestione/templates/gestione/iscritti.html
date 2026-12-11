@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Iscritti — Gestione — VetWay Consulti{% endblock %}
+{% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-{% include "gestione/_sezioni.html" %}
 
 <div class="ovic-card"><div class="card-header-ovic">Iscritti &middot; {{ righe|length }}</div>
   <div class="card-body-ovic small text-muted pb-0">Lo sconto vale da quando lo salvi, su tutti i consulenti e sui supplementi: i casi gia' firmati restano al prezzo di allora. Il motivo e' obbligatorio se lo sconto non e' zero e si legge in Prestazioni.</div>

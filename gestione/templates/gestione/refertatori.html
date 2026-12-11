@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Esperti — Gestione — VetWay Consulti{% endblock %}
+{% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-{% include "gestione/_sezioni.html" %}
 <div class="d-flex justify-content-end mb-2">
   <a class="btn-nuova" href="{% url 'gestione:refertatore_nuovo' %}"><i class="bi bi-person-plus me-1"></i>Aggiungi esperto</a>
 </div>

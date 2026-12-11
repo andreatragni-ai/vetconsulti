@@ -88,7 +88,11 @@ def test_i_dati_in_lettura_sono_testo_non_caselle(client, caso_in_carico, mondo)
     for utente, url in pagine:
         client.force_login(utente)
         pagina = client.get(url).content.decode()
-        assert 'campo-valore' not in pagina and 'class="dato-valore' in pagina, url
+        assert 'campo-valore' not in pagina, url
+        # Dal redesign il profilo non ha piu' dati in sola lettura: nome ed
+        # email stanno in testa al riquadro (.chi-sei), il resto sono campi.
+        if url != reverse('accounts:profilo_richiedente'):
+            assert 'class="dato-valore' in pagina, url
     client.force_login(mondo.ref.user)
     pagina = client.get(reverse('referti:refertazione', args=[caso_in_carico.pk])).content.decode()
     assert '<div class="dato-label">Proprietario</div>\n  <div class="dato-valore">Rossi</div>' in pagina

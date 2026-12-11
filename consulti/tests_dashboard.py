@@ -147,3 +147,17 @@ def test_vecchi_declinati_e_annullati_stanno_in_tutti_i_casi_chiusi(loggato, mon
 def test_lo_staff_vede_i_casi_di_tutti(client, mondo, caso_inviato):
     client.force_login(mondo.staff)
     assert 'Fido' in _sezione(_dash(client), 'In attesa')
+
+
+def test_casi_chiusi_e_profilo_hanno_l_aspetto_del_redesign(loggato, mondo):
+    """Mockup 4 (11/12/2026): casi chiusi con lo stesso elenco di «I miei
+    casi» e «← I miei casi» per tornare; profilo a riquadri in colonna, con
+    i campi in griglia e «Salva» nel piede di ogni riquadro."""
+    chiusi = loggato.get(reverse('consulti:mie_richieste') + '?chiusi=1').content.decode()
+    assert '<h1>Casi chiusi</h1>' in chiusi and '<table class="tbl-casi">' in chiusi
+    assert 'class="torna-indietro" href="' + reverse('consulti:mie_richieste') in chiusi
+    profilo = loggato.get(reverse('accounts:profilo_richiedente')).content.decode()
+    assert '<div class="pagina-stretta pagina-profilo">' in profilo
+    assert profilo.count('<div class="griglia-campi">') >= 2
+    for quale in ('richiedente', 'fatturazione'):
+        assert f'name="salva" value="{quale}"' in profilo

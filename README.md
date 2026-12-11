@@ -118,6 +118,9 @@ Come lo usa il portale:
   «Redesign, richiesta guidata» in fondo a `consulti.css` ridisegna `.passi`,
   `.scheda-scelta`, `.zona-carica`, `.riga-proiezione`, `.riepilogo-blocco` e
   `.percorso-barra` senza cambiarne il markup.
+  «Casi chiusi» riusa `.tbl-casi`; «Il mio profilo» di chi chiede
+  (`.pagina-profilo`) e' una colonna di riquadri, ognuno un form con i campi
+  in `.griglia-campi` e «Salva» in `.scheda-piede`.
   Le altre pagine hanno ancora riquadri e tabelle con la testata scura.
 - `templates/auth_base.html` e' l'host sopra `vetway_ui/auth_base.html`
   (login, scelta registrazione, reset password, esiti).

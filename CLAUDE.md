@@ -24,6 +24,14 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   il modello economico (quando si paga, chi incassa) e' da decidere. Niente
   codice di incasso finche' Andre non lo dice; il portale dice solo «si
   paga la richiesta del consulto», senza promettere quando.
+- **Redesign dell'interfaccia, iniziato l'11/12/2026** sul ramo
+  `claude/redesign-ui-98a6c7` (NON in `main`, non sullo staging): una pagina
+  alla volta, ognuna con il suo mockup `static/mockup/redesign_NN_*.html`
+  approvato da Andre. Fatte la cornice (barra unica, pie' di pagina, pillole
+  di stato) e «I miei casi»; le altre pagine hanno ancora l'aspetto vecchio
+  dentro la cornice nuova. Tutto in `consulti.css` (variabili `--cx-*`):
+  vetway-ui non si tocca finche' Andre non decide di portarlo su VetWay.
+  Come si converte una pagina: `README.md`, «Grafica».
 - Il catalogo delle proiezioni eco e' quello di Andre (11/09/2026): 31 righe,
   3 di base (campo `obbligatoria`, ma solo suggerite: dal 5/12/2026 non
   bloccano) + 22 facoltative + 6 filmati liberi, in `eco/catalogo/catalogo_eco.json` con le

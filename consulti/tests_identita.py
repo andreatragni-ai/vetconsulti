@@ -53,8 +53,24 @@ def test_pie_di_pagina_senza_la_tecnologia(client, mondo):
     solo il prodotto, la privacy e i termini."""
     client.force_login(mondo.richiedente.user)
     pagina = _t(client.get(reverse('consulti:mie_richieste')))
-    assert 'Django + PostgreSQL' not in pagina and 'Powered by <strong>VetWay Consulti</strong>' in pagina
-    assert reverse('core:privacy') in pagina and reverse('core:termini') in pagina
+    piede = pagina.split('<footer class="consulti-footer">')[1].split('</footer>')[0]
+    assert 'Django + PostgreSQL' not in pagina and 'Powered by' not in pagina
+    assert 'VetWay Consulti · Teleconsulto cardiologico veterinario' in piede
+    assert reverse('core:privacy') in piede and reverse('core:termini') in piede
+
+
+def test_barra_unica_con_marchio_voci_ed_esci(client, mondo):
+    """Redesign dell'11/12/2026: una barra sola al posto di fascia scura +
+    navbar. Dentro ci sono il marchio, le voci del menu (anche nel menu da
+    telefono) e «Esci», che resta un POST con il csrf."""
+    client.force_login(mondo.richiedente.user)
+    pagina = _t(client.get(reverse('consulti:mie_richieste')))
+    assert 'consulti-testata' not in pagina and pagina.count('<nav') == 1
+    barra = pagina.split('<nav class="consulti-barra"')[1].split('</nav>')[0]
+    assert 'class="marchio"' in barra and 'class="attiva" aria-current="page"' in barra
+    assert f'action="{reverse("accounts:esci")}"' in barra and 'csrfmiddlewaretoken' in barra and 'Esci' in barra
+    menu = pagina.split('id="navOffcanvas"')[1].split('{% endblock %}')[0]
+    assert 'I miei casi' in menu and 'Nuovo caso' in menu and 'Profilo' in menu
 
 
 # ── Dati in sola lettura come testo (collaudo dell'11/09/2026) ───────────────

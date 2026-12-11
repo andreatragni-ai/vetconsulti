@@ -6,30 +6,104 @@
    successo/pericolo/avviso, dalle variabili --bs-* di Bootstrap.
    ═══════════════════════════════════════════════════════════════════════ */
 
-/* ── Testata del portale (blocco header): simbolo + nome prodotto ── */
-.consulti-testata {
-  background: var(--ovic-blu);
-  padding: .55rem 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: .75rem;
+/* ── Tinte del portale (redesign dell'11/12/2026) ──
+   Ricavate dalle variabili del pacchetto, cosi' seguono il marchio: nessun
+   colore scritto a mano. --cx-teal e' il teal che regge il testo bianco. */
+:root {
+  --cx-teal:         var(--ovic-oro-dark);
+  --cx-teal-chiaro:  color-mix(in srgb, var(--ovic-oro) 14%, var(--bs-white));
+  --cx-riga:         color-mix(in srgb, var(--ovic-bordo) 55%, var(--bs-white));
+  --cx-testo-2:      color-mix(in srgb, var(--ovic-testo) 72%, var(--bs-white));
+  --cx-testo-3:      color-mix(in srgb, var(--ovic-testo) 58%, var(--bs-white));
+  --cx-corso:        var(--ovic-link);
+  --cx-corso-chiaro: color-mix(in srgb, var(--ovic-link) 11%, var(--bs-white));
+  --cx-raggio:       10px;
+  --cx-larghezza:    1120px;
 }
-.consulti-testata img { height: 28px; width: auto; }
-.consulti-testata .prodotto {
-  color: #fff;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-decoration: none;
+
+/* ── Barra unica del portale (blocco navbar di templates/base.html):
+   marchio, voci, utente. Sostituisce la fascia scura + la navbar del
+   pacchetto. ── */
+.consulti-barra { background: var(--bs-white); border-bottom: 1px solid var(--ovic-bordo); }
+.consulti-barra-dentro {
+  height: 60px; padding: 0 1.5rem; margin: 0 auto;
+  display: flex; align-items: center; gap: 2rem;
 }
-.consulti-testata .prodotto span { color: var(--ovic-oro-lt); }
-.consulti-testata .sottotitolo {
-  color: rgba(255, 255, 255, .6);
-  font-size: .78rem;
-  margin-left: auto;
+.consulti-barra .marchio {
+  display: flex; align-items: center; gap: .6rem; white-space: nowrap;
+  color: var(--ovic-blu); font-weight: 700; font-size: 1.05rem; text-decoration: none;
+}
+.consulti-barra .marchio .simbolo {
+  width: 34px; height: 34px; border-radius: 9px; background: var(--ovic-blu);
+  display: grid; place-items: center; flex: none;
+}
+.consulti-barra .marchio .simbolo img { width: 22px; height: 22px; object-fit: contain; }
+.consulti-barra .marchio .prodotto { color: var(--cx-teal); font-weight: 600; }
+.consulti-barra .voci { gap: .25rem; align-self: stretch; }
+.consulti-barra .voci a {
+  display: inline-flex; align-items: center; gap: .45rem; padding: 0 .85rem; white-space: nowrap;
+  color: var(--cx-testo-2); text-decoration: none; font-weight: 500; font-size: .95rem;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.consulti-barra .voci a:hover { color: var(--ovic-blu); }
+.consulti-barra .voci a.attiva { color: var(--ovic-blu); font-weight: 600; border-bottom-color: var(--cx-teal); }
+.consulti-barra .utente { margin-left: auto; display: flex; align-items: center; gap: 1rem; font-size: .9rem; }
+.consulti-barra .utente form { margin: 0; display: flex; }
+.consulti-barra .chi { display: inline-flex; align-items: center; gap: .5rem; color: var(--ovic-testo); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.consulti-barra .iniziali {
+  width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--cx-teal-chiaro); color: var(--cx-teal); font-size: .75rem; font-weight: 700;
+}
+.consulti-barra .esci {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 40px;
+  background: none; border: 0; padding: 0; font: inherit; color: var(--cx-testo-2); cursor: pointer;
+}
+.consulti-barra .esci:hover { color: var(--ovic-blu); }
+.consulti-barra .apri-menu {
+  width: 42px; height: 42px; display: inline-grid; place-items: center; font-size: 1.3rem;
+  border: 1px solid var(--ovic-bordo); border-radius: 8px; background: var(--bs-white); color: var(--ovic-blu);
+}
+.consulti-menu .offcanvas-header { border-bottom: 1px solid var(--ovic-bordo); color: var(--ovic-blu); }
+.consulti-menu .offcanvas-title { font-size: 1.05rem; font-weight: 700; }
+.consulti-menu .list-group-item i.bi { margin-right: .5rem; }
+@media (max-width: 991.98px) {
+  .consulti-barra-dentro { gap: 1rem; padding: 0 1rem; }
+  .consulti-barra .voci a { padding: 0 .55rem; font-size: .9rem; }
 }
 @media (max-width: 767.98px) {
-  .consulti-testata { padding: .45rem .75rem; }
-  .consulti-testata .sottotitolo { display: none; }
+  .consulti-barra-dentro { height: 54px; padding: 0 .9rem; gap: .75rem; }
+  .consulti-barra .utente { gap: .75rem; }
+  .consulti-barra .esci { font-size: 1.15rem; min-width: 40px; justify-content: center; }
+}
+
+/* ── Pagina a larghezza di lettura: il contenuto sta in una colonna centrata
+   e barra e pie' di pagina si allineano da soli. Le pagine che hanno bisogno
+   di tutto lo schermo (refertazione) non la usano. ── */
+.pagina-stretta { max-width: var(--cx-larghezza); margin: 0 auto; padding: .5rem 0 1.5rem; }
+body:has(.pagina-stretta) .consulti-barra-dentro,
+body:has(.pagina-stretta) .consulti-footer-dentro { max-width: calc(var(--cx-larghezza) + 3rem); }
+.testa-pagina { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+.testa-pagina h1 { margin: 0; font-size: 1.65rem; font-weight: 600; letter-spacing: -.01em; color: var(--ovic-testo); }
+.btn-principale {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 46px; padding: 0 1.35rem;
+  background: var(--ovic-blu); color: var(--bs-white); border: 0; border-radius: 8px;
+  font-weight: 600; font-size: 1rem; white-space: nowrap; text-decoration: none;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ovic-blu-dark) 25%, transparent);
+}
+.btn-principale:hover { background: var(--ovic-blu-dark); color: var(--bs-white); }
+.btn-principale.disabled { opacity: .5; pointer-events: none; }
+.btn-secondario {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 36px; padding: 0 .9rem;
+  border: 1px solid var(--ovic-bordo); border-radius: 8px; background: var(--bs-white);
+  color: var(--ovic-blu); font-weight: 600; font-size: .88rem; white-space: nowrap; text-decoration: none;
+}
+.btn-secondario:hover { border-color: var(--ovic-blu); color: var(--ovic-blu); }
+.btn-secondario.btn-azione { background: var(--cx-teal); border-color: var(--cx-teal); color: var(--bs-white); }
+.btn-secondario.btn-azione:hover { background: var(--ovic-blu); border-color: var(--ovic-blu); color: var(--bs-white); }
+@media (max-width: 767.98px) {
+  .testa-pagina { flex-direction: column; align-items: stretch; margin-bottom: 1.25rem; }
+  .testa-pagina h1 { font-size: 1.4rem; }
+  .btn-principale { min-height: 52px; }
 }
 
 /* ── Avviso sopra la testata (blocco avvisi): "completa i dati di fatturazione" ── */
@@ -44,8 +118,23 @@
 }
 .consulti-avviso a { color: inherit; font-weight: 700; }
 
-/* ── Stato della richiesta: .pill-stato del pacchetto (dalla 0.2.0) con il
-   tono scelto da Richiesta.tono_stato; qui non serve piu' nulla. ── */
+/* ── Stato della richiesta: .pill-stato del pacchetto con il tono scelto da
+   Richiesta.tono_stato. Nel portale (redesign dell'11/12/2026) la pillola non
+   ha bordo e porta un pallino del colore del testo; «in corso» prende
+   l'azzurro del marchio al posto del blu di Bootstrap. ── */
+.pill-stato {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-size: .8rem; padding: .22rem .7rem .22rem .6rem; border-radius: 999px; border: 0;
+  background: var(--cx-riga); color: var(--cx-testo-2);
+}
+.pill-stato::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.pill-stato--corso { background: var(--cx-corso-chiaro); color: var(--cx-corso); }
+/* I toni vanno ridetti qui: la regola base sopra viene dopo quelle del
+   pacchetto e a parita' di peso le coprirebbe tutte di grigio. */
+.pill-stato--ok     { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.pill-stato--attesa { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.pill-stato--chiusa { background: var(--cx-riga); color: var(--cx-testo-2); }
+.pill-stato--errore { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
 
 /* ── Form lunghi a blocchi (registrazione): titolo di blocco = .sezione-sottotitolo del pacchetto ── */
 .blocco-form { margin-top: 1.1rem; }
@@ -769,11 +858,18 @@ a.riferimento:hover, a.riferimento:focus-visible { outline: 3px solid var(--ovic
   color: var(--bs-warning-text-emphasis);
 }
 
-/* Pie' di pagina del portale: markup come quello del pacchetto, senza la riga
-   sulla tecnologia (vedi templates/base.html). */
-.consulti-footer a { color: var(--bs-white); opacity: .75; }
-.consulti-footer a:hover { opacity: 1; }
-.consulti-footer strong { color: var(--bs-white); opacity: .85; }
+/* Pie' di pagina del portale (templates/base.html): chiaro e discreto. */
+/* Sotto il pie' di pagina, nelle pagine corte, lo stesso grigio del fondo: niente fascia bianca. */
+body { background: var(--ovic-grigio); }
+.consulti-footer { border-top: 1px solid var(--ovic-bordo); background: var(--ovic-grigio); color: var(--cx-testo-3); font-size: .82rem; }
+.consulti-footer-dentro { margin: 0 auto; padding: 1rem 1.5rem; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.consulti-footer a { color: var(--cx-testo-2); text-decoration: none; }
+.consulti-footer a:hover { text-decoration: underline; }
+.consulti-footer a.primo { margin-left: auto; }
+@media (max-width: 767.98px) {
+  .consulti-footer-dentro { padding: 1rem .9rem; }
+  .consulti-footer a.primo { margin-left: 0; }
+}
 
 /* ── Elenco filtrato (razza nel passo 1): combobox con listbox sotto il campo.
    Generico, candidato per vetway-ui 0.3.0 (static/consulti/js/elenco_filtrato.js). ── */
@@ -1128,16 +1224,71 @@ a.riferimento:hover, a.riferimento:focus-visible { outline: 3px solid var(--ovic
 .file-caricato.con-pagina { align-items: center; }
 .file-caricato .pagina-1 { width: 92px; height: auto; flex: none; border: 1px solid var(--bs-border-color); border-radius: 4px; background: var(--bs-white); }
 
-/* ── I miei casi (TC3-04): «Nuovo caso» grande, due liste, «Nuovo» sulle risposte non lette ── */
-.nuovo-caso-grande { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 64px; font-size: 1.15rem; font-weight: 600; border-radius: 10px; margin-bottom: 1.5rem; text-decoration: none; }
-.nuovo-caso-grande.disabled { opacity: .5; pointer-events: none; }
-.dash-sezione { display: flex; align-items: baseline; gap: .5rem; margin: 0 0 .5rem; }
-.dash-sezione h5 { margin: 0; color: var(--ovic-blu); font-size: 1rem; font-weight: 700; }
-.dash-sezione .conta { color: var(--bs-secondary-color); font-size: .85rem; }
-.dash-sezione a.tutti { margin-left: auto; font-size: .85rem; }
-.richiesta-integrazione { display: block; margin-top: .3rem; font-size: .82rem; color: var(--bs-warning-text-emphasis); background: var(--bs-warning-bg-subtle); border-left: 3px solid var(--bs-warning-border-subtle); padding: .25rem .5rem; border-radius: 3px; max-width: 46ch; }
-.riga-integrazione td { background: var(--bs-warning-bg-subtle) !important; }
-.badge-nuovo { display: inline-block; margin-left: .4rem; padding: .05rem .45rem; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; background: var(--ovic-oro); color: var(--bs-white); vertical-align: middle; }
+/* ── I miei casi (TC3-04; aspetto del redesign, mockup dell'11/12/2026):
+   due elenchi chiari, il paziente in evidenza con il tondo dell'iniziale,
+   «Nuovo» sulle risposte non lette. Su telefono ogni riga diventa una scheda. ── */
+.dash-sezione { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; margin: 0 0 .65rem; }
+.dash-sezione h2 { margin: 0; color: var(--ovic-testo); font-size: 1.05rem; font-weight: 600; }
+.dash-sezione h2, .dash-sezione .conta, .dash-sezione a.tutti { white-space: nowrap; }
+.dash-sezione .conta { color: var(--cx-testo-3); font-size: .88rem; }
+.dash-sezione .conta.numero { background: var(--cx-riga); color: var(--cx-testo-2); border-radius: 999px; padding: 0 .55rem; font-weight: 600; font-size: .8rem; line-height: 1.5rem; align-self: center; }
+.dash-sezione a.tutti { margin-left: auto; font-size: .88rem; font-weight: 500; color: var(--cx-teal); text-decoration: none; }
+.dash-sezione a.tutti:hover { text-decoration: underline; }
+.scheda-elenco { background: var(--bs-white); border: 1px solid var(--ovic-bordo); border-radius: var(--cx-raggio); overflow: hidden; margin-bottom: 2.25rem; }
+.tbl-casi { width: 100%; border-collapse: collapse; font-size: .93rem; color: var(--ovic-testo); }
+.tbl-casi th {
+  text-align: left; font-size: .75rem; font-weight: 600; color: var(--cx-testo-3);
+  text-transform: uppercase; letter-spacing: .05em; white-space: nowrap;
+  padding: .7rem 1.1rem; background: color-mix(in srgb, var(--ovic-grigio) 50%, var(--bs-white)); border-bottom: 1px solid var(--ovic-bordo);
+}
+.tbl-casi td { padding: .85rem 1.1rem; vertical-align: middle; border-bottom: 1px solid var(--cx-riga); }
+.tbl-casi tbody tr:last-child td { border-bottom: 0; }
+.tbl-casi tr.riga-cliccabile { cursor: pointer; }
+.tbl-casi tr.riga-cliccabile:hover td { background: color-mix(in srgb, var(--cx-teal-chiaro) 35%, var(--bs-white)); }
+.tbl-casi .c-dopo { text-align: right; color: var(--cx-testo-2); font-size: .86rem; white-space: nowrap; }
+.tbl-casi .tenue { color: var(--cx-testo-3); }
+.tbl-casi .vuoto { text-align: center; color: var(--cx-testo-3); padding: 2rem 1rem; }
+.cella-paziente { display: flex; align-items: center; gap: .75rem; }
+.cella-paziente > div { min-width: 0; }
+.tondo-paziente {
+  width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--cx-teal-chiaro); color: var(--cx-teal); font-weight: 700; font-size: .95rem;
+}
+.tbl-casi .cella-paziente a { color: var(--ovic-testo); font-size: 1rem; text-decoration: none; }
+.tbl-casi .cella-paziente a strong { font-weight: 600; }
+.tbl-casi .cella-paziente a:hover { color: var(--cx-teal); text-decoration: underline; }
+.tbl-casi .codice-caso { font-size: .82rem; font-weight: 400; color: var(--cx-testo-3); letter-spacing: 0; white-space: normal; }
+.tbl-casi .badge-messaggi { background: none; color: var(--cx-teal); padding: 0; margin-left: .5rem; font-size: .78rem; font-weight: 600; }
+.richiesta-integrazione { display: block; margin-top: .35rem; font-size: .86rem; color: var(--bs-warning-text-emphasis); max-width: 52ch; }
+.tbl-casi tr.riga-integrazione td { background: color-mix(in srgb, var(--bs-warning-bg-subtle) 45%, var(--bs-white)); }
+.tbl-casi tr.riga-integrazione td:first-child { box-shadow: inset 3px 0 0 var(--bs-warning); }
+.tbl-casi tr.riga-da-leggere td:first-child { box-shadow: inset 3px 0 0 var(--cx-teal); }
+.badge-nuovo { display: inline-block; margin-left: .45rem; padding: .05rem .5rem; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--cx-teal); color: var(--bs-white); vertical-align: 2px; }
+@media (min-width: 768px) {
+  .tbl-casi .c-esame, .tbl-casi .c-consulente { white-space: nowrap; }
+}
+@media (max-width: 767.98px) {
+  .scheda-elenco { background: none; border: 0; border-radius: 0; overflow: visible; }
+  .tbl-casi thead { display: none; }
+  .tbl-casi, .tbl-casi tbody { display: block; }
+  .tbl-casi tr {
+    display: grid; grid-template-columns: 1fr auto; gap: .35rem .75rem; align-items: center;
+    background: var(--bs-white); border: 1px solid var(--ovic-bordo); border-radius: var(--cx-raggio);
+    padding: .85rem .9rem; margin-bottom: .6rem;
+  }
+  .tbl-casi td { display: block; padding: 0; border: 0; }
+  .tbl-casi tr td, .tbl-casi tr.riga-integrazione td, .tbl-casi tr.riga-cliccabile:hover td { background: none; }
+  .tbl-casi tr td:first-child { box-shadow: none !important; }
+  .tbl-casi .c-paziente, .tbl-casi .c-consulente, .tbl-casi .c-dopo, .tbl-casi .vuoto { grid-column: 1 / -1; }
+  .tbl-casi .c-esame, .tbl-casi .c-consulente { color: var(--cx-testo-2); font-size: .88rem; }
+  .tbl-casi .c-consulente { order: 3; }
+  .tbl-casi .c-stato { justify-self: end; }
+  .tbl-casi .c-dopo { order: 4; text-align: left; white-space: normal; }
+  .tbl-casi .c-dopo:empty { display: none; }
+  .tbl-casi .c-dopo .btn-secondario { width: 100%; min-height: 44px; }
+  .tbl-casi tr.riga-integrazione { background: color-mix(in srgb, var(--bs-warning-bg-subtle) 45%, var(--bs-white)); box-shadow: inset 3px 0 0 var(--bs-warning); }
+  .tbl-casi tr.riga-da-leggere { box-shadow: inset 3px 0 0 var(--cx-teal); }
+}
 
 /* ── Il filo del caso (TC3-06, consulti/_filo.html): fatti in grigio, messaggi a fumetto, integrazioni in giallo ── */
 .filo { display: flex; flex-direction: column; gap: .55rem; max-height: 520px; overflow-y: auto; padding: .25rem .1rem; }

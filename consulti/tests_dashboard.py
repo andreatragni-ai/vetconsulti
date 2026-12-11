@@ -54,15 +54,15 @@ def _refertato(mondo, nome):
 
 def _sezione(pagina, titolo):
     """Il pezzo di pagina dal titolo della sezione alla fine della sua tabella."""
-    return pagina.split(f'<h5>{titolo}</h5>')[1].split('</table>')[0]
+    return pagina.split(f'<h2>{titolo}</h2>')[1].split('</table>')[0]
 
 
 # ── Testata e menu ───────────────────────────────────────────────────────────
 
 def test_in_alto_nuovo_caso_e_il_menu_dice_i_miei_casi(loggato):
     pagina = _dash(loggato)
-    assert '<h4 class="mb-3">I miei casi</h4>' in pagina
-    assert f'nuovo-caso-grande" href="{reverse("consulti:nuova")}"' in pagina
+    assert '<h1>I miei casi</h1>' in pagina
+    assert f'btn-principale" href="{reverse("consulti:nuova")}"' in pagina
     assert 'I miei casi' in pagina.split('<nav')[1] and 'Nuovo caso' in pagina.split('<nav')[1]
     assert 'Le mie richieste' not in pagina and 'Nuova richiesta' not in pagina
     assert 'Nessun caso in attesa.' in pagina and 'Nessuna risposta negli ultimi 30 giorni.' in pagina

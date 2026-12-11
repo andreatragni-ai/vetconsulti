@@ -12,7 +12,7 @@ pagina nuova. «Scarica PDF» fa lo stesso con WeasyPrint (protocollo_pdf.html).
   /* Solo stampa: niente colori, solo cosa si vede e dove vanno le pagine. */
   @media print {
     @page { size: A4; margin: 12mm 12mm 14mm; }
-    .consulti-avviso, .consulti-testata, .ovic-nav, nav.ovic-nav, .sessione-bar, #global-spinner, .ovic-footer,
+    .consulti-avviso, .consulti-barra, .consulti-footer, .ovic-nav, nav.ovic-nav, .sessione-bar, #global-spinner, .ovic-footer,
     .protocollo-azioni, .offcanvas, .alert { display: none !important; }
     .ovic-main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
     .protocollo-finestra { break-before: page; box-shadow: none; border: 0; }

@@ -1,54 +1,57 @@
 {% extends "base.html" %}
 {% block title %}I miei casi — VetWay Consulti{% endblock %}
 {% block content %}
-<h4 class="mb-3">I miei casi</h4>
-{% if richiedente %}<a class="btn-nuova nuovo-caso-grande{% if not puo_richiedere %} disabled{% endif %}" href="{% url 'consulti:nuova' %}"><i class="bi bi-plus-circle"></i>Nuovo caso</a>{% endif %}
+{% comment %}
+Prima pagina del redesign (mockup approvato da Andre l'11/12/2026): colonna
+centrata (.pagina-stretta), elenchi chiari (.tbl-casi) che su telefono
+diventano schede. Le classi c-* delle celle servono a quella vista.
+{% endcomment %}
+<div class="pagina-stretta">
+<div class="testa-pagina">
+  <h1>I miei casi</h1>
+  {% if richiedente %}<a class="btn-principale{% if not puo_richiedere %} disabled{% endif %}" href="{% url 'consulti:nuova' %}"><i class="bi bi-plus-lg"></i>Nuovo caso</a>{% endif %}
+</div>
 
-<div class="dash-sezione"><h5>In attesa</h5>{% if in_attesa %}<span class="conta">{{ in_attesa|length }}</span>{% endif %}</div>
-<div class="ovic-card mb-4"><div class="table-responsive">
-<table class="tbl-risultati align-middle">
+<div class="dash-sezione"><h2>In attesa</h2>{% if in_attesa %}<span class="conta numero">{{ in_attesa|length }}</span>{% endif %}</div>
+<div class="scheda-elenco">
+<table class="tbl-casi">
   <thead><tr><th>Paziente</th><th>Esame</th><th>Consulente</th><th>Stato</th><th></th></tr></thead>
   <tbody>
   {% for r in in_attesa %}
     {% url 'consulti:dettaglio' r.pk as url_caso %}
     <tr{% if r.integrazione %} class="riga-integrazione"{% endif %}>
-      <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso %}
-        {% if r.integrazione %}<span class="richiesta-integrazione"><i class="bi bi-chat-left-text me-1"></i>«{{ r.integrazione.testo|truncatechars:160 }}»</span>{% endif %}</td>
-      <td>{{ r.get_tipo_esame_display }}</td>
-      <td>{% if r.refertatore %}{{ r.refertatore }}{% elif r.senza_preferenza %}<span class="text-muted">nessuna preferenza</span>{% else %}—{% endif %}</td>
-      <td>{% if r.integrazione %}<span class="pill-stato pill-stato--attesa">Integrazione richiesta</span>{% else %}<span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% endif %}</td>
-      <td class="text-end">
-        {% if r.integrazione %}<a class="btn-nuova" href="{% url 'consulti:passo_carica' r.pk %}"><i class="bi bi-plus-lg me-1"></i>Carica</a>
-        {% elif r.stato == 'BOZZA' %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_caso }}">Riprendi</a>
-        {% elif r.attesa_entro %}<span class="text-muted small">risposta attesa entro il {{ r.attesa_entro|date:"d/m" }} alle {{ r.attesa_entro|date:"H:i" }}</span>
-        {% elif r.presa_in_carico_il %}<span class="text-muted small">in lavorazione dal {{ r.presa_in_carico_il|date:"d/m" }}</span>{% endif %}
-      </td>
+      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso tondo=1 con_integrazione=1 %}</td>
+      <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
+      <td class="c-consulente">{% if r.refertatore %}{{ r.refertatore }}{% elif r.senza_preferenza %}<span class="tenue">nessuna preferenza</span>{% else %}—{% endif %}</td>
+      <td class="c-stato">{% if r.integrazione %}<span class="pill-stato pill-stato--attesa">Integrazione richiesta</span>{% else %}<span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% endif %}</td>
+      <td class="c-dopo">{% if r.integrazione %}<a class="btn-secondario btn-azione" href="{% url 'consulti:passo_carica' r.pk %}"><i class="bi bi-plus-lg"></i>Carica</a>{% elif r.stato == 'BOZZA' %}<a class="btn-secondario" href="{{ url_caso }}">Riprendi</a>{% elif r.attesa_entro %}risposta attesa entro il {{ r.attesa_entro|date:"d/m" }} alle {{ r.attesa_entro|date:"H:i" }}{% elif r.presa_in_carico_il %}in lavorazione dal {{ r.presa_in_carico_il|date:"d/m" }}{% endif %}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="5" class="text-center text-muted py-4">Nessun caso in attesa.</td></tr>
+    <tr><td colspan="5" class="vuoto">Nessun caso in attesa.</td></tr>
   {% endfor %}
   </tbody>
 </table>
-</div></div>
+</div>
 
-<div class="dash-sezione"><h5>Refertati di recente</h5><span class="conta">ultimi {{ giorni_recenti }} giorni</span>{% if ci_sono_chiusi %}<a class="tutti" href="{% url 'consulti:mie_richieste' %}?chiusi=1">Tutti i casi chiusi →</a>{% endif %}</div>
-<div class="ovic-card"><div class="table-responsive">
-<table class="tbl-risultati align-middle">
+<div class="dash-sezione"><h2>Refertati di recente</h2><span class="conta">ultimi {{ giorni_recenti }} giorni</span>{% if ci_sono_chiusi %}<a class="tutti" href="{% url 'consulti:mie_richieste' %}?chiusi=1">Tutti i casi chiusi →</a>{% endif %}</div>
+<div class="scheda-elenco">
+<table class="tbl-casi">
   <thead><tr><th>Paziente</th><th>Esame</th><th>Consulente</th><th>Esito</th><th>Firmato</th></tr></thead>
   <tbody>
   {% for r in recenti %}
     {% url 'consulti:dettaglio' r.pk as url_caso %}
     <tr class="riga-cliccabile{% if r.risposta_da_leggere %} riga-da-leggere{% endif %}" onclick="window.location='{{ url_caso }}'">
-      <td>{% include "consulti/_cella_paziente.html" with url_caso=url_caso nuovo=r.risposta_da_leggere %}</td>
-      <td>{{ r.get_tipo_esame_display }}</td>
-      <td>{% if r.refertatore %}{{ r.refertatore }}{% elif r.senza_preferenza %}<span class="text-muted">nessuna preferenza</span>{% else %}—{% endif %}</td>
-      <td><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% if r.referto.versione > 1 %} <span class="text-muted small">rettificato</span>{% endif %}</td>
-      <td class="num-tab text-muted">{{ r.risposta_il|date:"d/m/Y H:i" }}</td>
+      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso nuovo=r.risposta_da_leggere tondo=1 %}</td>
+      <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
+      <td class="c-consulente">{% if r.refertatore %}{{ r.refertatore }}{% elif r.senza_preferenza %}<span class="tenue">nessuna preferenza</span>{% else %}—{% endif %}</td>
+      <td class="c-stato"><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% if r.referto.versione > 1 %} <span class="tenue small">rettificato</span>{% endif %}</td>
+      <td class="c-dopo num-tab">{{ r.risposta_il|date:"d/m/Y H:i" }}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="5" class="text-center text-muted py-4">Nessuna risposta negli ultimi {{ giorni_recenti }} giorni.</td></tr>
+    <tr><td colspan="5" class="vuoto">Nessuna risposta negli ultimi {{ giorni_recenti }} giorni.</td></tr>
   {% endfor %}
   </tbody>
 </table>
-</div></div>
+</div>
+</div>
 {% endblock %}

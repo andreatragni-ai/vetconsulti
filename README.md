@@ -91,13 +91,23 @@ venv/bin/pip install -e ../vetway-ui      # in sviluppo
 
 Come lo usa il portale:
 
-- `templates/base.html` e' l'host sopra `vetway_ui/base.html`: testata
-  (`.consulti-testata`), navbar con il partial `_navbar.html` del pacchetto
-  e le voci da `core.context_processors.navigazione`, avviso "completa i
-  dati di fatturazione" nel blocco `avvisi`, footer con lo stesso markup
-  di `_footer.html` (`.ovic-footer`) ma senza «Django + PostgreSQL», con
-  privacy e termini (torna all'include quando vetway-ui 0.3.0 lo permette);
+- `templates/base.html` e' l'host sopra `vetway_ui/base.html`: dal redesign
+  dell'11/12/2026 una barra sola (`.consulti-barra`: marchio, voci da
+  `core.context_processors.navigazione`, utente ed «Esci»; sotto md le voci
+  stanno nell'offcanvas `#navOffcanvas`), avviso "completa i dati di
+  fatturazione" nel blocco `avvisi`, pie' di pagina chiaro
+  (`.consulti-footer`) con privacy e termini;
   `data-sessione-minuti` da `core.context_processors.sessione_minuti`.
+- **Redesign, una pagina alla volta** (ramo del redesign, non ancora in
+  `main`): il nuovo aspetto sta tutto in `consulti.css`, cioe' vale solo per
+  il portale e non tocca vetway-ui (che serve anche VetCardio). Le tinte
+  sono le variabili `--cx-*` in cima al file, ricavate dalle `--ovic-*`.
+  Una pagina passata al nuovo aspetto avvolge il contenuto in
+  `.pagina-stretta` (colonna centrata: barra e pie' di pagina si allineano
+  da soli) e usa `.testa-pagina`, `.btn-principale` / `.btn-secondario`,
+  `.scheda-elenco` + `.tbl-casi` (su telefono le righe diventano schede).
+  Fatte: cornice (barra, pie' di pagina, pillole di stato) e «I miei casi».
+  Le altre pagine hanno ancora riquadri e tabelle con la testata scura.
 - `templates/auth_base.html` e' l'host sopra `vetway_ui/auth_base.html`
   (login, scelta registrazione, reset password, esiti).
 - Le pagine usano le classi del pacchetto (`.ovic-card` / `.card-header-ovic`

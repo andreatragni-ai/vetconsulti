@@ -365,6 +365,15 @@ body:has(.pagina-stretta) .consulti-footer-dentro { max-width: calc(var(--cx-lar
 @media (max-width: 767.98px) { .frasi-rapide .btn { min-height: 44px; } }
 
 /* Referto firmato in lettura e storico delle versioni. */
+/* Sezioni del consulto firmato: un riquadro ciascuna, conclusioni in evidenza (11/12/2026). */
+.sezione-consulto { border-left: 4px solid var(--ovic-oro); background: var(--bs-white); border-radius: 6px;
+                    padding: .75rem 1rem; margin-bottom: .75rem; box-shadow: 0 0 0 1px var(--ovic-bordo) inset; }
+.sezione-consulto-titolo { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+                           color: var(--ovic-blu); margin-bottom: .35rem; display: flex; align-items: center; gap: .45rem; }
+.sezione-consulto-titolo i { color: var(--ovic-oro-dark); font-size: 1rem; }
+.sezione-consulto-testo { font-size: 1.02rem; white-space: pre-line; overflow-wrap: anywhere; }
+.sezione-consulto.chiave { border-left-color: var(--ovic-blu); background: var(--cx-teal-chiaro); }
+.sezione-consulto.chiave .sezione-consulto-testo { font-weight: 600; font-size: 1.1rem; }
 .referto-firmato .firmato-da { font-size: .8rem; color: var(--bs-secondary-color); }
 .rettifica-nota {
   background: var(--bs-warning-bg-subtle);

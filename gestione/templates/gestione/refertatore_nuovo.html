@@ -2,24 +2,30 @@
 {% block title %}Nuovo esperto — Gestione — VetWay Consulti{% endblock %}
 {% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-7">
-  <div class="ovic-card"><div class="card-header-ovic">Aggiungi esperto</div><div class="card-body-ovic">
-    <p class="text-muted small">Crea l'account e manda per email il link per scegliere la password. Prezzi, tempi e urgenze li completi dopo, nella sua scheda.</p>
-    <form method="post">{% csrf_token %}
-      <div class="row">
-        <div class="col-md-6">{% include "_campo_form.html" with campo=form.first_name %}</div>
-        <div class="col-md-6">{% include "_campo_form.html" with campo=form.last_name %}</div>
-        <div class="col-md-6">{% include "_campo_form.html" with campo=form.email %}</div>
-        <div class="col-md-6">{% include "_campo_form.html" with campo=form.username %}</div>
-        <div class="col-md-3">{% include "_campo_form.html" with campo=form.titolo %}</div>
-        <div class="col-md-9">{% include "_campo_form.html" with campo=form.specializzazione %}</div>
-      </div>
-      <div class="mb-3"><label class="form-label">Cosa referta</label>
-        {% for cb in form.tipi_referente %}<div class="form-check">{{ cb.tag }} <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}
-      </div>
-      <button class="btn-nuova" type="submit"><i class="bi bi-envelope me-1"></i>Crea e invia invito</button>
-      <a class="btn-testata-ghost ms-2" href="{% url 'gestione:refertatori' %}">Annulla</a>
-    </form>
+{% comment %}Aspetto del redesign (mockup 10, 11/12/2026): una scheda stretta, la spiegazione sotto il titolo.{% endcomment %}
+<div class="pagina-stretta pagina-profilo pagina-gestione pagina-nuovo-esperto">
+<a class="torna-indietro" href="{% url 'gestione:refertatori' %}"><i class="bi bi-arrow-left"></i>Tutti gli esperti</a>
+<div class="testa-pagina"><h1>Aggiungi esperto<span class="sotto-testa">Crea l'account e manda per email il link per scegliere la password. Prezzi, tempi e urgenze li completi dopo, nella sua scheda.</span></h1></div>
+<form method="post">{% csrf_token %}
+  <div class="ovic-card"><div class="card-body-ovic">
+    <div class="griglia-campi">
+      {% include "_campo_form.html" with campo=form.first_name %}
+      {% include "_campo_form.html" with campo=form.last_name %}
+      {% include "_campo_form.html" with campo=form.email %}
+      {% include "_campo_form.html" with campo=form.username %}
+      {% include "_campo_form.html" with campo=form.titolo %}
+      {% include "_campo_form.html" with campo=form.specializzazione %}
+    </div>
+    <div class="cosa-referta"><label class="form-label">Cosa referta</label>
+      {% for cb in form.tipi_referente %}<div class="form-check">{{ cb.tag }} <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label></div>{% endfor %}
+      {% for e in form.tipi_referente.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    {% for e in form.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
   </div></div>
-</div></div>
+  <div class="salva-profilo">
+    <a class="btn-secondario" href="{% url 'gestione:refertatori' %}">Annulla</a>
+    <button class="btn-nuova" type="submit"><i class="bi bi-envelope me-1"></i>Crea e invia invito</button>
+  </div>
+</form>
+</div>
 {% endblock %}

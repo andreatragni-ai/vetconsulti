@@ -2,94 +2,92 @@
 {% block title %}{{ ref }} — Gestione — VetWay Consulti{% endblock %}
 {% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
-  <div>
-    <a class="small" href="{% url 'gestione:refertatori' %}"><i class="bi bi-arrow-left"></i> Tutti gli esperti</a>
-    <h5 class="mb-0 mt-1">{{ ref }}</h5>
-    <span class="codice-caso">{{ casi_aperti }} cas{{ casi_aperti|pluralize:"o aperto,i aperti" }}{% if mai_entrato %} · non ha ancora scelto la password{% endif %}</span>
+{% comment %}
+Aspetto del redesign (mockup 10 approvato da Andre l'11/12/2026): una colonna
+come il profilo del consulente; «Riceve casi» e «Non disponibile» sono
+interruttori, «Cosa referta» e' una riga per esame (.competenza), un solo
+«Salva» in fondo.
+{% endcomment %}
+<div class="pagina-stretta pagina-profilo pagina-gestione">
+<a class="torna-indietro" href="{% url 'gestione:refertatori' %}"><i class="bi bi-arrow-left"></i>Tutti gli esperti</a>
+<div class="testa-pagina testa-caso-gestione">
+  <div class="chi">
+    <span class="tondo-paziente grande sigla" aria-hidden="true">{{ ref.user.first_name|first|upper }}{{ ref.user.last_name|first|upper }}</span>
+    <div>
+      <h1>{{ ref }}</h1>
+      <div class="meta"><span class="codice-caso">{{ casi_aperti }} cas{{ casi_aperti|pluralize:"o aperto,i aperti" }}{% if mai_entrato %} · non ha ancora scelto la password{% endif %}</span></div>
+    </div>
   </div>
   <form method="post" action="{% url 'gestione:refertatore_invito' ref.pk %}">{% csrf_token %}
-    <button class="btn-testata-ghost" type="submit"><i class="bi bi-envelope"></i> {% if mai_entrato %}Rimanda l'invito{% else %}Manda il link per la password{% endif %}</button>
+    <button class="btn-secondario" type="submit"><i class="bi bi-envelope"></i> {% if mai_entrato %}Rimanda l'invito{% else %}Manda il link per la password{% endif %}</button>
   </form>
 </div>
 
 <form method="post" enctype="multipart/form-data">{% csrf_token %}
-<div class="row">
-  <div class="col-lg-5">
-    <div class="ovic-card"><div class="card-header-ovic">Chi e'</div><div class="card-body-ovic">
-      <div class="row">
-        <div class="col-md-6">{% include "_campo_form.html" with campo=form_u.first_name %}</div>
-        <div class="col-md-6">{% include "_campo_form.html" with campo=form_u.last_name %}</div>
-        <div class="col-md-4">{% include "_campo_form.html" with campo=form_r.titolo %}</div>
-        <div class="col-md-8">{% include "_campo_form.html" with campo=form_u.email %}</div>
-      </div>
-      {% include "_campo_form.html" with campo=form_r.specializzazione %}
-      <div class="row">
-        <div class="col-md-5">{% include "_campo_form.html" with campo=form_r.numero_iscrizione %}</div>
-        <div class="col-md-7">{% include "_campo_form.html" with campo=form_r.ordine_provinciale %}</div>
-      </div>
+  <div class="ovic-card"><div class="card-header-ovic">Chi e'</div><div class="card-body-ovic">
+    <div class="griglia-campi">
+      {% include "_campo_form.html" with campo=form_u.first_name %}
+      {% include "_campo_form.html" with campo=form_u.last_name %}
+      {% include "_campo_form.html" with campo=form_r.titolo %}
+      {% include "_campo_form.html" with campo=form_u.email %}
+      <div class="intera">{% include "_campo_form.html" with campo=form_r.specializzazione %}</div>
+      {% include "_campo_form.html" with campo=form_r.numero_iscrizione %}
+      {% include "_campo_form.html" with campo=form_r.ordine_provinciale %}
       {% include "_campo_form.html" with campo=form_r.foto %}
       {% include "_campo_form.html" with campo=form_r.firma %}
-    </div></div>
-  </div>
+    </div>
+  </div></div>
 
-  <div class="col-lg-7">
-    <div class="ovic-card"><div class="card-header-ovic">Disponibilita'</div><div class="card-body-ovic">
-      {% include "_campo_form.html" with campo=form_r.attivo %}
-      {% include "_campo_form.html" with campo=form_r.non_disponibile %}
-      <div class="row">
-        <div class="col-md-6">{% include "_campo_form.html" with campo=form_r.assente_dal %}</div>
-        <div class="col-md-6">{% include "_campo_form.html" with campo=form_r.assente_al %}</div>
+  <div class="ovic-card"><div class="card-header-ovic">Disponibilita'</div><div class="card-body-ovic">
+      <div class="riga-leva"><label class="form-check form-switch">{{ form_r.attivo }}<span><strong>{{ form_r.attivo.label }}</strong>{% if form_r.attivo.help_text %}<small>{{ form_r.attivo.help_text }}</small>{% endif %}</span></label>{% for e in form_r.attivo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      <div class="riga-leva"><label class="form-check form-switch">{{ form_r.non_disponibile }}<span><strong>{{ form_r.non_disponibile.label }}</strong>{% if form_r.non_disponibile.help_text %}<small>{{ form_r.non_disponibile.help_text }}</small>{% endif %}</span></label>{% for e in form_r.non_disponibile.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      <div class="riga-leva"><div class="griglia-campi">
+        {% include "_campo_form.html" with campo=form_r.assente_dal %}
+        {% include "_campo_form.html" with campo=form_r.assente_al %}
+        <div class="intera">{% include "_campo_form.html" with campo=form_r.messaggio %}</div>
+      </div></div>
+  </div></div>
+
+  <div class="ovic-card"><div class="card-header-ovic">Cosa referta</div><div class="card-body-ovic">
+    {{ formset.management_form }}
+    <div class="competenze">
+    {% for riga in righe %}{% with f=riga.form %}
+      <div class="competenza">
+        <div class="esame">{{ f.id }}{{ f.tipo_esame }}{{ f.instance.get_tipo_esame_display }}
+          {% for e in f.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+        <label class="form-check form-switch mb-0">{{ f.referente }}<span class="form-check-label">Referta</span></label>
+        <div class="prezzo"><label class="visually-hidden" for="{{ f.prezzo_personalizzato.id_for_label }}">Prezzo (imponibile) — {{ f.instance.get_tipo_esame_display }}</label>{{ f.prezzo_personalizzato }}<div class="form-text">vuoto = listino{% if riga.listino %} ({{ riga.listino }}){% endif %}</div>
+          {% for e in f.prezzo_personalizzato.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
       </div>
-      {% include "_campo_form.html" with campo=form_r.messaggio %}
-    </div></div>
+    {% endwith %}{% endfor %}
+    </div>
+    <div class="form-text mt-2">Prezzi imponibili, IVA esclusa.</div>
+  </div></div>
 
-    <div class="ovic-card"><div class="card-header-ovic">Cosa referta</div><div class="card-body-ovic">
-      {{ formset.management_form }}
-      <div class="table-responsive">
-      <table class="tbl-risultati align-middle">
-        <thead><tr><th>Esame</th><th>Referta</th><th>Prezzo €</th></tr></thead>
-        <tbody>
-        {% for riga in righe %}{% with f=riga.form %}
-          <tr>
-            <td>{{ f.id }}{{ f.tipo_esame }}<strong>{{ f.instance.get_tipo_esame_display }}</strong>
-              {% for e in f.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
-            <td>{{ f.referente }}</td>
-            <td>{{ f.prezzo_personalizzato }}<div class="form-text mt-0">vuoto = listino{% if riga.listino %} ({{ riga.listino }}){% endif %}</div>
-              {% for e in f.prezzo_personalizzato.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
-          </tr>
-        {% endwith %}{% endfor %}
-        </tbody>
-      </table>
+  <div class="ovic-card"><div class="card-header-ovic">Fattura</div><div class="card-body-ovic">
+    {% for scelta in form_r.soggetto_emittente %}<div class="form-check">{{ scelta.tag }} <label class="form-check-label" for="{{ scelta.id_for_label }}">{{ scelta.choice_label }}</label></div>{% endfor %}
+    {% for e in form_r.soggetto_emittente.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    {% for e in form_r.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    <div id="blocco-dati-propri" class="mt-3"{% if not in_proprio %} hidden{% endif %}>
+      <p class="nota">Emette in proprio: servono i suoi dati di fatturazione.</p>
+      <div class="row gx-3">
+        <div class="col-md-12">{% include "_campo_form.html" with campo=form_f.intestatario %}</div>
+        <div class="col-md-6">{% include "_campo_form.html" with campo=form_f.partita_iva %}</div>
+        <div class="col-md-6">{% include "_campo_form.html" with campo=form_f.codice_fiscale %}</div>
+        <div class="col-md-12">{% include "_campo_form.html" with campo=form_f.indirizzo_sede %}</div>
+        <div class="col-md-3">{% include "_campo_form.html" with campo=form_f.cap %}</div>
+        <div class="col-md-6">{% include "_campo_form.html" with campo=form_f.comune %}</div>
+        <div class="col-md-3">{% include "_campo_form.html" with campo=form_f.provincia %}</div>
+        <div class="col-md-4">{% include "_campo_form.html" with campo=form_f.codice_sdi %}</div>
+        <div class="col-md-4">{% include "_campo_form.html" with campo=form_f.pec_fatturazione %}</div>
+        <div class="col-md-4">{% include "_campo_form.html" with campo=form_f.regime_iva %}</div>
       </div>
-      <div class="form-text">Prezzi imponibili, IVA esclusa.</div>
-    </div></div>
+    </div>
+  </div></div>
 
-    <div class="ovic-card"><div class="card-header-ovic">Fattura</div><div class="card-body-ovic">
-      {% for scelta in form_r.soggetto_emittente %}<div class="form-check">{{ scelta.tag }} <label class="form-check-label" for="{{ scelta.id_for_label }}">{{ scelta.choice_label }}</label></div>{% endfor %}
-      {% for e in form_r.soggetto_emittente.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-      {% for e in form_r.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-      <div id="blocco-dati-propri" class="mt-3"{% if not in_proprio %} hidden{% endif %}>
-        <p class="small text-muted">Emette in proprio: servono i suoi dati di fatturazione.</p>
-        <div class="row">
-          <div class="col-md-12">{% include "_campo_form.html" with campo=form_f.intestatario %}</div>
-          <div class="col-md-6">{% include "_campo_form.html" with campo=form_f.partita_iva %}</div>
-          <div class="col-md-6">{% include "_campo_form.html" with campo=form_f.codice_fiscale %}</div>
-          <div class="col-md-12">{% include "_campo_form.html" with campo=form_f.indirizzo_sede %}</div>
-          <div class="col-md-3">{% include "_campo_form.html" with campo=form_f.cap %}</div>
-          <div class="col-md-6">{% include "_campo_form.html" with campo=form_f.comune %}</div>
-          <div class="col-md-3">{% include "_campo_form.html" with campo=form_f.provincia %}</div>
-          <div class="col-md-4">{% include "_campo_form.html" with campo=form_f.codice_sdi %}</div>
-          <div class="col-md-4">{% include "_campo_form.html" with campo=form_f.pec_fatturazione %}</div>
-          <div class="col-md-4">{% include "_campo_form.html" with campo=form_f.regime_iva %}</div>
-        </div>
-      </div>
-    </div></div>
-
-    <button class="btn-nuova" type="submit"><i class="bi bi-save me-1"></i>Salva</button>
-  </div>
-</div>
+  <div class="salva-profilo"><span class="nota">* campi obbligatori</span><button class="btn-nuova" type="submit"><i class="bi bi-save me-1"></i>Salva</button></div>
 </form>
+</div>
 {% endblock %}
 {% block js %}
 <script>

@@ -138,6 +138,10 @@ Come lo usa il portale:
   pagine dei casi («Da fare», «Casi», scheda del caso) sono
   `.pagina-stretta.pagina-gestione` con gli elenchi `.tbl-casi.tbl-gestione`;
   le azioni di emergenza riusano le righe che si aprono della refertazione.
+  Iscrizioni, iscritti, esperti e prestazioni usano lo stesso elenco con
+  celle loro (`.c-persone`, `.c-sconto`, `.c-fattura`...); scheda e nuovo
+  esperto sono anche `.pagina-profilo` (interruttori `.riga-leva`, righe
+  `.competenza`); il listino ha i riquadri `.prezzi-listino`.
   La refertazione e' `.pagina-stretta.pagina-referta`: larga 1640 px (il
   visore ha bisogno di spazio), tre colonne in griglia da 1200 px; il
   visore, le azioni che si aprono (`.altre-azioni`) e la barra della firma

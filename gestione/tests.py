@@ -343,7 +343,19 @@ def test_la_gestione_dei_casi_ha_l_aspetto_del_redesign(client, caso_in_carico, 
 
 
 @pytest.mark.django_db
-def test_le_sezioni_ci_sono_anche_sulle_pagine_non_ancora_convertite(client, mondo):
+def test_persone_e_prezzi_hanno_l_aspetto_del_redesign(client, caso_in_carico, mondo):
+    """Mockup 10 (11/12/2026): ogni pagina della Gestione ha la riga delle
+    sezioni sotto la barra, la colonna centrata e niente testate vecchie."""
     client.force_login(mondo.staff)
-    for nome in ('iscrizioni', 'iscritti', 'refertatori', 'listino', 'prestazioni'):
-        assert 'class="gestione-sezioni"' in client.get(reverse('gestione:' + nome)).content.decode(), nome
+    pagine = {nome: client.get(reverse('gestione:' + nome)).content.decode()
+              for nome in ('iscrizioni', 'iscritti', 'refertatori', 'refertatore_nuovo', 'listino', 'prestazioni')}
+    pagine['refertatore'] = client.get(reverse('gestione:refertatore', args=[mondo.ref.pk])).content.decode()
+    for nome, html in pagine.items():
+        assert 'class="gestione-sezioni"' in html and 'pagina-stretta' in html and 'pagina-gestione' in html, nome
+        assert 'tbl-risultati' not in html and 'btn-outline-secondary' not in html, nome
+    assert '<h1>Iscrizioni</h1>' in pagine['iscrizioni'] and '<h1>Listino</h1>' in pagine['listino']
+    assert 'class="sconto"' in pagine['iscritti']
+    assert 'class="pill-stato pill-stato--ok">Disponibile' in pagine['refertatori']
+    assert pagine['refertatore'].count('class="riga-leva"') == 3 and 'class="competenza"' in pagine['refertatore']
+    assert 'class="prezzo-grande"' in pagine['listino']
+    assert 'class="barra-mese"' in pagine['prestazioni']

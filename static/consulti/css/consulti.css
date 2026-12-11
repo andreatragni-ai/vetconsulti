@@ -1964,7 +1964,8 @@ body:has(.pagina-stretta) .gestione-sezioni-dentro { max-width: calc(var(--cx-la
 .testa-caso-gestione .chi { display: flex; align-items: center; gap: .9rem; min-width: 0; }
 .testa-caso-gestione h1 { font-size: 1.5rem; line-height: 1.2; }
 .testa-caso-gestione .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .25rem; font-size: .88rem; }
-.testa-caso-gestione .codice-caso { font-size: .88rem; color: var(--cx-testo-3); }
+.testa-caso-gestione .codice-caso { font-size: .88rem; color: var(--cx-testo-3); white-space: normal; }
+.testa-caso-gestione .chi > div { min-width: 0; }
 .pagina-gestione .dati-referta .griglia-dati { gap: 0 1.5rem; }
 .pagina-gestione .dati-referta .dato-valore { overflow-wrap: anywhere; }
 .pagina-gestione .altre-azioni { margin-top: .4rem; }
@@ -2008,4 +2009,131 @@ body:has(.pagina-stretta) .gestione-sezioni-dentro { max-width: calc(var(--cx-la
   .testa-caso-gestione .btn-secondario { min-height: 44px; }
   .pagina-gestione .dati-referta .griglia-dati { grid-template-columns: 1fr; }
   .pagina-gestione .dati-referta .griglia-dati > div:empty { display: none; }
+}
+
+
+/* =============================================================
+   Redesign, Gestione: persone e prezzi (mockup 10 approvato da Andre
+   l'11/12/2026). Iscrizioni, iscritti, esperti e prestazioni riusano
+   .tbl-casi.tbl-gestione; scheda e nuovo esperto sono .pagina-profilo;
+   il listino ha i riquadri .prezzi-listino.
+   ============================================================= */
+.tondo-paziente.sigla { font-size: .78rem; }
+.tondo-paziente.grande.sigla { font-size: 1.05rem; }
+.tbl-gestione .cella-paziente strong { font-size: 1rem; font-weight: 600; }
+.tbl-gestione .c-iscritto, .tbl-gestione .c-email { color: var(--cx-testo-3); white-space: nowrap; }
+.tbl-gestione .c-num { text-align: right; white-space: nowrap; }
+.pagina-gestione .vuoto-gestione { padding: 1.5rem 1.1rem; color: var(--cx-testo-3); }
+.pagina-gestione .sconto { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.pagina-gestione .sconto .input-group { width: 6.5rem; flex: none; }
+.pagina-gestione .sconto .form-control { min-height: 38px; font-size: .9rem !important; }
+.pagina-gestione .sconto .input-group .form-control { text-align: right; border-radius: 8px 0 0 8px; }
+.pagina-gestione .sconto .input-group-text { border-radius: 0 8px 8px 0; border-color: var(--ovic-bordo); background: color-mix(in srgb, var(--ovic-grigio) 50%, var(--bs-white)); color: var(--cx-testo-3); font-size: .9rem; }
+.pagina-gestione .sconto .motivo { width: 12rem; }
+.pagina-gestione .sconto .btn-secondario { min-height: 38px; }
+.etichette { display: flex; flex-wrap: wrap; gap: .35rem; }
+.etichetta { padding: .12rem .6rem; border-radius: 999px; white-space: nowrap; font-size: .8rem; font-weight: 500; background: var(--cx-riga); color: var(--cx-testo-2); }
+
+.pagina-stretta.pagina-nuovo-esperto { max-width: 640px; }
+.pagina-gestione .griglia-campi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pagina-gestione .griglia-campi > .intera { grid-column: 1 / -1; }
+.pagina-gestione .griglia-campi > .intera > .mb-3 { margin-bottom: 0 !important; }
+.pagina-gestione .cosa-referta { margin-top: 1rem; }
+.pagina-gestione.pagina-profilo .testa-caso-gestione { align-items: center; }
+.riga-leva { padding: .75rem 0; border-top: 1px solid var(--cx-riga); }
+.riga-leva:first-child { border-top: 0; padding-top: 0; }
+.riga-leva:last-child { padding-bottom: 0; }
+.riga-leva .form-switch { display: flex; align-items: flex-start; gap: .8rem; padding-left: 0; margin: 0; cursor: pointer; }
+.riga-leva .form-switch .form-check-input { float: none; flex: none; width: 42px; height: 24px; margin: .1rem 0 0; cursor: pointer; }
+.riga-leva .form-switch .form-check-input:checked { background-color: var(--bs-success); border-color: var(--bs-success); }
+.riga-leva .form-switch .form-check-input:focus { box-shadow: 0 0 0 3px var(--cx-teal-chiaro); border-color: var(--cx-teal); }
+.riga-leva strong { display: block; font-weight: 600; }
+.riga-leva small { font-size: .84rem; color: var(--cx-testo-3); }
+.pagina-gestione .competenza { align-items: start; }
+.pagina-gestione .competenza .esame, .pagina-gestione .competenza .form-switch { min-height: 42px; display: flex; align-items: center; }
+.pagina-gestione .competenza .prezzo .form-text { margin-top: .15rem; text-align: right; font-size: .78rem; }
+.pagina-gestione .salva-profilo .nota { margin-right: auto; }
+
+.prezzi-listino { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.prezzi-listino .ovic-card { margin-bottom: 0; }
+.prezzo-grande { font-size: 1.9rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.1; }
+.prezzo-sotto { margin: .2rem 0 .3rem; font-size: .86rem; color: var(--cx-testo-3); }
+.prezzo-futuro { display: inline-flex; align-items: center; gap: .4rem; margin-top: .5rem; padding: .35rem .6rem; border-radius: 8px; font-size: .86rem; background: var(--cx-corso-chiaro); color: var(--cx-corso); }
+.pagina-gestione .prezzi-listino .altre-azioni, .pagina-gestione .supplemento + .altre-azioni { margin-top: .8rem; }
+.pagina-gestione .altre-azioni .form-label { font-size: .8rem; font-weight: 600; margin-bottom: .2rem; }
+.pagina-gestione .altre-azioni .form-control { min-height: 38px; font-size: .9rem !important; }
+.prezzi-passati { list-style: none; margin: 0; padding: 0; font-size: .86rem; color: var(--cx-testo-2); }
+.supplemento { display: flex; flex-wrap: wrap; align-items: baseline; gap: .7rem; }
+.supplemento small { color: var(--cx-testo-3); }
+.pagina-gestione .altre-azioni + .supplemento { margin-top: 1rem; }
+
+.barra-mese { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.barra-mese .mese { display: inline-flex; align-items: center; gap: .5rem; }
+.barra-mese .mese strong { min-width: 9.5rem; text-align: center; text-transform: capitalize; font-size: 1.05rem; font-weight: 600; }
+.barra-mese .mese a, .btn-icona {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid var(--ovic-bordo); border-radius: 8px;
+  background: var(--bs-white); color: var(--ovic-blu); text-decoration: none;
+}
+.barra-mese .mese a:hover, .btn-icona:hover { border-color: var(--ovic-blu); }
+.btn-icona { color: var(--cx-teal); }
+.barra-mese .destra { display: flex; align-items: center; gap: .5rem; }
+.barra-mese .form-select { min-height: 36px; font-size: .9rem !important; padding-right: 2.1rem !important; }
+.totali-mese { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.totali-mese .totale { padding: .9rem 1.1rem; background: var(--bs-white); border: 1px solid var(--ovic-bordo); border-radius: var(--cx-raggio); }
+.totali-mese .chi { font-size: .86rem; color: var(--cx-testo-2); }
+.totali-mese .quanto { font-size: 1.5rem; font-weight: 600; }
+.totali-mese small { font-size: .82rem; color: var(--cx-testo-3); }
+.tbl-prestazioni th, .tbl-prestazioni td { padding-left: .7rem; padding-right: .7rem; }
+.tbl-prestazioni th:first-child, .tbl-prestazioni td:first-child { padding-left: 1.1rem; }
+.tbl-prestazioni .c-data { white-space: nowrap; color: var(--cx-testo-2); }
+.tbl-prestazioni .c-caso a { font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--ovic-testo); }
+.tbl-prestazioni .c-caso a:hover { color: var(--cx-teal); text-decoration: underline; }
+.tbl-prestazioni .fattura { display: flex; align-items: center; gap: .4rem; }
+.tbl-prestazioni .fattura .form-select, .tbl-prestazioni .fattura .form-control { min-height: 36px; font-size: .86rem !important; width: auto; }
+.tbl-prestazioni .fattura .form-control { padding-left: .45rem !important; padding-right: .45rem !important; }
+.tbl-prestazioni .fattura .form-select { padding-right: 1.9rem !important; }
+.tbl-prestazioni .fattura .numero { width: 5.6rem; }
+.tbl-prestazioni .fattura .data { width: 8.6rem; }
+
+@media (max-width: 767.98px) {
+  .tbl-gestione .c-persone, .tbl-gestione .c-fatt, .tbl-gestione .c-sconto, .tbl-gestione .c-fattura, .tbl-gestione .c-email,
+  .tbl-gestione .c-referta, .tbl-gestione .c-disp, .tbl-gestione .c-caso, .tbl-gestione .c-achi, .tbl-gestione .c-esp { grid-column: 1 / -1; font-size: .88rem; }
+  .tbl-gestione .c-persone { order: 2; color: var(--cx-testo-2); }
+  .tbl-gestione .c-fatt { order: 3; color: var(--cx-testo-2); }
+  .tbl-gestione .c-fatt::before { content: "Fattura a: "; color: var(--cx-testo-3); }
+  .tbl-gestione .c-fatt small { display: inline; }
+  .tbl-gestione .c-fatt small::before { content: " · "; }
+  .tbl-gestione .c-iscritto { order: 4; grid-column: 1 / -1; font-size: .82rem; }
+  .tbl-gestione .c-dopo form .btn-secondario { width: 100%; min-height: 44px; }
+  .tbl-gestione .c-dopo { order: 5; }
+  .tbl-gestione .c-dove { order: 2; font-size: .88rem; color: var(--cx-testo-2); }
+  .tbl-gestione .c-num { order: 3; font-size: .82rem; color: var(--cx-testo-3); }
+  .tbl-gestione .c-sconto { order: 4; }
+  .pagina-gestione .sconto { justify-content: flex-start; }
+  .pagina-gestione .sconto .motivo { flex: 1; width: auto; min-width: 0; }
+  .pagina-gestione .sconto .form-control, .pagina-gestione .sconto .btn-secondario { min-height: 44px; }
+  .tbl-gestione .c-referta { order: 2; }
+  .tbl-gestione .c-disp { order: 3; }
+  .tbl-gestione .c-email { order: 4; }
+  .prezzi-listino, .totali-mese, .pagina-gestione .griglia-campi { grid-template-columns: 1fr; }
+  .barra-mese .mese { width: 100%; justify-content: space-between; }
+  .barra-mese .destra { width: 100%; }
+  .barra-mese .destra form { flex: 1; }
+  .barra-mese .form-select, .barra-mese .btn-secondario { min-height: 44px; }
+  .tbl-prestazioni td, .tbl-prestazioni td:first-child { padding: 0; }
+  .tbl-prestazioni .c-caso { order: 1; }
+  .tbl-prestazioni .c-caso a { white-space: normal; font-size: 1rem; }
+  .tbl-prestazioni .c-data { order: 2; font-size: .82rem; color: var(--cx-testo-3); }
+  .tbl-prestazioni .c-tot { order: 2; justify-self: end; font-size: .95rem; font-weight: 600; color: var(--ovic-testo); }
+  .tbl-prestazioni .c-achi { order: 3; color: var(--cx-testo-2); }
+  .tbl-prestazioni .c-esp { order: 4; }
+  .tbl-prestazioni .c-esp::before { content: "Esperto: "; color: var(--cx-testo-3); }
+  .tbl-prestazioni .c-esp small { display: inline; }
+  .tbl-prestazioni .c-fattura { order: 5; }
+  .tbl-prestazioni .fattura { flex-wrap: wrap; }
+  .tbl-prestazioni .fattura .form-select { flex: 1 1 100%; }
+  .tbl-prestazioni .fattura .form-control { flex: 1; width: auto; min-height: 44px; }
+  .tbl-prestazioni .fattura .form-select { min-height: 44px; }
+  .tbl-prestazioni .btn-icona { width: 44px; height: 44px; }
+  .pagina-gestione.pagina-profilo .testa-caso-gestione { align-items: stretch; }
 }

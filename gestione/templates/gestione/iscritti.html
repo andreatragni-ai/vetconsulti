@@ -2,30 +2,31 @@
 {% block title %}Iscritti — Gestione — VetWay Consulti{% endblock %}
 {% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-
-<div class="ovic-card"><div class="card-header-ovic">Iscritti &middot; {{ righe|length }}</div>
-  <div class="card-body-ovic small text-muted pb-0">Lo sconto vale da quando lo salvi, su tutti i consulenti e sui supplementi: i casi gia' firmati restano al prezzo di allora. Il motivo e' obbligatorio se lo sconto non e' zero e si legge in Prestazioni.</div>
-  <div class="table-responsive"><table class="tbl-risultati align-middle">
-    <thead><tr><th>Chi</th><th>Dove</th><th class="text-end">Casi</th><th>Sconto</th></tr></thead>
-    <tbody>
-    {% for r, form in righe %}
-      <tr>
-        <td><strong>{{ r.user.get_full_name|default:r.user.username }}</strong><br><span class="codice-caso">{{ r.user.email }}</span></td>
-        <td>{% if r.clinica %}{{ r.clinica.denominazione }}{% else %}<span class="text-muted">libero professionista</span>{% endif %}</td>
-        <td class="num-tab text-end">{{ r.casi }}</td>
-        <td><form method="post" action="{% url 'gestione:iscritto_sconto' r.pk %}" class="d-flex gap-2 align-items-center flex-wrap">{% csrf_token %}
-          <div class="input-group input-group-sm" style="width:6.5rem">
-            <input type="number" class="form-control" name="{{ form.sconto_percentuale.html_name }}" value="{{ form.sconto_percentuale.value|default_if_none:''|stringformat:'s'|cut:'.00' }}" min="0" max="100" step="0.01" aria-label="Sconto in percentuale">
-            <span class="input-group-text">%</span>
-          </div>
-          <input class="form-control form-control-sm" style="width:11rem" name="{{ form.sconto_motivo.html_name }}" value="{{ form.sconto_motivo.value|default_if_none:'' }}" maxlength="100" placeholder="motivo (es. osservatorio)" aria-label="Motivo dello sconto">
-          <button class="btn btn-sm btn-outline-secondary">Salva</button>
-        </form></td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="4" class="text-muted text-center py-4">Nessun iscritto approvato.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
+{% comment %}Aspetto del redesign (mockup 10, 11/12/2026): elenco .tbl-casi.tbl-gestione con lo sconto (percentuale, motivo, «Salva») sulla riga.{% endcomment %}
+<div class="pagina-stretta pagina-gestione">
+<div class="testa-pagina testa-ricevuti"><h1>Iscritti</h1><span class="conta">{{ righe|length }} approvat{{ righe|length|pluralize:"o,i" }}</span></div>
+<p class="spiega-sezione">Lo sconto vale da quando lo salvi, su tutti i consulenti e sui supplementi: i casi gia' firmati restano al prezzo di allora. Il motivo e' obbligatorio se lo sconto non e' zero e si legge in Prestazioni.</p>
+<div class="scheda-elenco"><table class="tbl-casi tbl-gestione">
+  <thead><tr><th>Chi</th><th>Dove</th><th class="text-end">Casi</th><th class="text-end">Sconto</th></tr></thead>
+  <tbody>
+  {% for r, form in righe %}
+    <tr>
+      <td class="c-paziente"><div class="cella-paziente"><span class="tondo-paziente sigla" aria-hidden="true">{{ r.user.first_name|first|upper }}{{ r.user.last_name|first|upper }}</span><div><strong>{{ r.user.get_full_name|default:r.user.username }}</strong><br><span class="codice-caso">{{ r.user.email }}</span></div></div></td>
+      <td class="c-dove">{% if r.clinica %}{{ r.clinica.denominazione }}{% else %}<span class="tenue">libero professionista</span>{% endif %}</td>
+      <td class="c-num">{{ r.casi }}<span class="solo-scheda"> cas{{ r.casi|pluralize:"o,i" }}</span></td>
+      <td class="c-sconto"><form method="post" action="{% url 'gestione:iscritto_sconto' r.pk %}" class="sconto">{% csrf_token %}
+        <div class="input-group">
+          <input type="number" class="form-control" name="{{ form.sconto_percentuale.html_name }}" value="{{ form.sconto_percentuale.value|default_if_none:''|stringformat:'s'|cut:'.00' }}" min="0" max="100" step="0.01" aria-label="Sconto in percentuale">
+          <span class="input-group-text">%</span>
+        </div>
+        <input class="form-control motivo" name="{{ form.sconto_motivo.html_name }}" value="{{ form.sconto_motivo.value|default_if_none:'' }}" maxlength="100" placeholder="motivo (es. osservatorio)" aria-label="Motivo dello sconto">
+        <button class="btn-secondario">Salva</button>
+      </form></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4" class="vuoto">Nessun iscritto approvato.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
 </div>
 {% endblock %}

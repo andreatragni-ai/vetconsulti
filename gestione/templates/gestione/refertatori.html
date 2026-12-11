@@ -2,25 +2,29 @@
 {% block title %}Esperti — Gestione — VetWay Consulti{% endblock %}
 {% block sotto_barra %}{% include "gestione/_sezioni.html" %}{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-end mb-2">
+{% comment %}Aspetto del redesign (mockup 10, 11/12/2026): elenco .tbl-casi.tbl-gestione, esami in etichette, disponibilita' in una pillola.{% endcomment %}
+<div class="pagina-stretta pagina-gestione">
+<div class="testa-pagina">
+  <h1>Esperti</h1>
   <a class="btn-nuova" href="{% url 'gestione:refertatore_nuovo' %}"><i class="bi bi-person-plus me-1"></i>Aggiungi esperto</a>
 </div>
-<div class="ovic-card"><div class="table-responsive">
-<table class="tbl-risultati align-middle">
+<div class="scheda-elenco">
+<table class="tbl-casi tbl-gestione">
   <thead><tr><th>Nome</th><th>Referta</th><th>Disponibile</th><th>Email</th></tr></thead>
   <tbody>
   {% for r in refertatori %}
     {% url 'gestione:refertatore' r.pk as url_ref %}
     <tr class="riga-cliccabile" onclick="window.location='{{ url_ref }}'">
-      <td><a href="{{ url_ref }}"><strong>{{ r }}</strong></a>{% if r.specializzazione %}<br><span class="codice-caso">{{ r.specializzazione }}</span>{% endif %}</td>
-      <td>{% for c in r.competenze.all %}{% if c.referente %}<span class="badge text-bg-secondary fw-normal">{{ c.get_tipo_esame_display }}{% if c.accetta_urgenze %} <i class="bi bi-lightning-fill" title="Accetta urgenze"></i>{% endif %}</span> {% endif %}{% empty %}<span class="text-muted">niente</span>{% endfor %}</td>
-      <td>{% if not r.attivo %}<span class="text-muted">non riceve casi</span>{% elif r.assente_il %}<span class="text-muted">non disponibile{% if r.rientro %}, rientra il {{ r.rientro|date:"d/m" }}{% elif r.rientro_mancato %}: l'assenza e' finita, non ha riattivato{% endif %}</span>{% else %}<i class="bi bi-check-circle text-success"></i> si'{% endif %}</td>
-      <td class="text-muted">{{ r.user.email }}</td>
+      <td class="c-paziente"><div class="cella-paziente"><span class="tondo-paziente sigla" aria-hidden="true">{{ r.user.first_name|first|upper }}{{ r.user.last_name|first|upper }}</span><div><a href="{{ url_ref }}"><strong>{{ r }}</strong></a>{% if r.specializzazione %}<br><span class="codice-caso">{{ r.specializzazione }}</span>{% endif %}</div></div></td>
+      <td class="c-referta"><div class="etichette">{% for c in r.competenze.all %}{% if c.referente %}<span class="etichetta">{{ c.get_tipo_esame_display }}</span>{% endif %}{% empty %}<span class="tenue">niente</span>{% endfor %}</div></td>
+      <td class="c-disp">{% if not r.attivo %}<span class="pill-stato">Non riceve casi</span>{% elif r.assente_il %}<span class="pill-stato pill-stato--attesa">Non disponibile{% if r.rientro %}, rientra il {{ r.rientro|date:"d/m" }}{% elif r.rientro_mancato %}: l'assenza e' finita, non ha riattivato{% endif %}</span>{% else %}<span class="pill-stato pill-stato--ok">Disponibile</span>{% endif %}</td>
+      <td class="c-email">{{ r.user.email }}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="4" class="text-muted text-center py-4">Nessun esperto ancora.</td></tr>
+    <tr><td colspan="4" class="vuoto">Nessun esperto ancora.</td></tr>
   {% endfor %}
   </tbody>
 </table>
-</div></div>
+</div>
+</div>
 {% endblock %}

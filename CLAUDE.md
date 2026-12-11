@@ -28,8 +28,7 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   `claude/redesign-ui-98a6c7` (NON in `main`, non sullo staging): una pagina
   alla volta, ognuna con il suo mockup `static/mockup/redesign_NN_*.html`
   approvato da Andre. Fatte la cornice (barra unica, pie' di pagina, pillole
-  di stato), «I miei casi», la pagina del caso, «Nuovo caso» (i quattro passi), casi chiusi e profilo di chi chiede, «Casi ricevuti», refertazione e profilo del consulente, accesso, iscrizione e password, la Gestione dei casi («Da fare», «Casi», scheda del caso); le altre pagine della Gestione (iscrizioni, iscritti, esperti, listino, prestazioni) hanno ancora l'aspetto vecchio
-  dentro la cornice nuova. Tutto in `consulti.css` (variabili `--cx-*`):
+  di stato), «I miei casi», la pagina del caso, «Nuovo caso» (i quattro passi), casi chiusi e profilo di chi chiede, «Casi ricevuti», refertazione e profilo del consulente, accesso, iscrizione e password, tutta la Gestione. Restano con l'aspetto vecchio dentro la cornice nuova sei pagine minori: privacy e termini (`core/_legale_base.html`), il protocollo eco (`eco/protocollo.html`), la versione letta di un referto (`referti/versione_letta.html`), `accounts/senza_profilo.html`, 403 e 404. Tutto in `consulti.css` (variabili `--cx-*`):
   vetway-ui non si tocca finche' Andre non decide di portarlo su VetWay.
   Come si converte una pagina: `README.md`, «Grafica».
 - Il catalogo delle proiezioni eco e' quello di Andre (11/09/2026): 31 righe,

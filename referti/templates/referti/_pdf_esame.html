@@ -1,0 +1,49 @@
+{% comment %}
+Il PDF dell'esame dal software di chi referta (solo Holter, 12/12/2026;
+mockup static/mockup/holter_pdf_nel_referto.html). Sta DENTRO il form della
+bozza (_editor.html), quindi niente <form> annidato: il campo file e
+«Rimuovi» parlano con htmx (referti:pdf_esame, referti:pdf_esame_togli) e la
+risposta e' questo stesso riquadro. Il trascinamento lo fa il JS della pagina
+di refertazione ([data-pdf-esame]). Contesto: richiesta, referto,
+errore_pdf_esame. Facoltativo: si firma anche senza.
+{% endcomment %}
+<div id="pdf-esame" data-pdf-esame>
+  <div class="sezione-sottotitolo mt-3">PDF dell'esame · facoltativo</div>
+  <p class="small text-muted mb-2">Il PDF che stampa il tuo software Holter (conteggi, strisce, grafici). Chi ha chiesto il caso lo riceve insieme al referto. Le conclusioni restano quelle scritte qui sopra: nel PDF non serve ripeterle.</p>
+  {% if referto.pdf_esame %}
+  <div class="file-caricato">
+    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+    <span class="nome">
+      <a href="{% url 'referti:pdf_esame' richiesta.pk %}" target="_blank" rel="noopener">{{ referto.pdf_esame_nome }}</a>
+      <span class="meta">PDF dell'esame{% if referto.pdf_esame_pagine %} · {{ referto.pdf_esame_pagine }} pagin{{ referto.pdf_esame_pagine|pluralize:"a,e" }}{% endif %}{% if referto.pdf_esame_dimensione %} · {{ referto.pdf_esame_dimensione|filesizeformat }}{% endif %}</span>
+    </span>
+    <span class="azioni">
+      <label class="btn btn-outline-secondary btn-sm mb-0">
+        <input type="file" name="pdf_esame" class="visually-hidden" accept=".pdf,application/pdf"
+               hx-post="{% url 'referti:pdf_esame' richiesta.pk %}" hx-trigger="change" hx-encoding="multipart/form-data"
+               hx-target="#pdf-esame" hx-swap="outerHTML">
+        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Sostituisci<span class="visually-hidden"> {{ referto.pdf_esame_nome }}</span>
+      </label>
+      <button type="button" class="btn btn-outline-danger btn-sm"
+              hx-post="{% url 'referti:pdf_esame_togli' richiesta.pk %}" hx-target="#pdf-esame" hx-swap="outerHTML"
+              hx-confirm="Togliere «{{ referto.pdf_esame_nome }}» dal {{ richiesta.lessico.documento }}?">
+        <i class="bi bi-trash me-1" aria-hidden="true"></i>Rimuovi<span class="visually-hidden"> {{ referto.pdf_esame_nome }}</span>
+      </button>
+    </span>
+  </div>
+  <p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Con la firma il PDF resta legato al {{ richiesta.lessico.documento }} e non si cambia piu': per sostituirlo servira' una rettifica.</p>
+  {% else %}
+  <div class="zona-carica compatta">
+    <label class="zona-carica-area">
+      <input type="file" name="pdf_esame" class="visually-hidden" accept=".pdf,application/pdf"
+             hx-post="{% url 'referti:pdf_esame' richiesta.pk %}" hx-trigger="change" hx-encoding="multipart/form-data"
+             hx-target="#pdf-esame" hx-swap="outerHTML">
+      <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+      <span class="testo"><span class="solo-mouse">Trascina qui il PDF dell'esame</span><span class="solo-tocco">Tocca per scegliere il PDF dell'esame</span></span>
+      <span class="sottotesto">Un solo PDF, fino a {{ referto.pdf_esame_max_mb }} MB</span>
+      <span class="cta"><i class="bi bi-folder2-open" aria-hidden="true"></i>Scegli il file</span>
+    </label>
+  </div>
+  {% endif %}
+  <div class="zona-carica-stato{% if errore_pdf_esame %} errore{% endif %}" aria-live="polite" data-pdf-esame-stato>{{ errore_pdf_esame|default:"" }}</div>
+</div>

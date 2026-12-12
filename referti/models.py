@@ -21,6 +21,17 @@ ha firmato, quando, il PDF. Nasce solo da due rotte esplicite:
 Chi ha chiesto vede SOLO le versioni firmate: una bozza di rettifica
 salvata ma non emessa non esce dal portale.
 
+## Il PDF dell'esame (solo Holter, 12/12/2026)
+
+Chi referta un Holter riapre la registrazione con il suo software, che
+stampa un PDF (conteggi, strisce, grafici): lo puo' allegare al referto
+(`Referto.allega_pdf_esame`), facoltativo. Finche' e' sulla copia di
+lavoro si sostituisce e si toglie; alla firma la versione ne prende il
+riferimento (`VersioneReferto.pdf_esame`, lo stesso file, non una copia) e
+da li' non cambia piu': per sostituirlo serve una rettifica, e ogni
+versione tiene il suo. Un file a cui punta una versione firmata non si
+cancella mai dal disco. Il testo del PDF non si legge (consulti/pdf_esame.py).
+
 `classificazione` e' un JSON perche' cambia per esame: per l'ECG contiene
 `rischio_anestesia`, per l'eco un domani lo stadio ACVIM. Le voci di ogni
 tipo stanno in `referti/blocchi.py`, non in colonne: una colonna per esame
@@ -28,12 +39,15 @@ vorrebbe dire una migrazione a ogni esame nuovo.
 """
 
 import logging
+import os
+import uuid
 
 from django.conf import settings
 from django.db import models, transaction
 from django.utils import timezone
 
 from consulti.models import Richiesta
+from core.tipi import TipoEsame
 
 logger = logging.getLogger('referti')
 
@@ -46,6 +60,29 @@ class RefertoGiaFirmato(Exception):
 
 class RefertoNonFirmabile(ValueError):
     """Il messaggio e' pensato per l'utente."""
+
+
+class PdfEsameNonValido(ValueError):
+    """Il PDF dell'esame non si puo' allegare; il messaggio e' per l'utente."""
+
+
+def _dimensione(campo_file):
+    """I byte di un file allegato, None se il file non c'e' (piu')."""
+    if not campo_file:
+        return None
+    try:
+        return campo_file.size
+    except (OSError, ValueError):
+        return None
+
+
+def _campi_pdf_esame():
+    """I tre campi del PDF dell'esame, uguali su Referto e VersioneReferto."""
+    return {
+        'pdf_esame': models.FileField(upload_to='referti/esame/%Y/', blank=True, null=True, max_length=300),
+        'pdf_esame_nome': models.CharField(max_length=255, blank=True),
+        'pdf_esame_pagine': models.PositiveSmallIntegerField(null=True, blank=True),
+    }
 
 
 class Referto(models.Model):
@@ -64,6 +101,10 @@ class Referto(models.Model):
     pdf = models.FileField(upload_to='referti/%Y/', blank=True, null=True, max_length=300,
                            help_text='PDF dell\'ultima versione firmata (lo stesso file della versione).')
     versione = models.PositiveIntegerField(default=1, help_text='Numero dell\'ultima versione firmata.')
+    # Il PDF dell'esame dal software di chi referta (solo Holter), sulla copia di lavoro.
+    pdf_esame = _campi_pdf_esame()['pdf_esame']
+    pdf_esame_nome = _campi_pdf_esame()['pdf_esame_nome']
+    pdf_esame_pagine = _campi_pdf_esame()['pdf_esame_pagine']
     creato_il = models.DateTimeField(auto_now_add=True)
     aggiornato_il = models.DateTimeField(auto_now=True)
 
@@ -90,7 +131,64 @@ class Referto(models.Model):
         ultima = self.ultima_versione
         if ultima is None:
             return False
-        return any(getattr(self, c) != getattr(ultima, c) for c in CAMPI_TESTO)
+        return (any(getattr(self, c) != getattr(ultima, c) for c in CAMPI_TESTO)
+                or (self.pdf_esame.name or '') != (ultima.pdf_esame.name or ''))
+
+    # ── Il PDF dell'esame (solo Holter) ──
+
+    @property
+    def ammette_pdf_esame(self):
+        return self.richiesta.tipo_esame == TipoEsame.HOLTER
+
+    @property
+    def pdf_esame_dimensione(self):
+        return _dimensione(self.pdf_esame)
+
+    @property
+    def pdf_esame_max_mb(self):
+        return settings.PDF_ESAME_MAX_BYTE // (1024 * 1024)
+
+    def _libera_pdf_esame(self):
+        """Toglie il PDF dalla copia di lavoro. Il file si cancella dal disco
+        solo se nessuna versione firmata lo usa."""
+        vecchio = self.pdf_esame.name
+        self.pdf_esame = None
+        self.pdf_esame_nome = ''
+        self.pdf_esame_pagine = None
+        if vecchio and not self.versioni.filter(pdf_esame=vecchio).exists():
+            self._meta.get_field('pdf_esame').storage.delete(vecchio)
+
+    def allega_pdf_esame(self, file_obj, utente):
+        """Allega (o sostituisce) il PDF dell'esame sulla copia di lavoro.
+        Non firma e non cambia stato. PdfEsameNonValido dice perche' no."""
+        from consulti import pdf_esame as controllo
+
+        self._pretendi_refertatore(utente)
+        if not self.ammette_pdf_esame:
+            raise PdfEsameNonValido('Il PDF dell\'esame si allega solo al referto di un Holter.')
+        nome = os.path.basename(getattr(file_obj, 'name', '') or '') or 'esame.pdf'
+        if not nome.lower().endswith('.pdf'):
+            raise PdfEsameNonValido(f'«{nome}» non e\' un PDF: esporta l\'esame in PDF dal tuo software Holter.')
+        limite = settings.PDF_ESAME_MAX_BYTE
+        if file_obj.size > limite:
+            raise PdfEsameNonValido(
+                f'Il PDF pesa {file_obj.size / 1024 / 1024:.0f} MB: il limite e\' {limite // (1024 * 1024)} MB. '
+                f'Esportalo di nuovo con meno pagine o senza immagini ad alta risoluzione.')
+        try:
+            pagine, _ = controllo.esamina(file_obj)
+        except controllo.PdfNonLeggibile:
+            raise PdfEsameNonValido(f'«{nome}» non si apre come PDF: esportalo di nuovo dal tuo software Holter.')
+        file_obj.seek(0)
+        self._libera_pdf_esame()
+        self.pdf_esame.save(f'{self.richiesta.codice}_esame_{uuid.uuid4().hex[:8]}.pdf', file_obj, save=False)
+        self.pdf_esame_nome = nome[:255]
+        self.pdf_esame_pagine = pagine
+        self.save(update_fields=['pdf_esame', 'pdf_esame_nome', 'pdf_esame_pagine', 'aggiornato_il'])
+
+    def togli_pdf_esame(self, utente):
+        self._pretendi_refertatore(utente)
+        self._libera_pdf_esame()
+        self.save(update_fields=['pdf_esame', 'pdf_esame_nome', 'pdf_esame_pagine', 'aggiornato_il'])
 
     def _pretendi_refertatore(self, utente):
         refertatore = getattr(utente, 'refertatore', None)
@@ -101,7 +199,10 @@ class Referto(models.Model):
         return VersioneReferto.objects.create(
             referto=self, numero=numero, descrizione=self.descrizione, conclusioni=self.conclusioni,
             raccomandazioni=self.raccomandazioni, classificazione=self.classificazione,
-            firmato_il=self.firmato_il, firmato_da=utente, motivo_rettifica=motivo)
+            firmato_il=self.firmato_il, firmato_da=utente, motivo_rettifica=motivo,
+            # Lo stesso file della copia di lavoro: da qui non cambia piu'.
+            pdf_esame=self.pdf_esame.name or None, pdf_esame_nome=self.pdf_esame_nome,
+            pdf_esame_pagine=self.pdf_esame_pagine)
 
     def _genera_pdf(self, versione):
         # Il PDF fuori dalla transazione: se WeasyPrint fallisce il referto
@@ -132,7 +233,8 @@ class Referto(models.Model):
             self.save(update_fields=['firmato_il', 'firmato_da', 'versione', 'aggiornato_il'])
             versione = self._istantanea(utente, 1)
             self.richiesta.segna_refertata(utente)
-            self.richiesta.registra('REFERTO_FIRMATO', utente, referto=self.id, versione=1)
+            self.richiesta.registra('REFERTO_FIRMATO', utente, referto=self.id, versione=1,
+                                    **({'pdf_esame': self.pdf_esame_nome} if self.pdf_esame else {}))
             registra_prestazione(self.richiesta)
         self._genera_pdf(versione)
         return versione
@@ -149,7 +251,8 @@ class Referto(models.Model):
         if not (self.conclusioni or '').strip():
             raise RefertoNonFirmabile('Un referto senza conclusioni non si firma.')
         if not self.modificato_dopo_la_firma():
-            raise RefertoNonFirmabile('Il testo e\' identico all\'ultima versione firmata: niente da rettificare.')
+            raise RefertoNonFirmabile('Il referto e\' identico all\'ultima versione firmata (testo e PDF '
+                                      'dell\'esame): niente da rettificare.')
 
         with transaction.atomic():
             numero = self.versione + 1
@@ -160,7 +263,8 @@ class Referto(models.Model):
             self.save(update_fields=['firmato_il', 'firmato_da', 'versione', 'motivo_rettifica', 'aggiornato_il'])
             versione = self._istantanea(utente, numero, motivo)
             self.richiesta.registra('REFERTO_RETTIFICATO', utente, referto=self.id, versione=numero,
-                                    motivo=motivo)
+                                    motivo=motivo,
+                                    **({'pdf_esame': self.pdf_esame_nome} if self.pdf_esame else {}))
         self._genera_pdf(versione)
         return versione
 
@@ -180,6 +284,10 @@ class VersioneReferto(models.Model):
                                    related_name='versioni_firmate')
     motivo_rettifica = models.TextField(blank=True, help_text='Vuoto per la versione 1.')
     pdf = models.FileField(upload_to='referti/%Y/', blank=True, null=True, max_length=300)
+    # Il PDF dell'esame allegato a QUESTA versione (solo Holter): fa parte del firmato.
+    pdf_esame = _campi_pdf_esame()['pdf_esame']
+    pdf_esame_nome = _campi_pdf_esame()['pdf_esame_nome']
+    pdf_esame_pagine = _campi_pdf_esame()['pdf_esame_pagine']
 
     CAMPI_FIRMATI = ('numero', 'descrizione', 'conclusioni', 'raccomandazioni', 'classificazione',
                      'firmato_il', 'firmato_da_id', 'motivo_rettifica')
@@ -203,11 +311,17 @@ class VersioneReferto(models.Model):
     def e_rettifica(self):
         return self.numero > 1
 
+    @property
+    def pdf_esame_dimensione(self):
+        return _dimensione(self.pdf_esame)
+
     def save(self, *args, **kwargs):
         # I testi di una versione firmata non cambiano; solo il PDF puo'
-        # arrivare dopo (generazione fallita alla firma e rifatta).
+        # arrivare dopo (generazione fallita alla firma e rifatta). Il PDF
+        # dell'esame invece e' parte del firmato: non si tocca.
         if self.pk is not None:
-            originale = VersioneReferto.objects.filter(pk=self.pk).values(*self.CAMPI_FIRMATI).first()
-            if originale and any(originale[k] != getattr(self, k) for k in self.CAMPI_FIRMATI):
+            originale = VersioneReferto.objects.filter(pk=self.pk).values(*self.CAMPI_FIRMATI, 'pdf_esame').first()
+            if originale and (any(originale[k] != getattr(self, k) for k in self.CAMPI_FIRMATI)
+                              or (originale['pdf_esame'] or '') != (self.pdf_esame.name or '')):
                 raise ValueError('Una versione firmata non si riscrive: si emette una rettifica.')
         super().save(*args, **kwargs)

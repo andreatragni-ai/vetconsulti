@@ -11,7 +11,11 @@ urlpatterns = [
     path('caso/<int:pk>/firma/', views.firma, name='firma'),
     path('caso/<int:pk>/rettifica/', views.rettifica, name='rettifica'),
     path('caso/<int:pk>/anteprima/', views.anteprima, name='anteprima'),
+    # Il PDF dell'esame dal software di chi referta (solo Holter).
+    path('caso/<int:pk>/pdf-esame/', views.pdf_esame, name='pdf_esame'),
+    path('caso/<int:pk>/pdf-esame/togli/', views.pdf_esame_togli, name='pdf_esame_togli'),
     # PDF firmati: pk e' il REFERTO (ultima versione) o la VERSIONE.
     path('<int:pk>/pdf/', views.stampa, name='stampa'),
     path('versione/<int:pk>/pdf/', views.stampa_versione, name='stampa_versione'),
+    path('versione/<int:pk>/esame/', views.pdf_esame_versione, name='pdf_esame_versione'),
 ]

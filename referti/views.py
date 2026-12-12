@@ -37,7 +37,7 @@ from core.views_media import consegna
 from . import pdf
 from .blocchi import classificazione_leggibile
 from .forms import RefertoForm
-from .models import Referto, RefertoGiaFirmato, RefertoNonFirmabile, VersioneReferto
+from .models import PdfEsameNonValido, Referto, RefertoGiaFirmato, RefertoNonFirmabile, VersioneReferto
 
 STATI_CON_EDITOR = (StatoRichiesta.PRESA_IN_CARICO, StatoRichiesta.REFERTATA)
 
@@ -212,6 +212,82 @@ def anteprima(request, pk):
     risposta = HttpResponse(pdf.genera_pdf(referto), content_type='application/pdf')
     risposta['Content-Disposition'] = f'inline; filename="{richiesta.codice}_anteprima.pdf"'
     return risposta
+
+
+# ── Il PDF dell'esame, dal software di chi referta (solo Holter) ─────────────
+
+def _risposta_pdf_esame(request, richiesta, referto, errore=None):
+    """Con htmx il riquadro aggiornato (anche con l'errore: sempre 200, cosi'
+    htmx lo mostra); senza, si torna alla pagina con un messaggio."""
+    if request.htmx:
+        return render(request, 'referti/_pdf_esame.html',
+                      {'richiesta': richiesta, 'referto': referto, 'errore_pdf_esame': errore})
+    if errore:
+        messages.error(request, errore)
+    return redirect(reverse('referti:refertazione', args=[richiesta.pk]) + '#pdf-esame')
+
+
+def _referto_per_pdf_esame(request, pk):
+    """(richiesta, referto, errore): il referto su cui si lavora, o perche' no."""
+    richiesta = caso_del_refertatore(request.user, pk)
+    if richiesta.tipo_esame != TipoEsame.HOLTER:
+        raise Http404
+    referto = Referto.objects.filter(richiesta=richiesta).first()
+    if richiesta.stato not in STATI_CON_EDITOR or referto is None:
+        return richiesta, referto, (f'Il caso e\' «{richiesta.stato_leggibile}»: '
+                                    f'il PDF dell\'esame non si cambia.')
+    return richiesta, referto, None
+
+
+@login_required
+def pdf_esame(request, pk):
+    """POST: allega o sostituisce il PDF dell'esame sulla copia di lavoro.
+    GET: lo apre (solo chi referta: e' ancora bozza). Mai una firma."""
+    if request.method != 'POST':
+        richiesta = caso_del_refertatore(request.user, pk)
+        referto = Referto.objects.filter(richiesta=richiesta).first()
+        if referto is None or not referto.pdf_esame:
+            raise Http404
+        return consegna(referto.pdf_esame.name, nome_scaricato=referto.pdf_esame_nome, inline=True)
+    richiesta, referto, errore = _referto_per_pdf_esame(request, pk)
+    if errore is None:
+        file_obj = request.FILES.get('pdf_esame')
+        if file_obj is None:
+            errore = 'Scegli il PDF dell\'esame da allegare.'
+        else:
+            try:
+                referto.allega_pdf_esame(file_obj, request.user)
+            except (PdfEsameNonValido, PermissionError) as e:
+                errore = str(e)
+    return _risposta_pdf_esame(request, richiesta, referto, errore)
+
+
+@login_required
+@require_POST
+def pdf_esame_togli(request, pk):
+    richiesta, referto, errore = _referto_per_pdf_esame(request, pk)
+    if errore is None:
+        try:
+            referto.togli_pdf_esame(request.user)
+        except PermissionError as e:
+            errore = str(e)
+    return _risposta_pdf_esame(request, richiesta, referto, errore)
+
+
+@login_required
+@xframe_options_sameorigin
+def pdf_esame_versione(request, pk):
+    """Il PDF dell'esame allegato a una versione firmata: lo legge chi legge
+    il referto (stessa regola, stessa traccia degli accessi)."""
+    versione = get_object_or_404(VersioneReferto.objects.select_related('referto__richiesta__richiedente'), pk=pk)
+    richiesta = versione.referto.richiesta
+    if not _puo_vedere_versioni(request.user, richiesta) or not versione.pdf_esame:
+        raise Http404
+    pagina = f'PDF dell\'esame, {richiesta.lessico.documento} v{versione.numero}'
+    registra_accesso_staff(request.user, richiesta, pagina)
+    registra_accesso_storico(request.user, richiesta, pagina)
+    return consegna(versione.pdf_esame.name, inline=True,
+                    nome_scaricato=f'{richiesta.codice}_v{versione.numero}_esame.pdf')
 
 
 # ── PDF delle versioni firmate ───────────────────────────────────────────────

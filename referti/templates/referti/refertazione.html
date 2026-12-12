@@ -241,7 +241,36 @@ consulto e i messaggi. Sotto si impilano: visore, consulto, dati.{% endcomment %
     sporco = true;
     stato.innerHTML = '<span class="stato-salvataggio"><i class="bi bi-pencil me-1"></i>Modifiche non ancora salvate</span>';
   }
-  form.addEventListener('input', segnaSporco);
+  // Il campo del PDF dell'esame non e' testo della bozza: parte da solo (htmx).
+  form.addEventListener('input', function (e) { if (e.target.type !== 'file') { segnaSporco(); } });
+
+  // ── PDF dell'esame (solo Holter, referti/_pdf_esame.html) ──
+  // Trascinare il file sulla zona equivale a sceglierlo; durante l'invio lo
+  // si dice. Il riquadro si ridisegna a ogni risposta: ascolto delegato.
+  form.addEventListener('dragover', function (e) {
+    if (e.target.closest('[data-pdf-esame] .zona-carica')) { e.preventDefault(); }
+  });
+  form.addEventListener('drop', function (e) {
+    var zona = e.target.closest('[data-pdf-esame] .zona-carica');
+    if (!zona || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    var campo = zona.querySelector('input[type=file]');
+    campo.files = e.dataTransfer.files;
+    htmx.trigger(campo, 'change');
+  });
+  document.body.addEventListener('htmx:beforeRequest', function (e) {
+    var riquadro = e.detail.elt.closest && e.detail.elt.closest('[data-pdf-esame]');
+    if (!riquadro) return;
+    var dove = riquadro.querySelector('[data-pdf-esame-stato]');
+    dove.classList.remove('errore');
+    dove.textContent = 'Un momento…';
+  });
+  document.body.addEventListener('htmx:afterRequest', function (e) {
+    var riquadro = e.detail.elt.closest && e.detail.elt.closest('[data-pdf-esame]');
+    if (!riquadro || e.detail.successful) return;
+    var dove = document.querySelector('[data-pdf-esame-stato]');
+    if (dove) { dove.classList.add('errore'); dove.textContent = 'Non riuscito: controlla la connessione e riprova.'; }
+  });
   // 'change' solo per i select: su una textarea arriva anche al blur, a
   // testo gia' salvato, e la segnerebbe sporca per niente.
   form.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') { segnaSporco(); } });
@@ -273,7 +302,20 @@ consulto e i messaggi. Sotto si impilano: visore, consulto, dati.{% endcomment %
   });
 
   var btnFirma = document.getElementById('btn-firma');
-  if (btnFirma) { btnFirma.addEventListener('click', function () { if (sporco) { salvaOra(); } }); }
+  if (btnFirma) {
+    // La conferma dice anche del PDF dell'esame, se c'e'. Si aggiorna quando
+    // il riquadro cambia e non al clic: la modale di Bootstrap ascolta in
+    // cattura e leggerebbe il testo di prima.
+    var dettaglio = btnFirma.getAttribute('data-elimina-dettaglio');
+    var aggiornaConferma = function () {
+      var conPdf = document.querySelector('[data-pdf-esame] .file-caricato');
+      btnFirma.setAttribute('data-elimina-dettaglio',
+        (conPdf ? 'Insieme al testo si firma il PDF dell\'esame allegato. ' : '') + dettaglio);
+    };
+    aggiornaConferma();
+    document.body.addEventListener('htmx:afterSettle', aggiornaConferma);
+    btnFirma.addEventListener('click', function () { if (sporco) { salvaOra(); } });
+  }
 
   // La modale del pacchetto e' inclusa da base.html DOPO questo script:
   // ascolto delegato sul documento, non sul form (che qui non esiste ancora).

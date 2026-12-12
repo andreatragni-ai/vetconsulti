@@ -40,7 +40,12 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
   12/12/2026 (Andre)**: per l'Holter e' obbligatorio il file
   dell'apparecchio, in qualsiasi formato, e il referto PDF del software
   e' facoltativo (`regole.elementi_obbligatori`); i casi gia' inviati con
-  il solo PDF restano come sono. Il PDF deve aprirsi
+  il solo PDF restano come sono. Lo stesso giorno: chi referta un Holter
+  puo' allegare al referto il **PDF dell'esame** uscito dal suo software
+  (facoltativo, un PDF fino a PDF_ESAME_MAX_BYTE, migrazione referti 0002;
+  mockup `holter_pdf_nel_referto.html`); chi ha chiesto lo trova sotto il
+  referto firmato, «Allegato al referto». Da discutere con Andre: l'Holter
+  che sta gia' (o finisce) su VetWay. Il PDF deve aprirsi
   (pdfinfo), al massimo PDF_ESAME_MAX_BYTE (20 MB); si mostrano le pagine
   (Allegato.pagine, migrazione consulti 0010) e la pagina 1 (pdftoppm).
   Il testo dei PDF non si legge mai: un test lo controlla nel codice.

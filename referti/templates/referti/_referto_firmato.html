@@ -21,9 +21,21 @@ Il PDF solo dove c'e' (lessico.con_pdf): il consulto eco si legge qui e basta.
   {% for etichetta, valore in classificazione_ultima %}
     {% include "_dato.html" with label=etichetta val=valore %}
   {% endfor %}
+  {% if ultima.pdf_esame %}
+  {# Il PDF dell'esame dal software di chi ha refertato (solo Holter): parte della versione firmata. #}
+  <div class="sezione-sottotitolo mt-3">Allegato al {{ richiesta.lessico.documento }}</div>
+  <div class="file-caricato">
+    <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+    <span class="nome">
+      <a href="{% url 'referti:pdf_esame_versione' ultima.pk %}" target="_blank" rel="noopener">PDF dell'esame Holter</a>
+      <span class="meta">Dal software di chi ha refertato · {{ ultima.pdf_esame_nome }}{% if ultima.pdf_esame_pagine %} · {{ ultima.pdf_esame_pagine }} pagin{{ ultima.pdf_esame_pagine|pluralize:"a,e" }}{% endif %}{% if ultima.pdf_esame_dimensione %} · {{ ultima.pdf_esame_dimensione|filesizeformat }}{% endif %}</span>
+    </span>
+    <span class="azioni"><a class="btn btn-outline-secondary btn-sm" href="{% url 'referti:pdf_esame_versione' ultima.pk %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Apri</a></span>
+  </div>
+  {% endif %}
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 barra-azioni-testata referto-piede">
     <span class="firmato-da"><i class="bi bi-pen me-1"></i>Firmato da {{ richiesta.refertatore.nome_completo }} il {{ ultima.firmato_il|date:"d/m/Y" }} alle {{ ultima.firmato_il|date:"H:i" }}</span>
-    {% if richiesta.lessico.con_pdf %}<a class="btn-nuova text-decoration-none" href="{% url 'referti:stampa_versione' ultima.pk %}"><i class="bi bi-file-earmark-pdf me-1"></i>Scarica il PDF</a>{% endif %}
+    {% if richiesta.lessico.con_pdf %}<a class="btn-nuova text-decoration-none" href="{% url 'referti:stampa_versione' ultima.pk %}"><i class="bi bi-file-earmark-pdf me-1"></i>{% if ultima.pdf_esame %}Scarica il {{ richiesta.lessico.documento }} (PDF){% else %}Scarica il PDF{% endif %}</a>{% endif %}
   </div>
   {% if versioni|length > 1 %}
   <div class="sezione-sottotitolo mt-3">Versioni precedenti</div>
@@ -37,7 +49,7 @@ Il PDF solo dove c'e' (lessico.con_pdf): il consulto eco si legge qui e basta.
         <td class="num-tab">{{ v.firmato_il|date:"d/m/Y H:i" }}</td>
         <td>{{ v.motivo_rettifica|default:"prima firma" }}
           <details class="small"><summary class="text-muted">{{ richiesta.lessico.caselle.1 }} di allora</summary><div class="mt-1 testo-a-capo">{{ v.conclusioni }}</div></details></td>
-        <td class="td-kebab"><a href="{% url 'referti:stampa_versione' v.pk %}">{% if richiesta.lessico.con_pdf %}<i class="bi bi-file-earmark-pdf me-1"></i>PDF{% else %}<i class="bi bi-file-earmark-text me-1"></i>Leggi{% endif %}</a></td>
+        <td class="td-kebab"><a href="{% url 'referti:stampa_versione' v.pk %}">{% if richiesta.lessico.con_pdf %}<i class="bi bi-file-earmark-pdf me-1"></i>PDF{% else %}<i class="bi bi-file-earmark-text me-1"></i>Leggi{% endif %}</a>{% if v.pdf_esame %} · <a href="{% url 'referti:pdf_esame_versione' v.pk %}" target="_blank" rel="noopener">Esame</a>{% endif %}</td>
       </tr>
     {% endif %}{% endfor %}
     </tbody>

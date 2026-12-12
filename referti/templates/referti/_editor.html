@@ -18,6 +18,7 @@ data-rotta-firma dice al JS quale, per salvare prima di confermare.
   {% include "_campo_dettatura.html" with campo=form.conclusioni caso=richiesta.pk %}
   {% include "_campo_dettatura.html" with campo=form.raccomandazioni caso=richiesta.pk %}
   {% include form.blocco.partial %}
+  {% if referto.ammette_pdf_esame %}{% include "referti/_pdf_esame.html" %}{% endif %}
 
   <div class="referto-barra barra-azioni-testata mt-2">
     <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-save me-1"></i>Salva bozza</button>

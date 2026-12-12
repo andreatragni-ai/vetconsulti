@@ -236,6 +236,15 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   la prestazione si registra una volta sola, alla prima firma. Il JS della
   pagina di refertazione salva prima di confermare la firma: la modale del
   pacchetto e' inclusa DOPO `extra_js`, quindi si ascolta sul documento.
+  **PDF dell'esame (solo Holter, 12/12/2026)**: chi referta puo' allegare
+  al referto il PDF del suo software (`Referto.allega_pdf_esame`,
+  facoltativo; riquadro `referti/_pdf_esame.html` dentro il form della
+  bozza, quindi senza `<form>` annidato: parla con htmx). Alla firma la
+  versione prende lo stesso file e da li' non cambia (`CAMPI_FIRMATI` +
+  `pdf_esame`): si sostituisce solo con una rettifica, e un file a cui
+  punta una versione non si cancella mai. Lo apre chi puo' leggere il
+  referto (`referti:pdf_esame_versione`); l'email resta senza allegati.
+  Test: `referti/tests_pdf_esame.py`.
 - `config/settings/prod.py`: tutto dall'ambiente, `check --deploy` pulito.
 
 Struttura delle app e dettagli: `README.md`. Installazione server:

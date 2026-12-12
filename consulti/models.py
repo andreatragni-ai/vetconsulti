@@ -348,6 +348,18 @@ class Richiesta(models.Model):
         self.registra('INTEGRAZIONE_EVASA', utente, quante=len(aperte))
         return len(aperte)
 
+    def _chiudi_integrazioni_superate(self, utente=None):
+        """Il caso si chiude (firma, o «non refertabile») con una richiesta
+        di integrazione ancora aperta: l'esperto ha deciso di fare senza.
+        La richiesta si chiude da sola, senno' chi ha chiesto resta con
+        «carica quello che serve» su un caso finito (collaudo del 12/12/2026)."""
+        aperte = self.integrazioni.filter(evasa_il__isnull=True)
+        quante = aperte.count()
+        if quante:
+            aperte.update(evasa_il=timezone.now())
+            self.registra('INTEGRAZIONE_SUPERATA', utente, quante=quante)
+        return quante
+
     @property
     def apre_al_caricamento(self):
         """Il richiedente puo' aggiungere file: in bozza sempre, dopo l'invio
@@ -412,6 +424,7 @@ class Richiesta(models.Model):
         self.chiusa_il = timezone.now()
         self.save(update_fields=['stato', 'motivo_rifiuto', 'chiusa_il'])
         self.registra('NON_REFERTABILE', utente, motivo=self.motivo_rifiuto)
+        self._chiudi_integrazioni_superate(utente)
 
     def annulla(self, utente=None):
         """Solo chi ha chiesto annulla, e solo prima che qualcuno ci lavori."""
@@ -484,6 +497,7 @@ class Richiesta(models.Model):
         self.chiusa_il = timezone.now()
         self.save(update_fields=['stato', 'chiusa_il'])
         self.registra('REFERTATA', utente)
+        self._chiudi_integrazioni_superate(utente)
 
     @property
     def chiusa(self):

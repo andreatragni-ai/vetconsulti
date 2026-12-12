@@ -23,6 +23,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import Clinica, Refertatore, Richiedente, TipoRichiedente
 from consulti.models import Richiesta, StatoRichiesta, TransizioneNonValida
+from consulti.permessi import registra_accesso_staff
 from consulti.racconto import racconta
 from notifiche import servizi
 
@@ -86,6 +87,9 @@ def casi(request):
 def caso(request, pk):
     richiesta = get_object_or_404(q.inviati(), pk=pk)
     richiesta = q.con_scadenza([richiesta])[0]
+    # Come dalla pagina del caso: qui lo staff legge quesito e storia, e lascia
+    # traccia (prima da questa scheda non la lasciava: collaudo del 12/12/2026).
+    registra_accesso_staff(request.user, richiesta, 'scheda in Gestione')
     eventi = richiesta.audit.select_related('utente')
     return render(request, 'gestione/caso.html', {
         'sezione': 'casi',

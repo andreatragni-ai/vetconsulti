@@ -206,7 +206,9 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   software e' facoltativo, prima era il contrario); per l'eco niente blocca, PDF delle misure
   e proiezioni avvisano e basta (5/12/2026, niente presa d'atto: il caso
   parte `inviata_incompleta`). L'esperto puo' accettare **con riserva** chiedendo integrazioni
-  (`Integrazione`, `consulti/tests_integrazioni.py`). Finche' c'e'
+  (`Integrazione`, `consulti/tests_integrazioni.py`); se poi firma o chiude
+  «non refertabile» senza aspettarla, la richiesta si chiude da sola
+  (`INTEGRAZIONE_SUPERATA`, 12/12/2026). Finche' c'e'
   un'integrazione aperta — e solo allora — il caso gia' inviato riaccetta
   file: e' `Richiesta.apre_al_caricamento`, non `modificabile`. «Urgente» e'
   solo un segnale dal 7/12/2026 (TC3-02): il caso va in cima alla lista del
@@ -229,7 +231,8 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   mai serviti come statici (FileResponse in dev, X-Accel-Redirect in prod).
   `?inline=1` li mostra nel visore (iframe della stessa origine, SAMEORIGIN).
 - `consulti/permessi.py`: solo il refertatore assegnato agisce, il
-  richiedente sul suo caso, lo staff legge e lascia ACCESSO_STAFF, gli altri 404.
+  richiedente sul suo caso, lo staff legge e lascia ACCESSO_STAFF (anche dalla
+  scheda del caso in Gestione, dal 12/12/2026), gli altri 404.
   Eccezione voluta (13/09/2026): dalla Gestione lo staff affida un caso a
   un altro esperto o lo annulla, con motivo obbligatorio, audit ed email
   (`Richiesta.sposta_da_gestione`, `annulla_da_gestione`, test in

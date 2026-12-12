@@ -411,3 +411,16 @@ def test_la_pillola_etichetta_non_esce_dall_elenco_degli_esperti():
     css = (settings.BASE_DIR / 'static/consulti/css/consulti.css').read_text()
     assert '.etichette .etichetta {' in css
     assert not re.search(r'^\.etichetta\s*\{', css, flags=re.M)
+
+
+def test_la_scheda_del_caso_in_gestione_lascia_la_traccia_dello_staff(client, mondo, caso_in_carico):
+    """Collaudo del 12/12/2026: dalla pagina del caso lo staff lasciava
+    ACCESSO_STAFF, dalla scheda in Gestione (dove legge le stesse cose) no."""
+    client.force_login(mondo.staff)
+    assert not caso_in_carico.audit.filter(azione='ACCESSO_STAFF').exists()
+    assert client.get(reverse('gestione:caso', args=[caso_in_carico.pk])).status_code == 200
+    traccia = caso_in_carico.audit.get(azione='ACCESSO_STAFF')
+    assert traccia.utente == mondo.staff and traccia.dettaglio['pagina'] == 'scheda in Gestione'
+    # Chi ha chiesto non la vede nel racconto del suo caso.
+    client.force_login(mondo.richiedente.user)
+    assert 'come staff' not in client.get(reverse('consulti:dettaglio', args=[caso_in_carico.pk])).content.decode()

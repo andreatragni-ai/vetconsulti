@@ -164,3 +164,40 @@ def test_l_esperto_vede_cosa_manca_e_come_chiederlo(client, mondo, crea_bozza):
     assert 'Esame incompleto: manca 1 elemento suggerito' in pagina and 'Asse corto' in pagina
     assert 'chiedi un\'integrazione' in pagina
     assert 'Prendi in carico con riserva' in pagina
+
+
+# ── Collaudo del 12/12/2026: firmare con un'integrazione ancora aperta ──────
+
+def test_la_firma_chiude_l_integrazione_rimasta_aperta(client, caso_in_carico, mondo, pdf_finto):
+    """L'esperto chiede altro materiale e poi firma lo stesso: decide lui. Ma
+    la richiesta non resta aperta su un caso chiuso: si chiude da sola, e il
+    racconto del caso lo dice."""
+    from referti.models import Referto
+    caso_in_carico.chiedi_integrazione('Serve anche la derivazione II lunga.', mondo.ref.user)
+    referto, _ = Referto.objects.get_or_create(richiesta=caso_in_carico)
+    referto.conclusioni = 'Nei limiti.'
+    referto.save()
+    referto.firma(mondo.ref.user)
+    caso_in_carico.refresh_from_db()
+    assert caso_in_carico.stato == StatoRichiesta.REFERTATA
+    assert not caso_in_carico.integrazioni.filter(evasa_il__isnull=True).exists()
+    assert caso_in_carico.audit.filter(azione='INTEGRAZIONE_SUPERATA').count() == 1
+    client.force_login(mondo.richiedente.user)
+    pagina = html.unescape(client.get(reverse('consulti:dettaglio', args=[caso_in_carico.pk])).content.decode())
+    assert 'Ho caricato le integrazioni' not in pagina
+    assert 'senza aspettare le integrazioni' in pagina
+
+
+def test_anche_il_non_refertabile_chiude_l_integrazione(caso_in_carico, mondo):
+    caso_in_carico.chiedi_integrazione('Rifai il tracciato.', mondo.ref.user)
+    caso_in_carico.segna_non_refertabile('Tracciato illeggibile.', mondo.ref.user)
+    assert not caso_in_carico.integrazioni.filter(evasa_il__isnull=True).exists()
+
+
+def test_senza_integrazioni_aperte_la_firma_non_lascia_tracce_in_piu(caso_in_carico, mondo, pdf_finto):
+    from referti.models import Referto
+    referto, _ = Referto.objects.get_or_create(richiesta=caso_in_carico)
+    referto.conclusioni = 'Nei limiti.'
+    referto.save()
+    referto.firma(mondo.ref.user)
+    assert not caso_in_carico.audit.filter(azione='INTEGRAZIONE_SUPERATA').exists()

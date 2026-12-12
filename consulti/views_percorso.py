@@ -33,7 +33,8 @@ TIPI = (
     {'valore': TipoEsame.ECG, 'icona': 'activity',
      'cosa': 'il tracciato in PDF.'},
     {'valore': TipoEsame.HOLTER, 'icona': 'clock-history',
-     'cosa': 'il referto del software Holter in PDF; il file dell\'apparecchio, se vuoi.'},
+     'cosa': 'il file dell\'apparecchio (la registrazione originale), in qualsiasi formato; '
+             'il referto del software in PDF, se vuoi.'},
     {'valore': TipoEsame.ECO, 'icona': 'heart-pulse',
      'cosa': 'il referto dell\'ecografo in PDF e le proiezioni richieste, filmati o immagini.'},
 )
@@ -378,8 +379,8 @@ def contesto_caricamento(richiesta):
     elementi = regole.elementi_obbligatori(richiesta)
     mostrati = set()
     mancanti = [e for e in elementi if not e.fatto]
-    # «Avanti» si spegne solo per cio' che blocca davvero (il referto
-    # dell'ecografo, il tracciato): le proiezioni mancanti diventano un
+    # «Avanti» si spegne solo per cio' che blocca davvero (il tracciato
+    # ECG, il file dell'apparecchio Holter): le proiezioni mancanti diventano un
     # avviso, e la decisione se mandare lo stesso e' del riepilogo.
     bloccanti = [e for e in mancanti if e.blocca]
     ctx = {'elementi': elementi, 'fatti': len(elementi) - len(mancanti), 'totale': len(elementi),

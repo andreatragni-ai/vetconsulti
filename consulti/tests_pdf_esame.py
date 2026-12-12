@@ -1,8 +1,9 @@
 """TC3-03 (SPEC_teleconsulto_v3, 7/12/2026): ECG e Holter si caricano come PDF.
 
 - ECG: un solo PDF (niente foto, niente secondo file: si sostituisce).
-- Holter: il referto in PDF; il file grezzo dell'apparecchio resta,
-  facoltativo (decisione di Andre del 7/12).
+- Holter: il referto in PDF e il file grezzo dell'apparecchio. Dal
+  12/12/2026 (Andre) obbligatorio e' il file dell'apparecchio, il PDF e'
+  facoltativo; prima era il contrario.
 - Il PDF deve aprirsi (pdfinfo), pesare al massimo PDF_ESAME_MAX_BYTE; se ne
   mostrano le pagine e la pagina 1 (pdftoppm). Il testo non si legge mai.
 
@@ -123,8 +124,11 @@ def test_la_pagina_dice_un_solo_pdf_fino_a_20_mb(loggato, bozza_ecg, bozza_holte
     assert 'foto' not in ecg.split('id="ecg"')[1].split('</div></div>')[0]
     assert 'il portale non la legge' in ecg
     holter = _t(loggato.get(reverse('consulti:passo_carica', args=[bozza_holter.pk])))
-    # Il file grezzo dell'Holter resta, facoltativo.
-    assert 'Un solo PDF, fino a 20 MB' in holter and 'File dell\'apparecchio · facoltativo' in holter
+    # Dal 12/12/2026 obbligatorio e' il file dell'apparecchio, che sta sopra; il PDF e' in piu'.
+    assert 'Un solo PDF, fino a 20 MB' in holter
+    assert 'File dell\'apparecchio · obbligatorio' in holter
+    assert 'Referto del software Holter (PDF) · facoltativo' in holter
+    assert holter.index('id="holter_file"') < holter.index('id="holter_referto"')
 
 
 def test_il_file_grezzo_holter_si_carica_ancora(loggato, bozza_holter):
@@ -135,6 +139,36 @@ def test_il_file_grezzo_holter_si_carica_ancora(loggato, bozza_holter):
 def test_il_passo_1_chiede_il_pdf(loggato):
     pagina = _t(loggato.get(reverse('consulti:nuova')))
     assert 'Servira\': il tracciato in PDF.' in pagina and 'foto nitida' not in pagina
+    # Holter (12/12/2026): serve il file dell'apparecchio, il PDF e' in piu'.
+    assert ('Servira\': il file dell\'apparecchio (la registrazione originale), in qualsiasi formato; '
+            'il referto del software in PDF, se vuoi.') in pagina
+
+
+def test_un_holter_gia_inviato_con_il_solo_pdf_si_apre_ancora(client, mondo):
+    """La regola nuova (12/12/2026) vale all'invio: i casi Holter partiti
+    prima, con il solo referto PDF, si aprono come sempre da chi ha chiesto
+    e da chi referta, e si prendono in carico."""
+    from django.utils import timezone
+
+    from accounts.models import CompetenzaRefertatore
+    from consulti.models import Allegato, Paziente, Richiesta, StatoRichiesta
+    CompetenzaRefertatore.objects.update_or_create(refertatore=mondo.ref, tipo_esame=TipoEsame.HOLTER,
+                                                   defaults={'referente': True})
+    r = Richiesta.objects.create(tipo_esame=TipoEsame.HOLTER, richiedente=mondo.richiedente, clinica=mondo.clinica,
+                                 refertatore=mondo.ref, quesito='Sincopi?')
+    Paziente.objects.create(richiesta=r, nome='Birba')
+    Allegato.da_upload(r, SimpleUploadedFile('holter.pdf', _pdf(1), 'application/pdf'),
+                       CategoriaAllegato.HOLTER_REFERTO, mondo.richiedente.user)
+    # Com'era partito allora: inviato senza il file dell'apparecchio.
+    Richiesta.objects.filter(pk=r.pk).update(stato=StatoRichiesta.INVIATA, inviata_il=timezone.now())
+    r.refresh_from_db()
+    client.force_login(mondo.richiedente.user)
+    assert client.get(reverse('consulti:dettaglio', args=[r.pk])).status_code == 200
+    client.force_login(mondo.ref.user)
+    pagina = client.get(reverse('referti:refertazione', args=[r.pk]))
+    assert pagina.status_code == 200 and 'holter.pdf' in _t(pagina)
+    r.prendi_in_carico(mondo.ref, mondo.ref.user)
+    assert client.get(reverse('referti:refertazione', args=[r.pk])).status_code == 200
 
 
 # ── Il testo dei PDF non si legge mai ────────────────────────────────────────

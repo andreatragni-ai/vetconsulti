@@ -37,8 +37,12 @@ le tre proiezioni di base e il PDF delle misure dell'ecografo sono
 «Invia» restano attivi, non c'e' presa d'atto da spuntare; il caso parte
 segnato `inviata_incompleta` e il consulente, se gli serve altro, accetta
 **con riserva** e chiede un'integrazione (`Richiesta.chiedi_integrazione`).
-Bloccano ancora il tracciato ECG e il referto del software Holter: senza
-quelli non c'e' niente da leggere (TC3-03 li rivedra' come «un PDF solo»).
+Bloccano il tracciato ECG in PDF e il **file dell'apparecchio Holter**: senza
+quelli non c'e' niente da leggere. Per l'Holter, dal 12/12/2026 (Andre),
+obbligatoria e' la registrazione originale, in qualsiasi formato; il
+referto in PDF del software e' facoltativo e non entra in questo elenco
+(prima era il contrario). I casi Holter inviati prima con il solo PDF
+restano come sono: la regola si guarda solo all'invio.
 Bloccano sempre i motivi amministrativi (approvazione, fatturazione,
 esperto da scegliere).
 """
@@ -88,9 +92,10 @@ def elementi_obbligatori(richiesta):
             'ecg', 'Tracciato ECG (PDF)', 'il tracciato ECG in PDF',
             bool(categorie & {CategoriaAllegato.ECG_PDF, CategoriaAllegato.ECG_IMMAGINE})))
     elif richiesta.tipo_esame == TipoEsame.HOLTER:
+        # La registrazione originale, non il PDF del software (Andre, 12/12/2026).
         elementi.append(Elemento(
-            'holter_referto', 'Referto del software Holter (PDF)', 'il referto Holter dell\'apparecchio',
-            CategoriaAllegato.HOLTER_REFERTO in categorie))
+            'holter_file', 'File dell\'apparecchio Holter', 'il file dell\'apparecchio Holter',
+            CategoriaAllegato.HOLTER_FILE in categorie))
     elif richiesta.tipo_esame == TipoEsame.ECO:
         elementi.append(Elemento(
             'eco_referto', 'PDF misure dell\'ecografo', 'il PDF delle misure dell\'ecografo',

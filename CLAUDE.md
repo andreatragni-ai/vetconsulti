@@ -191,7 +191,9 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
 - `consulti/regole.py`: transizioni di stato della Richiesta con
   `EventoAudit` append-only. Non aggiungere stati senza un test per ogni
   transizione. Ogni elemento atteso dice anche se `blocca`: bloccano solo
-  tracciato ECG e referto Holter; per l'eco niente blocca, PDF delle misure
+  tracciato ECG (PDF) e file dell'apparecchio Holter (12/12/2026, Andre:
+  la registrazione originale in qualsiasi formato; il referto PDF del
+  software e' facoltativo, prima era il contrario); per l'eco niente blocca, PDF delle misure
   e proiezioni avvisano e basta (5/12/2026, niente presa d'atto: il caso
   parte `inviata_incompleta`). L'esperto puo' accettare **con riserva** chiedendo integrazioni
   (`Integrazione`, `consulti/tests_integrazioni.py`). Finche' c'e'

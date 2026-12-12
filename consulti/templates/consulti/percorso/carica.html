@@ -5,11 +5,11 @@ Passo 3 della richiesta guidata: carica gli esami, diverso per tipo
 (consulti/views_percorso.py:passo_carica + contesto_caricamento).
 In cima (a destra su desktop) il contatore e la lista con le caselle: vengono
 da regole.elementi_obbligatori, la stessa regola dell'invio: le voci con
-blocca=True (tracciato ECG, referto Holter) fermano «Avanti» (perche_fermo);
+blocca=True (tracciato ECG, file dell'apparecchio Holter) fermano «Avanti» (perche_fermo);
 per l'eco nulla blocca, cio' che manca e' solo un avviso (consigliati_mancanti,
 SPEC_teleconsulto_v3 del 5/12/2026). Sotto,
-le zone: ECG un tracciato (anche piu' file); Holter referto PDF + file
-dell'apparecchio facoltativo; eco PDF delle misure + la card «Proiezioni»: le
+le zone: ECG un tracciato in PDF; Holter file dell'apparecchio (obbligatorio
+dal 12/12/2026) + referto PDF del software facoltativo; eco PDF delle misure + la card «Proiezioni»: le
 tre di base, quelle aggiunte dal collega e «+ Aggiungi un'altra proiezione»
 (una voce del catalogo o «Altro»: eco/righe.py, TC3-01).
 «Avanti» e' spento solo se manca qualcosa che blocca (mai per l'eco).
@@ -104,18 +104,18 @@ conferma e va al riepilogo in un colpo (consulti/views_smistamento.py).
     </div></div>
 
   {% elif richiesta.tipo_esame == 'HOLTER' %}
-    <div class="ovic-card" id="holter_referto"><div class="card-header-ovic">Referto del software Holter · obbligatorio</div><div class="card-body-ovic">
-      <p class="small text-muted">Il PDF che produce il software dell'Holter, con i conteggi e le strisce salienti.</p>
-      {% for a in zona_holter_referto.files %}{% include "consulti/percorso/_file.html" with a=a slot="holter_referto" accetta=zona_holter_referto.accetta %}{% endfor %}
-      {% if not zona_holter_referto.files %}
-        {% include "consulti/percorso/_zona.html" with slot="holter_referto" testo="Trascina qui il referto in PDF" testo_tocco="Tocca per scegliere il referto in PDF" sottotesto=sottotesto_pdf accetta=zona_holter_referto.accetta %}
-      {% endif %}
-    </div></div>
-    <div class="ovic-card" id="holter_file"><div class="card-header-ovic">File dell'apparecchio · facoltativo</div><div class="card-body-ovic">
-      <p class="small text-muted">La registrazione originale, se vuoi che il collega la riapra con il suo software. Puo' pesare centinaia di MB: si carica a pezzi e, se la linea cade, riparte da dove era arrivata.</p>
+    <div class="ovic-card" id="holter_file"><div class="card-header-ovic">File dell'apparecchio · obbligatorio</div><div class="card-body-ovic">
+      <p class="small text-muted">La registrazione originale: il collega la riapre con il suo software. Puo' pesare centinaia di MB: si carica a pezzi e, se la linea cade, riparte da dove era arrivata.</p>
       {% for a in zona_holter_file.files %}{% include "consulti/percorso/_file.html" with a=a slot="holter_file" a_pezzi=True %}{% endfor %}
       {% if not zona_holter_file.files %}
         {% include "consulti/percorso/_zona.html" with slot="holter_file" testo="Trascina qui il file dell'apparecchio" testo_tocco="Tocca per scegliere il file dell'apparecchio" sottotesto="Qualsiasi formato" a_pezzi=True %}
+      {% endif %}
+    </div></div>
+    <div class="ovic-card" id="holter_referto"><div class="card-header-ovic">Referto del software Holter (PDF) · facoltativo</div><div class="card-body-ovic">
+      <p class="small text-muted">Se il tuo software lo produce: il PDF con i conteggi e le strisce salienti.</p>
+      {% for a in zona_holter_referto.files %}{% include "consulti/percorso/_file.html" with a=a slot="holter_referto" accetta=zona_holter_referto.accetta %}{% endfor %}
+      {% if not zona_holter_referto.files %}
+        {% include "consulti/percorso/_zona.html" with slot="holter_referto" testo="Trascina qui il referto in PDF" testo_tocco="Tocca per scegliere il referto in PDF" sottotesto=sottotesto_pdf accetta=zona_holter_referto.accetta %}
       {% endif %}
     </div></div>
 

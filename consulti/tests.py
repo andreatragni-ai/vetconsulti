@@ -128,11 +128,19 @@ def test_clinica_non_approvata(richiedente, refertatore):
 
 
 @pytest.mark.django_db
-def test_holter_richiede_referto(richiedente, refertatore):
+def test_holter_richiede_il_file_dell_apparecchio_non_il_pdf(richiedente, refertatore):
+    """Andre, 12/12/2026: per l'Holter e' obbligatoria la registrazione
+    originale (un file qualsiasi), non il PDF del software. Il PDF da solo
+    non basta; il file dell'apparecchio da solo si'."""
     r = _richiesta(richiedente, refertatore, tipo=TipoEsame.HOLTER)
-    assert 'Holter' in regole.perche_non_puoi_inviare(r)
-    _allega(r, CategoriaAllegato.HOLTER_REFERTO)
+    assert regole.perche_non_puoi_inviare(r) == 'Manca il file dell\'apparecchio Holter.'
+    pdf = _allega(r, CategoriaAllegato.HOLTER_REFERTO)
+    assert regole.perche_non_puoi_inviare(r) == 'Manca il file dell\'apparecchio Holter.'
+    pdf.delete()
+    _allega(r, CategoriaAllegato.HOLTER_FILE, 'registrazione.hlt', b'HOLTER')
     assert regole.perche_non_puoi_inviare(r) is None
+    # Il PDF non e' nemmeno «suggerito»: senza, il caso non parte incompleto.
+    assert regole.consigliati_mancanti(r) == []
 
 
 @pytest.mark.django_db
@@ -187,7 +195,7 @@ def test_elementi_obbligatori_sono_la_stessa_regola_della_frase(richiedente, ref
 
 @pytest.mark.django_db
 @pytest.mark.parametrize('tipo, categoria', [(TipoEsame.ECG, CategoriaAllegato.ECG_IMMAGINE),
-                                             (TipoEsame.HOLTER, CategoriaAllegato.HOLTER_REFERTO)])
+                                             (TipoEsame.HOLTER, CategoriaAllegato.HOLTER_FILE)])
 def test_elementi_obbligatori_ecg_e_holter(richiedente, refertatore, tipo, categoria):
     r = _richiesta(richiedente, refertatore, tipo=tipo)
     [elemento] = regole.elementi_obbligatori(r)

@@ -190,7 +190,7 @@ def categoria_per(slot, nome, mime='', proiezione=None):
             return CategoriaAllegato.HOLTER_REFERTO
         raise CaricamentoNonValido(
             f'Il referto del software Holter va caricato in PDF: «{nome_breve}» non lo e\'. '
-            f'Il file dell\'apparecchio va nella zona qui sotto.')
+            f'Il file dell\'apparecchio va nella zona qui sopra.')
     if slot == SLOT_HOLTER_FILE:
         return CategoriaAllegato.HOLTER_FILE
     if slot == SLOT_ECO_REFERTO:

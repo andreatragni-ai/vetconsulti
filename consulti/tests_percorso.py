@@ -115,7 +115,7 @@ def bozza_ecg(loggato, mondo, crea_bozza):
 @pytest.mark.django_db
 def test_criterio_di_fatto_f2(client, settings):
     """gbianchi (seed_demo) completa dall'interfaccia un ECG con un PDF, un
-    Holter con il referto e un'eco con referto e tutte le proiezioni
+    Holter con il file dell'apparecchio e un'eco con referto e tutte le proiezioni
     obbligatorie; per ciascuno parte l'email «caso arrivato»."""
     settings.DEBUG = True
     call_command('seed_demo', stdout=StringIO())
@@ -150,9 +150,16 @@ def test_criterio_di_fatto_f2(client, settings):
     assert _carica(client, ecg, 'ecg', _file('tracciato.pdf')).status_code == 200
     invia(ecg)
 
-    # Holter: il referto del software.
+    # Holter: il file dell'apparecchio, a pezzi; il PDF del software da solo
+    # non basta (Andre, 12/12/2026).
     holter = passi_1_2('Birba', 'HOLTER', rferrari)
     assert _carica(client, holter, 'holter_referto', _file('holter.pdf')).status_code == 200
+    pagina = _t(client.get(reverse('consulti:passo_carica', args=[holter.pk])))
+    assert 'Manca il file dell\'apparecchio Holter.' in pagina
+    assert client.post(reverse('consulti:invia', args=[holter.pk])).status_code == 302
+    holter.refresh_from_db()
+    assert holter.stato == StatoRichiesta.BOZZA
+    assert _a_pezzi(client, holter, 'registrazione.hlt', b'HOLTER' * 3000, 'holter_file').status_code == 200
     invia(holter)
 
     # Eco: referto dell'ecografo e ogni proiezione obbligatoria del catalogo,

@@ -128,10 +128,25 @@ def refertatore(request, pk):
                 form_u.save()
                 form_r.save()
                 formset.save()
+                salvato = True
+            else:
+                salvato = False
+                transaction.set_rollback(True)
+        # «Rimanda l'invito» sta nello stesso modulo (12/12/2026): prima si
+        # salva la scheda, poi l'invito parte verso l'email appena salvata.
+        # Con il modulo a parte, l'email corretta ma non ancora salvata si
+        # perdeva e l'invito ripartiva verso quella sbagliata.
+        vuole_invito = request.POST.get('poi') == 'invito'
+        if salvato:
+            if not vuole_invito:
                 messages.success(request, f'{ref} salvato.')
-                return redirect('gestione:refertatore', pk=pk)
-            transaction.set_rollback(True)
-        messages.error(request, 'Non salvato: correggi i campi segnati.')
+            elif invia_invito(request, ref.user):
+                messages.success(request, f'{ref} salvato. Invito rimandato a {ref.user.email}.')
+            else:
+                messages.error(request, f'{ref} salvato, ma l\'invito non e\' partito: controlla l\'email e riprova.')
+            return redirect('gestione:refertatore', pk=pk)
+        messages.error(request, 'Non salvato: correggi i campi segnati.'
+                       + (' L\'invito non e\' partito.' if vuole_invito else ''))
 
     prezzi = _prezzi_di_listino()
     righe = [{'form': f, 'listino': prezzi.get(f.instance.tipo_esame)} for f in formset]

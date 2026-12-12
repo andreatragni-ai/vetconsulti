@@ -18,12 +18,11 @@ interruttori, «Cosa referta» e' una riga per esame (.competenza), un solo
       <div class="meta"><span class="codice-caso">{{ casi_aperti }} cas{{ casi_aperti|pluralize:"o aperto,i aperti" }}{% if mai_entrato %} · non ha ancora scelto la password{% endif %}</span></div>
     </div>
   </div>
-  <form method="post" action="{% url 'gestione:refertatore_invito' ref.pk %}">{% csrf_token %}
-    <button class="btn-secondario" type="submit"><i class="bi bi-envelope"></i> {% if mai_entrato %}Rimanda l'invito{% else %}Manda il link per la password{% endif %}</button>
-  </form>
+  {# Il bottone appartiene al modulo della scheda (form=): prima salva, poi manda all'email appena salvata. #}
+  <button class="btn-secondario" type="submit" form="scheda-esperto" name="poi" value="invito"><i class="bi bi-envelope"></i> {% if mai_entrato %}Rimanda l'invito{% else %}Manda il link per la password{% endif %}</button>
 </div>
 
-<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<form method="post" enctype="multipart/form-data" id="scheda-esperto">{% csrf_token %}
   <div class="ovic-card"><div class="card-header-ovic">Chi e'</div><div class="card-body-ovic">
     <div class="griglia-campi">
       {% include "_campo_form.html" with campo=form_u.first_name %}
@@ -68,7 +67,8 @@ interruttori, «Cosa referta» e' una riga per esame (.competenza), un solo
     {% for scelta in form_r.soggetto_emittente %}<div class="form-check">{{ scelta.tag }} <label class="form-check-label" for="{{ scelta.id_for_label }}">{{ scelta.choice_label }}</label></div>{% endfor %}
     {% for e in form_r.soggetto_emittente.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
     {% for e in form_r.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
-    <div id="blocco-dati-propri" class="mt-3"{% if not in_proprio %} hidden{% endif %}>
+    {# fieldset: nascosto e' anche disabled, senno' i suoi campi obbligatori vuoti fermano il «Salva» senza dire niente. #}
+    <fieldset id="blocco-dati-propri" class="mt-3"{% if not in_proprio %} hidden disabled{% endif %}>
       <p class="nota">Emette in proprio: servono i suoi dati di fatturazione.</p>
       <div class="row gx-3">
         <div class="col-md-12">{% include "_campo_form.html" with campo=form_f.intestatario %}</div>
@@ -82,7 +82,7 @@ interruttori, «Cosa referta» e' una riga per esame (.competenza), un solo
         <div class="col-md-4">{% include "_campo_form.html" with campo=form_f.pec_fatturazione %}</div>
         <div class="col-md-4">{% include "_campo_form.html" with campo=form_f.regime_iva %}</div>
       </div>
-    </div>
+    </fieldset>
   </div></div>
 
   <div class="salva-profilo"><span class="nota">* campi obbligatori</span><button class="btn-nuova" type="submit"><i class="bi bi-save me-1"></i>Salva</button></div>
@@ -91,11 +91,15 @@ interruttori, «Cosa referta» e' una riga per esame (.competenza), un solo
 {% endblock %}
 {% block js %}
 <script>
-  // I dati di fatturazione compaiono solo se emette in proprio.
+  // I dati di fatturazione compaiono solo se emette in proprio. Nascosti
+  // sono anche disabilitati: un campo obbligatorio vuoto che non si vede
+  // bloccava il «Salva» nel browser, senza nessun messaggio (12/12/2026).
   (function () {
     var blocco = document.getElementById('blocco-dati-propri');
     document.querySelectorAll('input[name="r-soggetto_emittente"]').forEach(function (r) {
-      r.addEventListener('change', function () { blocco.hidden = r.value !== 'REFERTATORE' || !r.checked; });
+      r.addEventListener('change', function () {
+        blocco.hidden = blocco.disabled = r.value !== 'REFERTATORE' || !r.checked;
+      });
     });
   })();
 </script>

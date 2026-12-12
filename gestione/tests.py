@@ -250,6 +250,44 @@ def test_nuovo_refertatore_manda_invito_e_porta_alla_scheda(client, mondo):
     assert nuovo.referta('ECO') and [e.to for e in mail.outbox] == [['carla@x.it']]
 
 
+def test_rimanda_l_invito_salva_prima_l_email_corretta(client, mondo):
+    """Andre, 12/12/2026: email dell'esperto sbagliata alla creazione; la
+    correggeva e premeva «Rimanda l'invito», ma il bottone stava in un modulo
+    a parte: la correzione si perdeva e l'invito ripartiva verso l'indirizzo
+    sbagliato. Ora il bottone e' del modulo della scheda: salva, poi invita."""
+    client.force_login(mondo.staff)
+    url = reverse('gestione:refertatore', args=[mondo.ref.pk])
+    pagina = client.get(url).content.decode()
+    assert 'form="scheda-esperto" name="poi" value="invito"' in pagina and 'id="scheda-esperto"' in pagina
+    mail.outbox.clear()
+    risp = client.post(url, _post_refertatore(mondo.ref, **{'u-email': 'giusta@x.it', 'poi': 'invito'}), follow=True)
+    mondo.ref.user.refresh_from_db()
+    assert mondo.ref.user.email == 'giusta@x.it'
+    assert [e.to for e in mail.outbox] == [['giusta@x.it']]
+    assert 'Invito rimandato a giusta@x.it' in risp.content.decode()
+    # Se la scheda non si salva, l'invito non parte e lo si dice.
+    mail.outbox.clear()
+    risp = client.post(url, _post_refertatore(mondo.ref, **{'u-email': 'ref2@x.it', 'poi': 'invito'}))
+    testo = risp.content.decode().replace('&#x27;', '\'')
+    assert risp.status_code == 200 and 'L\'invito non e\' partito' in testo and not mail.outbox
+    # Il «Salva» normale non manda inviti.
+    client.post(url, _post_refertatore(mondo.ref, **{'u-email': 'altra@x.it'}))
+    assert not mail.outbox
+
+
+def test_i_dati_di_fatturazione_nascosti_non_fermano_il_salva(client, mondo):
+    """Andre, 12/12/2026: sulla scheda di un esperto che fattura tramite la
+    societa' il «Salva» non faceva niente. I dati di fatturazione «in
+    proprio» erano nascosti ma obbligatori, e il browser fermava l'invio
+    senza poter mostrare dove: nascosti, ora sono anche disabilitati."""
+    from accounts.models import SoggettoEmittente
+    client.force_login(mondo.staff)
+    assert mondo.ref.soggetto_emittente == SoggettoEmittente.SOCIETA
+    pagina = client.get(reverse('gestione:refertatore', args=[mondo.ref.pk])).content.decode()
+    assert '<fieldset id="blocco-dati-propri" class="mt-3" hidden disabled>' in pagina
+    assert 'blocco.hidden = blocco.disabled' in pagina
+
+
 # ── Iscrizioni ──────────────────────────────────────────────────────────────
 
 def test_iscrizioni_in_attesa_prima(client, mondo):

@@ -56,9 +56,19 @@ sessioni brevi: ogni sessione deve lasciare il repo in uno stato ripartibile.
   secondi (fuori intervallo solo avviso), il DICOM non si accetta, lo
   smistamento AI e' spento.
   Le email nominano il caso solo con il codice: niente paziente, esame,
-  quesito, motivi ne' PDF allegati (`notifiche/servizi.py`). Il consulto
-  eco non ha PDF (`lessico.con_pdf`): si legge sul portale; il PDF resta
-  per i referti di ECG e Holter.
+  quesito, motivi ne' PDF allegati (`notifiche/servizi.py`). Dal
+  12/12/2026 anche il consulto eco ha il PDF (dal 5/12 non l'aveva: quelli
+  firmati allora lo ricevono alla prima apertura).
+- **Testata del PDF, firma e logo (Andre, 12/12/2026)**: il referto di ECG
+  e Holter e' dell'esperto (in testa i suoi dati e il suo logo
+  facoltativo, chi ha chiesto sotto «Richiesta» come «Richiesto da»); il
+  consulto eco mette consulente e richiedente alla pari in due riquadri
+  (`lessico.due_parti`, `referti/referto_pdf.html`). Firma e logo
+  dell'esperto (`Refertatore.firma`, `.logo`) si riducono da soli a PNG
+  (`accounts/foto.py`), hanno l'anteprima dalla consegna protetta
+  (`immagine_refertatore`: solo lui e lo staff) e il file sostituito si
+  cancella. I PDF gia' firmati non cambiano. Test:
+  `accounts/tests_firma_logo.py`.
   Le clip si convertono fuori da gunicorn: nascono DA_CONVERTIRE e le
   converte `manage.py converti_clip` (cron ogni minuto, con `flock`), che fa
   anche da recupero; la conversione copre di nero la fascia alta

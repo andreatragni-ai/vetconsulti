@@ -20,7 +20,6 @@ profilo» sotto i due riquadri (dati e competenze si salvano insieme).
       <div><strong>{{ refertatore.nome_completo }}</strong><span>{{ refertatore.specializzazione }}{% if refertatore.ordine_provinciale %}{% if refertatore.specializzazione %} · {% endif %}Ordine di {{ refertatore.ordine_provinciale }}{% if refertatore.numero_iscrizione %} n. {{ refertatore.numero_iscrizione }}{% endif %}{% endif %}</span></div>
     </div>
     <div class="griglia-campi">{% for campo in form_p %}{% include "_campo_form.html" with campo=campo %}{% endfor %}</div>
-    {% if refertatore.firma %}<div class="firma-caricata"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Firma attuale caricata.</div>{% endif %}
     <div class="nota-fattura"><i class="bi bi-receipt" aria-hidden="true"></i>Fattura: {{ refertatore.get_soggetto_emittente_display }}</div>
   </div></div>
 

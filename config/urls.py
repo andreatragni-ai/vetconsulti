@@ -17,6 +17,7 @@ urlpatterns = [
     path('allegati/<int:pk>/anteprima/', views_media.anteprima_allegato, name='anteprima_allegato'),
     path('eco/riferimento/<int:pk>/', views_media.immagine_riferimento, name='immagine_riferimento'),
     path('esperti/<int:pk>/foto/', views_media.foto_refertatore, name='foto_refertatore'),
+    path('esperti/<int:pk>/<str:campo>/', views_media.immagine_refertatore, name='immagine_refertatore'),
     path('eco/', include('eco.urls')),
 ]
 

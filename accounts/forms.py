@@ -234,17 +234,54 @@ class FotoInput(forms.ClearableFileInput):
     clear_checkbox_label = 'Togli la foto'
 
 
+class ImmagineInput(forms.ClearableFileInput):
+    """Firma e logo dell'esperto: come FotoInput, l'anteprima viene dalla
+    consegna protetta (Refertatore.url_firma / url_logo). Con il widget di
+    Django usciva «Attualmente: firme/...», un link a /media/ che non e' mai
+    servito (Andre, 12/12/2026)."""
+
+    template_name = 'accounts/_widget_immagine.html'
+    campo = ''
+    alt = ''
+
+    def __init__(self, attrs=None):
+        super().__init__({'accept': 'image/png,image/jpeg', **(attrs or {})})
+
+    def get_context(self, name, value, attrs):
+        contesto = super().get_context(name, value, attrs)
+        istanza = getattr(value, 'instance', None)
+        contesto['widget']['url_anteprima'] = getattr(istanza, f'url_{self.campo}', '') if istanza else ''
+        contesto['widget']['alt'] = self.alt
+        return contesto
+
+
+class FirmaInput(ImmagineInput):
+    campo, alt, clear_checkbox_label = 'firma', 'Firma attuale', 'Togli la firma'
+
+
+class LogoInput(ImmagineInput):
+    campo, alt, clear_checkbox_label = 'logo', 'Logo attuale', 'Togli il logo'
+
+
+AIUTO_FIRMA = ('Stampata in fondo al PDF. PNG o JPG, meglio su fondo trasparente o bianco: '
+               'caricala come ce l\'hai, si riduce da sola.')
+AIUTO_LOGO = ('Facoltativo. In testa al PDF dei referti di ECG e Holter. PNG o JPG: '
+              'caricalo come ce l\'hai, si riduce da solo.')
+
+
 class RefertatoreProfiloForm(forms.ModelForm):
     class Meta:
         model = Refertatore
         fields = ['titolo', 'specializzazione', 'numero_iscrizione', 'ordine_provinciale',
-                  'foto', 'firma', 'messaggio']
+                  'foto', 'firma', 'logo', 'messaggio']
         # La disponibilita' (interruttore e assenza) ha il suo riquadro:
         # accounts/_disponibilita.html, vista accounts.disponibilita (TC3-09).
-        labels = {'foto': 'Foto'}
-        help_texts = {'titolo': 'Solo il titolo: Dott., Dott.ssa, Prof.', 'foto': 'La vedono i colleghi quando scelgono a chi mandare il caso. JPG o PNG.'}
+        labels = {'foto': 'Foto', 'firma': 'Firma per il referto', 'logo': 'Logo per il referto'}
+        help_texts = {'titolo': 'Solo il titolo: Dott., Dott.ssa, Prof.', 'foto': 'La vedono i colleghi quando scelgono a chi mandare il caso. JPG o PNG.',
+                      'firma': AIUTO_FIRMA, 'logo': AIUTO_LOGO}
         widgets = {
             'foto': FotoInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
+            'firma': FirmaInput, 'logo': LogoInput,
         }
 
     def __init__(self, *args, **kwargs):

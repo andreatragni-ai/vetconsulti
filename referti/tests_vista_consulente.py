@@ -94,5 +94,6 @@ def test_campi_del_consulto_eco(client, mondo):
     from consulti import lessico
     assert lessico.per_tipo(TipoEsame.ECO).caselle == (
         'Osservazioni', 'Conclusioni', 'Consigli (terapia, ulteriori indagini)')
-    # ECG e Holter restano referti con i loro nomi e il PDF.
-    assert lessico.per_tipo(TipoEsame.ECG).con_pdf and not lessico.per_tipo(TipoEsame.ECO).con_pdf
+    # Il PDF lo hanno tutti (12/12/2026); cambia la testata: solo l'eco mette le due parti alla pari.
+    assert lessico.per_tipo(TipoEsame.ECG).con_pdf and lessico.per_tipo(TipoEsame.ECO).con_pdf
+    assert lessico.per_tipo(TipoEsame.ECO).due_parti and not lessico.per_tipo(TipoEsame.HOLTER).due_parti

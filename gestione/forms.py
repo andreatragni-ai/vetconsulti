@@ -6,7 +6,7 @@ chi emette la fattura, nome ed email dell'account."""
 from django import forms
 from django.contrib.auth import get_user_model
 
-from accounts.forms import FotoInput, _bootstrap
+from accounts.forms import AIUTO_FIRMA, AIUTO_LOGO, FirmaInput, FotoInput, LogoInput, _bootstrap
 from accounts.models import Refertatore, Richiedente, SoggettoEmittente
 
 User = get_user_model()
@@ -35,11 +35,12 @@ class RefertatoreGestioneForm(forms.ModelForm):
     class Meta:
         model = Refertatore
         fields = ['titolo', 'specializzazione', 'numero_iscrizione', 'ordine_provinciale', 'messaggio',
-                  'foto', 'firma', 'attivo', 'non_disponibile', 'assente_dal', 'assente_al', 'soggetto_emittente']
+                  'foto', 'firma', 'logo', 'attivo', 'non_disponibile', 'assente_dal', 'assente_al', 'soggetto_emittente']
         labels = {
             'attivo': 'Riceve casi',
             'non_disponibile': 'Non disponibile (l\'interruttore del consulente)',
             'firma': 'Firma per il referto',
+            'logo': 'Logo per il referto',
             'messaggio': 'Messaggio accanto al nome',
             'soggetto_emittente': 'Chi emette la fattura',
             'numero_iscrizione': 'N. iscrizione all\'Ordine',
@@ -48,13 +49,15 @@ class RefertatoreGestioneForm(forms.ModelForm):
             'attivo': 'Spento: sparisce dall\'elenco degli esperti. I casi che ha gia\' restano suoi.',
             'non_disponibile': 'Si vede nell\'elenco ma non si sceglie. Di solito lo gestisce lui da «Casi ricevuti».',
             'assente_al': 'Finita l\'assenza resta non disponibile finche\' non riattiva (riceve un promemoria).',
-            'firma': 'Immagine della firma, stampata in fondo al PDF del referto.',
+            'firma': AIUTO_FIRMA,
+            'logo': AIUTO_LOGO,
             'foto': 'La vedono i colleghi quando scelgono l\'esperto.',
             'soggetto_emittente': '',
             'titolo': 'Solo il titolo: Dott., Dott.ssa, Prof. Nome e cognome sono sopra.',
         }
         widgets = {
             'foto': FotoInput(attrs={'accept': 'image/jpeg,image/png,image/webp'}),
+            'firma': FirmaInput, 'logo': LogoInput,
             'assente_dal': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'assente_al': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'soggetto_emittente': forms.RadioSelect,

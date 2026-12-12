@@ -204,7 +204,7 @@ def rettifica(request, pk):
 @xframe_options_sameorigin
 def anteprima(request, pk):
     """PDF della copia di lavoro, con la scritta BOZZA. Solo il refertatore,
-    e solo dove il documento ha un PDF (non il consulto eco)."""
+    e solo dove il documento ha un PDF (lessico.con_pdf: oggi tutti)."""
     richiesta = caso_del_refertatore(request.user, pk)
     if not richiesta.lessico.con_pdf:
         raise Http404
@@ -300,9 +300,10 @@ def _puo_vedere_versioni(utente, richiesta):
 
 
 def _consegna_versione(request, versione):
-    """Il PDF della versione; per il consulto eco, che non ha PDF, la stessa
-    versione letta in una pagina (lo storico e le versioni precedenti ci
-    arrivano con gli stessi link). L'accesso si registra in tutti e due i casi."""
+    """Il PDF della versione (generato ora se manca: e' il caso dei consulti
+    eco firmati fra il 5 e il 12/12/2026, quando l'eco non aveva PDF). Dove
+    il documento non ha PDF (lessico.con_pdf falso: oggi nessuno) la stessa
+    versione si legge in una pagina. L'accesso si registra in tutti e due i casi."""
     richiesta = versione.referto.richiesta
     lessico = richiesta.lessico
     pagina = f'{"PDF " if lessico.con_pdf else ""}{lessico.documento} v{versione.numero}'

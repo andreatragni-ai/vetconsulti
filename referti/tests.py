@@ -62,7 +62,9 @@ def test_html_del_referto_si_renderizza(in_carico):
 
 
 @pytest.mark.django_db
-def test_html_referto_libero_professionista_intestato_a_lui():
+def test_html_referto_libero_professionista_richiesto_da_lui():
+    """12/12/2026: il referto di ECG e Holter e' dell'esperto. Chi ha chiesto
+    non e' piu' in testata con i dati fiscali: sta sotto «Richiesta»."""
     from accounts.models import TipoRichiedente
     from referti.pdf import html_referto
     lp = Richiedente.objects.create(user=User.objects.create_user('lp', 'lp@x.it', 'pw', first_name='Luca',
@@ -71,9 +73,23 @@ def test_html_referto_libero_professionista_intestato_a_lui():
     DatiFatturazione.objects.create(richiedente=lp, intestatario='Luca Verdi', partita_iva='00743110157',
                                     indirizzo_sede='Via Verdi 2', cap='20100', comune='Milano', provincia='MI',
                                     pec_fatturazione='x@pec.it', predefinita=True)
-    ref = Refertatore.objects.create(user=User.objects.create_user('ref', 'ref@x.it', 'pw'))
+    ref = Refertatore.objects.create(
+        user=User.objects.create_user('ref', 'ref@x.it', 'pw', first_name='Anna', last_name='Neri'),
+        titolo='Dott.ssa', specializzazione='Cardiologia', numero_iscrizione='77', ordine_provinciale='Pavia')
     r = Richiesta.objects.create(tipo_esame=TipoEsame.ECG, richiedente=lp, refertatore=ref)
     Paziente.objects.create(richiesta=r, nome='Micio')
     html = html_referto(Referto.objects.create(richiesta=r, conclusioni='ok'))
-    assert 'Luca Verdi' in html and 'libero professionista' in html and 'Via Verdi 2' in html
-    assert 'P.IVA 00743110157' in html
+    testata = html[html.index('<div class="testata">'):html.index('<h2>Paziente</h2>')]
+    assert 'Dott.ssa Anna Neri' in testata and 'Iscr. n. 77 — Ordine di Pavia' in testata
+    assert 'tramite VetWay Consulti' in testata and 'Luca Verdi' not in testata and '<img' not in testata
+    assert 'Richiesto da</td><td>Luca Verdi, Via Verdi 2, 20100 Milano (MI)' in html
+    assert 'P.IVA' not in html and 'class="parti"' not in html
+    # Eco: consulente e richiedente alla pari, e le caselle con i nomi del consulto.
+    eco = Richiesta.objects.create(tipo_esame=TipoEsame.ECO, richiedente=lp, refertatore=ref)
+    Paziente.objects.create(richiesta=eco, nome='Micio')
+    html = html_referto(Referto.objects.create(richiesta=eco, descrizione='d', conclusioni='ok', raccomandazioni='r'))
+    parti = html[html.index('<div class="parti">'):html.index('<h2>Paziente</h2>')]
+    assert 'Consulente' in parti and 'Dott.ssa Anna Neri' in parti
+    assert 'Richiesto da' in parti and 'Luca Verdi' in parti and 'libero professionista' in parti and 'Via Verdi 2' in parti
+    assert '<h2>Osservazioni</h2>' in html and '<h2>Consigli (terapia, ulteriori indagini)</h2>' in html
+    assert 'Richiesto da</td>' not in html

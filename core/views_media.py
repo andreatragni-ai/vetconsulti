@@ -141,3 +141,21 @@ def foto_refertatore(request, pk):
     if not refertatore.foto:
         raise Http404
     return consegna(refertatore.foto.name, inline=True)
+
+
+@login_required
+def immagine_refertatore(request, pk, campo):
+    """La firma o il logo di un esperto, per l'anteprima nel suo profilo e
+    nella sua scheda in Gestione. Una firma non e' una foto: la apre solo
+    l'esperto stesso e lo staff, gli altri 404."""
+    from accounts.models import Refertatore
+
+    if campo not in ('firma', 'logo'):
+        raise Http404
+    refertatore = get_object_or_404(Refertatore, pk=pk)
+    if not (request.user.is_staff or refertatore.user_id == request.user.pk):
+        raise Http404
+    file = getattr(refertatore, campo)
+    if not file:
+        raise Http404
+    return consegna(file.name, inline=True)

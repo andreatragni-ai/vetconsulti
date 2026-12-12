@@ -320,7 +320,7 @@ def test_pdf_testata_chiusa_e_classificazione_leggibile(firmato):
     assert 'BOZZA NON FIRMATA' in html_referto(referto)       # anteprima della copia di lavoro
 
 
-# ── Il consulto eco non ha PDF (SPEC v3, TC3-08, 5/12/2026) ─────────────────
+# ── Anche il consulto eco ha il PDF (Andre, 12/12/2026; dal 5/12 non l'aveva) ──
 
 @pytest.fixture
 def eco_in_carico(caso_in_carico):
@@ -331,33 +331,33 @@ def eco_in_carico(caso_in_carico):
     return caso_in_carico
 
 
-def test_consulto_eco_firmato_senza_pdf(refertatore_loggato, eco_in_carico, pdf_finto):
+def test_consulto_eco_firmato_con_il_pdf(refertatore_loggato, eco_in_carico, pdf_finto):
     caso = eco_in_carico
     editor = refertatore_loggato.get(reverse('referti:refertazione', args=[caso.pk])).content.decode()
-    assert 'Anteprima PDF' not in editor
-    assert refertatore_loggato.get(reverse('referti:anteprima', args=[caso.pk])).status_code == 404
+    assert 'Anteprima PDF' in editor
     _salva(refertatore_loggato, caso, conclusioni='Cuore nei limiti.')
     refertatore_loggato.post(reverse('referti:firma', args=[caso.pk]))
     caso.refresh_from_db()
     assert caso.stato == StatoRichiesta.REFERTATA
     v1 = VersioneReferto.objects.get()
-    assert not v1.pdf and not pdf_finto.called
+    assert v1.pdf and pdf_finto.called
     assert mail.outbox[-1].subject.startswith('[VetWay Consulti] Consulto pronto') and not mail.outbox[-1].attachments
     pagina = refertatore_loggato.get(reverse('referti:refertazione', args=[caso.pk])).content.decode()
-    assert 'Cuore nei limiti.' in pagina and 'Conclusioni' in pagina and 'Scarica il PDF' not in pagina
+    assert 'Cuore nei limiti.' in pagina and 'Conclusioni' in pagina and 'Scarica il PDF' in pagina
 
 
-def test_il_link_della_versione_eco_apre_una_pagina(client, refertatore_loggato, eco_in_carico, mondo, pdf_finto):
-    """Lo storico e la tabella delle versioni usano lo stesso link che per
-    l'ECG scarica il PDF: per l'eco apre la versione in una pagina."""
+def test_il_link_della_versione_eco_scarica_il_pdf(client, refertatore_loggato, eco_in_carico, mondo, pdf_finto):
+    """Come per ECG e Holter. Un consulto eco firmato quando l'eco non aveva
+    PDF (5-12/12/2026) lo riceve alla prima apertura."""
     _salva(refertatore_loggato, eco_in_carico, conclusioni='Cuore nei limiti.')
     refertatore_loggato.post(reverse('referti:firma', args=[eco_in_carico.pk]))
     v1 = VersioneReferto.objects.get()
+    VersioneReferto.objects.filter(pk=v1.pk).update(pdf='')       # com'era un consulto eco di allora
     client.force_login(mondo.richiedente.user)
     risp = client.get(reverse('referti:stampa_versione', args=[v1.pk]))
-    assert risp.status_code == 200 and risp['Content-Type'].startswith('text/html')
-    html = risp.content.decode()
-    assert 'Cuore nei limiti.' in html and 'Parere su materiale fornito' in html
+    v1.refresh_from_db()
+    assert risp.status_code == 200 and not risp['Content-Type'].startswith('text/html')
+    assert v1.pdf and v1.pdf.read() == PDF_FINTO
     assert client.get(reverse('referti:stampa', args=[v1.referto.pk])).status_code == 200
     client.force_login(mondo.estraneo)
     assert client.get(reverse('referti:stampa_versione', args=[v1.pk])).status_code == 404

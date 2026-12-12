@@ -5,6 +5,13 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
 
 ## Adesso
 
+- [2026-12-12] **Firma, logo e testata del PDF (Andre)**: firma e logo
+  dell'esperto con anteprima vera (prima «Attualmente: firme/...» portava a
+  una pagina non trovata), ridotti da soli; il referto di ECG e Holter ha in
+  testa l'esperto (e il suo logo) e chi ha chiesto sotto «Richiesto da»; il
+  consulto eco ha di nuovo il PDF, con consulente e richiedente alla pari.
+  Mockup `static/mockup/firma_e_logo.html`. Da vedere con un logo e una
+  firma veri, e su carta.
 - [2026-12-05] **Spec v3 del teleconsulto: si lavora da li'.** La spec e'
   `docs/SPEC_teleconsulto_v3.md` (decisioni finali: clip da 3 a 4 secondi
   con solo avviso, niente DICOM), lo stato del codice punto per punto e'

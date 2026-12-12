@@ -207,7 +207,7 @@ class Referto(models.Model):
     def _genera_pdf(self, versione):
         # Il PDF fuori dalla transazione: se WeasyPrint fallisce il referto
         # e' comunque firmato e il PDF si rigenera dalla view di stampa.
-        # Il consulto eco non ha PDF: resta sulla piattaforma (lessico.con_pdf).
+        # Dove il documento non ha PDF (lessico.con_pdf falso: oggi nessuno) si salta.
         if not self.richiesta.lessico.con_pdf:
             return
         from . import pdf

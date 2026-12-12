@@ -15,15 +15,34 @@ from django.template.loader import render_to_string
 from .blocchi import classificazione_leggibile
 
 
-def _uri_firma(refertatore):
-    """L'immagine della firma come URI file:// per WeasyPrint; None se non
-    c'e'. Con uno storage non su disco (S3) si usa l'URL."""
-    if refertatore is None or not refertatore.firma:
+def _uri(file):
+    """Un'immagine (firma, logo) come URI file:// per WeasyPrint; None se
+    non c'e'. Con uno storage non su disco (S3) si usa l'URL."""
+    if not file:
         return None
     try:
-        return Path(refertatore.firma.path).as_uri()
+        return Path(file.path).as_uri()
     except NotImplementedError:
-        return refertatore.firma.url
+        return file.url
+
+
+def _uri_firma(refertatore):
+    return _uri(refertatore.firma) if refertatore is not None else None
+
+
+def _sede(richiesta):
+    """Indirizzo di chi ha chiesto, su una riga: dai dati di fatturazione
+    se ci sono, senno' dalla clinica. '' se non si sa."""
+    dati = richiesta.intestatario().dati_fatturazione_predefiniti
+    if dati:
+        via, cap, comune, prov = dati.indirizzo_sede, dati.cap, dati.comune, dati.provincia
+    elif richiesta.clinica_id:
+        c = richiesta.clinica
+        via, cap, comune, prov = c.indirizzo, c.cap, c.comune, c.provincia
+    else:
+        return ''
+    luogo = ' '.join(p for p in (cap, comune) if p) + (f' ({prov})' if prov else '')
+    return ', '.join(p for p in (via, luogo.strip()) if p)
 
 
 def html_referto(referto, versione=None):
@@ -40,6 +59,11 @@ def html_referto(referto, versione=None):
         'dati_fiscali': richiesta.intestatario().dati_fatturazione_predefiniti,
         'refertatore': refertatore, 'lessico': richiesta.lessico,
         'firma_uri': _uri_firma(refertatore) if firmato else None,
+        # Testata (Andre, 12/12/2026). ECG e Holter: il referto e' dell'esperto,
+        # in testa i suoi dati e il suo logo, chi ha chiesto sotto «Richiesta».
+        # Eco (lessico.due_parti): consulente e richiedente alla pari.
+        'logo_uri': _uri(refertatore.logo) if refertatore is not None else None,
+        'sede': _sede(richiesta),
         'classificazione': classificazione_leggibile(richiesta.tipo_esame, testo.classificazione),
     })
 

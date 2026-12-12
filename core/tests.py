@@ -89,13 +89,13 @@ def test_criterio_di_fatto_f3(client, settings, pdf_finto):
     assert eco.stato == StatoRichiesta.REFERTATA
     assert Prestazione.objects.filter(richiesta=eco).count() == 1
     pronto = mail.outbox[-1]
-    # Il consulto eco non ha PDF: l'email avvisa e basta (SPEC v3, TC3-08).
+    # L'email avvisa e basta, senza allegati; il PDF del consulto si scarica dal portale (12/12/2026).
     assert pronto.to == ['gbianchi@esempio.it'] and not pronto.attachments
-    assert not eco.referto.versioni.get().pdf
+    assert eco.referto.versioni.get().pdf
 
     client.force_login(gbianchi)
     pagina = client.get(reverse('consulti:dettaglio', args=[eco.pk])).content.decode()
-    assert 'nei limiti per specie' in pagina and 'Scarica il PDF' not in pagina   # il consulto eco si legge qui, senza PDF
+    assert 'nei limiti per specie' in pagina and 'Scarica il PDF' in pagina   # il consulto eco si legge qui e ha anche il PDF
     v1 = VersioneReferto.objects.get(referto__richiesta=eco)
     assert client.get(reverse('referti:stampa_versione', args=[v1.pk])).status_code == 200
 

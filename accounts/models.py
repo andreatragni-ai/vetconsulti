@@ -230,6 +230,9 @@ class Refertatore(models.Model):
     numero_iscrizione = models.CharField(max_length=30, blank=True)
     ordine_provinciale = models.CharField(max_length=100, blank=True)
     firma = models.ImageField(upload_to='firme/', blank=True, null=True)
+    logo = models.ImageField(
+        upload_to='loghi/', blank=True, null=True,
+        help_text='Facoltativo: in testa al PDF dei suoi referti di ECG e Holter.')
     foto = models.ImageField(
         upload_to='foto_refertatori/', blank=True, null=True,
         help_text='Compare ai colleghi nella scelta dell\'esperto. Si riduce da sola a 480 px.')
@@ -291,13 +294,50 @@ class Refertatore(models.Model):
         versione = sha1(self.foto.name.encode()).hexdigest()[:8]
         return f'{reverse("foto_refertatore", args=[self.pk])}?v={versione}'
 
+    def _url_immagine(self, campo):
+        """Indirizzo protetto di firma o logo ('' se manca), con lo stesso
+        `?v=` della foto. Li apre solo l'esperto stesso e lo staff
+        (core.views_media.immagine_refertatore)."""
+        file = getattr(self, campo)
+        if not file:
+            return ''
+        from hashlib import sha1
+        from django.urls import reverse
+        versione = sha1(file.name.encode()).hexdigest()[:8]
+        return f'{reverse("immagine_refertatore", args=[self.pk, campo])}?v={versione}'
+
+    @property
+    def url_firma(self):
+        return self._url_immagine('firma')
+
+    @property
+    def url_logo(self):
+        return self._url_immagine('logo')
+
     def save(self, *args, **kwargs):
         if self.user_id:
             self.titolo = self.titolo_pulito
         if self.foto and not getattr(self.foto, '_committed', True):
             from .foto import riduci
             self.foto = riduci(self.foto)
+        # Firma e logo: ridotti all'arrivo, e il file di prima non resta sul
+        # disco (i PDF gia' firmati ne hanno una copia dentro: non lo usano piu').
+        from .foto import FIRMA_MAX, LOGO_MAX, riduci_png
+        vecchi = {}
+        if self.pk:
+            vecchi = Refertatore.objects.filter(pk=self.pk).values('firma', 'logo').first() or {}
+        for campo, misura in (('firma', FIRMA_MAX), ('logo', LOGO_MAX)):
+            file = getattr(self, campo)
+            if file and not getattr(file, '_committed', True):
+                setattr(self, campo, riduci_png(file, misura))
         super().save(*args, **kwargs)
+        for campo in ('firma', 'logo'):
+            prima, ora = vecchi.get(campo) or '', getattr(self, campo).name or ''
+            if prima and prima != ora:
+                try:
+                    getattr(self, campo).storage.delete(prima)
+                except Exception:       # un file che non si cancella non ferma il salvataggio
+                    pass
 
     def clean(self):
         if self.assente_dal and self.assente_al and self.assente_al < self.assente_dal:

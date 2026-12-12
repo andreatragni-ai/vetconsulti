@@ -6,6 +6,11 @@ PDF del referto (WeasyPrint). Contesto da referti/pdf.py:html_referto:
   versione  — la VersioneReferto (None in anteprima)
   classificazione — [(etichetta, valore)] dal blocco del tipo (referti/blocchi.py)
   firma_uri — immagine della firma del refertatore (file://), solo se firmato
+  logo_uri  — il logo dell'esperto (file://), se l'ha caricato: solo nella testata di ECG e Holter
+  sede      — indirizzo di chi ha chiesto, su una riga
+Due testate (12/12/2026): per ECG e Holter il referto e' dell'esperto (i suoi
+dati in testa, chi ha chiesto sotto «Richiesta»); per l'eco (lessico.due_parti)
+consulente e richiedente stanno alla pari in due riquadri.
 I colori letterali qui sono ammessi: e' carta, non UI (vetway-ui non arriva in un PDF).
 {% endcomment %}
 <html lang="it">
@@ -17,9 +22,19 @@ I colori letterali qui sono ammessi: e' carta, non UI (vetway-ui non arriva in u
     @bottom-center { content: "VetWay Consulti — {{ richiesta.codice }}{% if versione %} v{{ versione.numero }}{% endif %} — pagina " counter(page) " di " counter(pages); font-size: 8pt; color: #666; } }
   body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.5pt; color: #1e2a38; }
   .testata { display: flex; justify-content: space-between; gap: 12pt; border-bottom: 2px solid #123c44; padding-bottom: 6pt; margin-bottom: 10pt; }
-  .testata h1 { font-size: 15pt; margin: 0; color: #123c44; }
-  .testata .clinica { text-align: right; font-size: 9.5pt; }
-  .testata .clinica strong { font-size: 11pt; }
+  .testata { align-items: center; }
+  .testata h1 { font-size: 13pt; margin: 0; color: #123c44; }
+  .testata .esperto { display: flex; align-items: center; gap: 10pt; font-size: 9.5pt; }
+  .testata .esperto img { max-height: 16mm; max-width: 45mm; }
+  .testata .esperto > div { white-space: nowrap; }
+  .testata .esperto strong { font-size: 12pt; color: #123c44; }
+  .testata .doc { text-align: right; font-size: 9.5pt; }
+  .testata .doc.sola { text-align: left; }
+  .tramite { color: #666; font-size: 8.5pt; }
+  .parti { display: flex; gap: 14pt; margin-bottom: 4pt; }
+  .parti > div { flex: 1; border: 1px solid #dde2ea; border-radius: 4pt; padding: 6pt 8pt; font-size: 9.5pt; }
+  .parti .ruolo { font-size: 8pt; text-transform: uppercase; letter-spacing: .05em; color: #2f9da3; }
+  .parti strong { font-size: 11pt; }
   .lp { color: #666; }
   h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: .05em; color: #2f9da3; border-bottom: 1px solid #dde2ea; margin: 12pt 0 4pt; }
   table.dati { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
@@ -36,28 +51,48 @@ I colori letterali qui sono ammessi: e' carta, non UI (vetway-ui non arriva in u
 </style>
 </head>
 <body>
+{% if lessico.due_parti %}
 <div class="testata">
+  <div class="doc sola">
+    <h1>{{ lessico.titolo_pdf }} — {{ richiesta.get_tipo_esame_display }}</h1>
+    {% if lessico.natura_pdf %}<div class="natura">{{ lessico.natura_pdf }}</div>{% endif %}
+    <div>Codice {{ richiesta.codice }}{% if versione %} · versione {{ versione.numero }}{% endif %}{% if richiesta.urgenza %} · <strong>urgenza</strong>{% endif %} · <span class="tramite">tramite VetWay Consulti</span></div>
+    {% if not firmato %}<div class="bozza">BOZZA NON FIRMATA</div>{% endif %}
+  </div>
+</div>
+<div class="parti">
   <div>
+    <div class="ruolo">Consulente</div>
+    <strong>{{ refertatore.nome_completo }}</strong><br>
+    {% if refertatore.specializzazione %}{{ refertatore.specializzazione }}<br>{% endif %}
+    {% if refertatore.numero_iscrizione %}Iscr. n. {{ refertatore.numero_iscrizione }}{% if refertatore.ordine_provinciale %} — Ordine di {{ refertatore.ordine_provinciale }}{% endif %}{% endif %}
+  </div>
+  <div>
+    <div class="ruolo">Richiesto da</div>
+    <strong>{{ intestatario.denominazione }}</strong>{% if not clinica %} <span class="lp">— libero professionista</span>{% endif %}<br>
+    {% if clinica %}{{ richiesta.richiedente.user.get_full_name }}<br>{% endif %}
+    {% if sede %}{{ sede }}{% endif %}{% if intestatario.telefono %}{% if sede %} · {% endif %}Tel. {{ intestatario.telefono }}{% endif %}
+  </div>
+</div>
+{% else %}
+<div class="testata">
+  <div class="esperto">
+    {% if logo_uri %}<img src="{{ logo_uri }}" alt="logo">{% endif %}
+    <div>
+      <strong>{{ refertatore.nome_completo }}</strong><br>
+      {% if refertatore.specializzazione %}{{ refertatore.specializzazione }}<br>{% endif %}
+      {% if refertatore.numero_iscrizione %}Iscr. n. {{ refertatore.numero_iscrizione }}{% if refertatore.ordine_provinciale %} — Ordine di {{ refertatore.ordine_provinciale }}{% endif %}{% endif %}
+    </div>
+  </div>
+  <div class="doc">
     <h1>{{ lessico.titolo_pdf }} — {{ richiesta.get_tipo_esame_display }}</h1>
     {% if lessico.natura_pdf %}<div class="natura">{{ lessico.natura_pdf }}</div>{% endif %}
     <div>Codice {{ richiesta.codice }}{% if versione %} · versione {{ versione.numero }}{% endif %}{% if richiesta.urgenza %} · <strong>urgenza</strong>{% endif %}</div>
+    <div class="tramite">tramite VetWay Consulti</div>
     {% if not firmato %}<div class="bozza">BOZZA NON FIRMATA</div>{% endif %}
   </div>
-  <div class="clinica">
-    <strong>{{ intestatario.denominazione }}</strong>{% if not clinica %} <span class="lp">— libero professionista</span>{% endif %}<br>
-    {% if dati_fiscali %}
-      {% if dati_fiscali.intestatario != intestatario.denominazione %}{{ dati_fiscali.intestatario }}<br>{% endif %}
-      {{ dati_fiscali.indirizzo_sede }}<br>
-      {{ dati_fiscali.cap }} {{ dati_fiscali.comune }} ({{ dati_fiscali.provincia }})<br>
-      {% if dati_fiscali.partita_iva %}P.IVA {{ dati_fiscali.partita_iva }}{% elif dati_fiscali.codice_fiscale %}C.F. {{ dati_fiscali.codice_fiscale }}{% endif %}<br>
-    {% elif clinica %}
-      {% if clinica.indirizzo %}{{ clinica.indirizzo }}<br>{% endif %}
-      {% if clinica.cap or clinica.comune %}{{ clinica.cap }} {{ clinica.comune }} {% if clinica.provincia %}({{ clinica.provincia }}){% endif %}<br>{% endif %}
-    {% endif %}
-    {% if intestatario.telefono %}Tel. {{ intestatario.telefono }}<br>{% endif %}
-    {% if intestatario.email %}{{ intestatario.email }}{% endif %}
-  </div>
 </div>
+{% endif %}
 
 {% if versione and versione.e_rettifica %}
 <div class="rettifica">
@@ -78,16 +113,16 @@ I colori letterali qui sono ammessi: e' carta, non UI (vetway-ui non arriva in u
 
 <h2>Richiesta</h2>
 <table class="dati">
-  <tr><td class="k">Richiedente</td><td>{{ richiesta.richiedente.user.get_full_name }}</td></tr>
+  {% if not lessico.due_parti %}<tr><td class="k">Richiesto da</td><td>{{ richiesta.richiedente.user.get_full_name }}{% if clinica %} — {{ clinica.denominazione }}{% endif %}{% if sede %}, {{ sede }}{% endif %}</td></tr>{% endif %}
   {% if richiesta.motivo_esame %}<tr><td class="k">Motivo dell'esame</td><td>{{ richiesta.motivo_esame }}</td></tr>{% endif %}
   {% if richiesta.quesito %}<tr><td class="k">Quesito</td><td class="testo">{{ richiesta.quesito }}</td></tr>{% endif %}
   {% if richiesta.anamnesi %}<tr><td class="k">Anamnesi</td><td class="testo">{{ richiesta.anamnesi }}</td></tr>{% endif %}
   {% if richiesta.terapia %}<tr><td class="k">Terapia in corso</td><td class="testo">{{ richiesta.terapia }}</td></tr>{% endif %}
 </table>
 
-{% if testo.descrizione %}<h2>Descrizione</h2><div class="testo">{{ testo.descrizione }}</div>{% endif %}
-<h2>Conclusioni</h2><div class="testo">{{ testo.conclusioni|default:"—" }}</div>
-{% if testo.raccomandazioni %}<h2>Raccomandazioni</h2><div class="testo">{{ testo.raccomandazioni }}</div>{% endif %}
+{% if testo.descrizione %}<h2>{{ lessico.caselle.0 }}</h2><div class="testo">{{ testo.descrizione }}</div>{% endif %}
+<h2>{{ lessico.caselle.1 }}</h2><div class="testo">{{ testo.conclusioni|default:"—" }}</div>
+{% if testo.raccomandazioni %}<h2>{{ lessico.caselle.2 }}</h2><div class="testo">{{ testo.raccomandazioni }}</div>{% endif %}
 {% if classificazione %}
 <h2>Classificazione</h2>
 <table class="dati">

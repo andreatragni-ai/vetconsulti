@@ -201,6 +201,23 @@ def rettifica(request, pk):
 
 
 @login_required
+@require_POST
+def riapri(request, pk):
+    """Chi ha firmato riapre il caso (Richiesta.riapri): motivo obbligatorio,
+    e con la spunta chi ha chiesto puo' di nuovo caricare file."""
+    richiesta = caso_del_refertatore(request.user, pk)
+    try:
+        richiesta.riapri(request.POST.get('motivo'), request.user, con_file=bool(request.POST.get('con_file')))
+    except TransizioneNonValida as e:
+        messages.error(request, str(e))
+        return redirect('referti:refertazione', pk=pk)
+    from notifiche.servizi import avvisa_caso_riaperto
+    avvisa_caso_riaperto(richiesta)
+    messages.success(request, f'Caso {richiesta.codice} riaperto. Chi l\'ha chiesto e\' stato avvisato via email.')
+    return redirect('referti:refertazione', pk=pk)
+
+
+@login_required
 @xframe_options_sameorigin
 def anteprima(request, pk):
     """PDF della copia di lavoro, con la scritta BOZZA. Solo il refertatore,

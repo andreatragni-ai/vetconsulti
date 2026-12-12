@@ -94,15 +94,37 @@ consulto e i messaggi. Sotto si impilano: visore, consulto, dati.{% endcomment %
 
     {% elif richiesta.stato == 'REFERTATA' %}
     {# ── Referto firmato, versioni, rettifica ──────────────────────── #}
+    {% if richiesta.riaperta %}
+    {# Caso firmato e poi riaperto (mockup riapri_il_caso, 12/12/2026): si lavora sulla versione nuova. #}
+    <div class="ovic-card scheda-avviso"><div class="card-header-ovic"><i class="bi bi-arrow-counterclockwise me-2"></i>Hai riaperto il caso il {{ richiesta.riaperta_il|date:"d/m/Y" }}</div><div class="card-body-ovic">
+      {% include "_dato.html" with label="Motivo" val=richiesta.motivo_riapertura multiline=True %}
+      <p class="form-text mb-0">{% if integrazione_aperta %}Chi ha chiesto il caso puo' caricare file: ti avvisiamo quando preme «Ho caricato le integrazioni». {% endif %}Il {{ richiesta.lessico.documento }} firmato resta leggibile, «in revisione», finche' non firmi la versione {{ referto.versione|add:1 }} qui sotto. La prestazione non cambia.</p>
+    </div></div>
+    {% endif %}
     {% if ultima %}{% include "referti/_referto_firmato.html" %}{% endif %}
     <div class="ovic-card scheda-editor"><div class="card-body-ovic altre-azioni sole">
-      <details class="azioni-secondarie"{% if rettifica_in_corso or form.motivo_rettifica.value %} open{% endif %}>
-        <summary><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>{% if rettifica_in_corso %}Rettifica in preparazione (non ancora emessa){% else %}Prepara una rettifica{% endif %}<small>Correggi il testo e scrivi il motivo: esce come versione {{ referto.versione|add:1 }}</small></span></summary>
+      <details class="azioni-secondarie"{% if rettifica_in_corso or form.motivo_rettifica.value or richiesta.riaperta %} open{% endif %}>
+        <summary><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>{% if richiesta.riaperta %}Scrivi e firma la versione {{ referto.versione|add:1 }}{% elif rettifica_in_corso %}Rettifica in preparazione (non ancora emessa){% else %}Prepara una rettifica{% endif %}<small>Correggi il testo e scrivi il motivo: esce come versione {{ referto.versione|add:1 }}</small></span></summary>
         <div>
-          <p class="small text-muted">Correggi il testo e scrivi il motivo: la bozza si salva come prima della firma e il richiedente non la vede finche' non emetti la versione {{ referto.versione|add:1 }}. La prestazione non cambia.</p>
+          <p class="small text-muted">{% if richiesta.riaperta %}Riguarda il materiale, correggi il testo se serve e firma: esce la versione {{ referto.versione|add:1 }} e il caso si richiude. Se confermi il testo di prima puoi firmare lo stesso.{% else %}Correggi il testo e scrivi il motivo: la bozza si salva come prima della firma e il richiedente non la vede finche' non emetti la versione {{ referto.versione|add:1 }}. La prestazione non cambia.{% endif %}</p>
           {% include "referti/_editor.html" with modo="rettifica" %}
         </div>
       </details>
+      {% if not richiesta.riaperta %}
+      <details class="azioni-secondarie">
+        <summary><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Riapri il caso<small>Firmato per sbaglio, o serve altro materiale: il caso torna in lavorazione</small></span></summary>
+        <div>
+          <p class="small text-muted">Il caso torna in lavorazione e, se lo chiedi, chi l'ha chiesto puo' di nuovo caricare file. Il {{ richiesta.lessico.documento }} firmato resta leggibile, con la scritta «in revisione», finche' non firmi quello nuovo (versione {{ referto.versione|add:1 }}). La prestazione resta una sola.</p>
+          <form method="post" action="{% url 'referti:riapri' richiesta.pk %}">{% csrf_token %}
+            <div class="mb-3"><label class="form-label" for="riapri-motivo">Perche' lo riapri <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="riapri-motivo" name="motivo" rows="2" required></textarea>
+              <div class="form-text">Lo legge chi ha chiesto il caso.</div></div>
+            <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="riapri-file" name="con_file" value="1"><label class="form-check-label" for="riapri-file">Mi serve altro materiale: riapri anche il caricamento dei file</label></div>
+            <button type="submit" class="btn-secondario"><i class="bi bi-arrow-counterclockwise me-1"></i>Riapri il caso</button>
+          </form>
+        </div>
+      </details>
+      {% endif %}
     </div></div>
 
     {% else %}

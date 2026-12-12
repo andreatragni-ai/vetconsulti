@@ -271,17 +271,17 @@ def test_il_passo_1_di_una_bozza_si_precompila_e_tiene_il_legame(client, mondo, 
 
 # ── Lo storico ─────────────────────────────────────────────────────────────
 
-def test_lo_storico_mostra_il_caso_del_collega_senza_aprirlo(client, mondo):
+def test_lo_storico_mostra_il_caso_del_collega_e_lo_apre(client, mondo):
     collega = _collega(mondo)
     vecchio = _caso(mondo, richiedente=collega, cognome_proprietario='Rossi')
     nuovo = _caso(mondo, cognome_proprietario='Rossi')
     client.force_login(mondo.richiedente.user)
     pagina = _t(client.get(reverse('consulti:dettaglio', args=[nuovo.pk])))
     assert 'Altri casi di Luna' in pagina and vecchio.codice in pagina
-    assert f'/consulti/{vecchio.pk}/' not in pagina        # si legge, non si apre
+    # Dal 12/12/2026 i casi partiti sono di tutta la clinica: il collega lo apre.
+    assert f'/consulti/{vecchio.pk}/' in pagina
     assert 'chiesto da Carla Neri' in pagina
-    # E il caso del collega non si apre nemmeno a mano.
-    assert client.get(reverse('consulti:dettaglio', args=[vecchio.pk])).status_code == 404
+    assert client.get(reverse('consulti:dettaglio', args=[vecchio.pk])).status_code == 200
 
 
 def test_lo_storico_non_elenca_le_bozze(client, mondo):

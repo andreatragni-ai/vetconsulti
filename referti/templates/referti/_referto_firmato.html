@@ -8,6 +8,7 @@ Il PDF solo dove c'e' (lessico.con_pdf: dal 12/12/2026 anche il consulto eco).
 {% endcomment %}
 <div class="ovic-card referto-firmato"><div class="card-header-ovic d-flex justify-content-between align-items-center">
   <span>{{ richiesta.lessico.titolo }}{% if ultima.e_rettifica %} — versione {{ ultima.numero }}{% endif %}</span>
+  {% if richiesta.riaperta %}<span class="pill-stato pill-stato--attesa">In revisione</span>{% endif %}
 </div><div class="card-body-ovic">
   {% if ultima.e_rettifica %}
     <div class="rettifica-nota"><i class="bi bi-arrow-repeat me-1"></i><strong>Rettifica</strong> del {{ ultima.firmato_il|date:"d/m/Y H:i" }}: sostituisce le versioni precedenti.<br>Motivo: {{ ultima.motivo_rettifica }}</div>

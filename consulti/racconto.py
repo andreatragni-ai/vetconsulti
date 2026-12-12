@@ -64,6 +64,7 @@ def _frase(evento, refertatori):
         'SMISTAMENTO_AVVIATO': f'ha avviato lo smistamento automatico di {d.get("file", "")} file',
         'MESSAGGIO': 'ha scritto un messaggio',
         'INTEGRAZIONE_CHIESTA': 'ha chiesto integrazioni',
+        'RIAPERTA': f'ha riaperto il caso: «{d.get("motivo", "")}»',
         'INTEGRAZIONE_EVASA': 'ha caricato le integrazioni',
         'INTEGRAZIONE_SUPERATA': 'ha chiuso il caso senza aspettare le integrazioni chieste',
         'SMISTAMENTO_CONFERMATO': f'ha confermato lo smistamento dei file ({d.get("righe", 0)} proiezioni)',

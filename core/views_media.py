@@ -68,8 +68,9 @@ def puo_vedere_allegato(utente, allegato):
     if utente.is_staff:
         return True
     richiesta = allegato.richiesta
-    if richiesta.richiedente and richiesta.richiedente.user_id == utente.id:
-        return True
+    from consulti.permessi import e_richiedente
+    if richiesta.richiedente and e_richiedente(utente, richiesta):
+        return True                # chi ha chiesto, o un collega della sua clinica
     refertatore = getattr(utente, 'refertatore', None)
     if refertatore is None:
         return False

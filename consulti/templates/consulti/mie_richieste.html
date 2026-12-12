@@ -8,9 +8,13 @@ diventano schede. Le classi c-* delle celle servono a quella vista.
 {% endcomment %}
 <div class="pagina-stretta">
 <div class="testa-pagina">
-  <h1>I miei casi</h1>
+  <h1>{% if di_clinica %}Casi della clinica{% else %}I miei casi{% endif %}</h1>
   {% if richiedente %}<a class="btn-principale{% if not puo_richiedere %} disabled{% endif %}" href="{% url 'consulti:nuova' %}"><i class="bi bi-plus-lg"></i>Nuovo caso</a>{% endif %}
 </div>
+{% if di_clinica %}
+{# Casi condivisi fra colleghi della stessa clinica (mockup casi_della_clinica, 12/12/2026). #}
+<div class="filtro-clinica"><a{% if not solo_miei %} class="attivo" aria-current="true"{% endif %} href="{% url 'consulti:mie_richieste' %}">Tutta la clinica</a><a{% if solo_miei %} class="attivo" aria-current="true"{% endif %} href="{% url 'consulti:mie_richieste' %}?miei=1">Solo i miei</a></div>
+{% endif %}
 
 <div class="dash-sezione"><h2>In attesa</h2>{% if in_attesa %}<span class="conta numero">{{ in_attesa|length }}</span>{% endif %}</div>
 <div class="scheda-elenco">
@@ -20,7 +24,7 @@ diventano schede. Le classi c-* delle celle servono a quella vista.
   {% for r in in_attesa %}
     {% url 'consulti:dettaglio' r.pk as url_caso %}
     <tr{% if r.integrazione %} class="riga-integrazione"{% endif %}>
-      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso tondo=1 con_integrazione=1 %}</td>
+      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso tondo=1 con_integrazione=1 chi_chiede=di_clinica %}</td>
       <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
       <td class="c-consulente">{% if r.refertatore %}{{ r.refertatore }}{% elif r.senza_preferenza %}<span class="tenue">nessuna preferenza</span>{% else %}—{% endif %}</td>
       <td class="c-stato">{% if r.integrazione %}<span class="pill-stato pill-stato--attesa">Integrazione richiesta</span>{% else %}<span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% endif %}</td>
@@ -33,7 +37,7 @@ diventano schede. Le classi c-* delle celle servono a quella vista.
 </table>
 </div>
 
-<div class="dash-sezione"><h2>Refertati di recente</h2><span class="conta">ultimi {{ giorni_recenti }} giorni</span>{% if ci_sono_chiusi %}<a class="tutti" href="{% url 'consulti:mie_richieste' %}?chiusi=1">Tutti i casi chiusi →</a>{% endif %}</div>
+<div class="dash-sezione"><h2>Refertati di recente</h2><span class="conta">ultimi {{ giorni_recenti }} giorni</span>{% if ci_sono_chiusi %}<a class="tutti" href="{% url 'consulti:mie_richieste' %}?chiusi=1{% if solo_miei %}&amp;miei=1{% endif %}">Tutti i casi chiusi →</a>{% endif %}</div>
 <div class="scheda-elenco">
 <table class="tbl-casi">
   <thead><tr><th>Paziente</th><th>Esame</th><th>Consulente</th><th>Esito</th><th>Firmato</th></tr></thead>
@@ -41,7 +45,7 @@ diventano schede. Le classi c-* delle celle servono a quella vista.
   {% for r in recenti %}
     {% url 'consulti:dettaglio' r.pk as url_caso %}
     <tr class="riga-cliccabile{% if r.risposta_da_leggere %} riga-da-leggere{% endif %}" onclick="window.location='{{ url_caso }}'">
-      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso nuovo=r.risposta_da_leggere tondo=1 %}</td>
+      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso nuovo=r.risposta_da_leggere tondo=1 chi_chiede=di_clinica %}</td>
       <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
       <td class="c-consulente">{% if r.refertatore %}{{ r.refertatore }}{% elif r.senza_preferenza %}<span class="tenue">nessuna preferenza</span>{% else %}—{% endif %}</td>
       <td class="c-stato"><span class="pill-stato{% if r.tono_stato %} pill-stato--{{ r.tono_stato }}{% endif %}">{{ r.stato_leggibile }}</span>{% if r.referto.versione > 1 %} <span class="tenue small">rettificato</span>{% endif %}</td>

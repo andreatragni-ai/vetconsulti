@@ -215,6 +215,17 @@ def avvisa_integrazione_chiesta(richiesta, integrazione):
                   richiesta)
 
 
+def avvisa_caso_riaperto(richiesta):
+    """L'esperto ha riaperto un caso gia' firmato: chi ha chiesto deve
+    sapere che il referto e' in revisione (e, se serve, che puo' caricare)."""
+    return _invia(TipoInvio.CASO_RIAPERTO, richiesta.richiedente.user.email,
+                  f'[VetWay Consulti] Caso riaperto: {_caso(richiesta)}',
+                  'notifiche/caso_riaperto.txt',
+                  {'richiedente': richiesta.richiedente, 'refertatore': richiesta.refertatore,
+                   'con_file': richiesta.integrazione_aperta() is not None},
+                  richiesta)
+
+
 def avvisa_integrazione_arrivata(richiesta, quante=0):
     """Il richiedente ha caricato ed e' tornato a dire «fatto»: il caso e'
     di nuovo completo per quanto lo sara'."""

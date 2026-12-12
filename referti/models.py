@@ -250,7 +250,9 @@ class Referto(models.Model):
             raise RefertoNonFirmabile('Per una rettifica serve il motivo: lo legge chi ha chiesto.')
         if not (self.conclusioni or '').strip():
             raise RefertoNonFirmabile('Un referto senza conclusioni non si firma.')
-        if not self.modificato_dopo_la_firma():
+        # Un caso riaperto si puo' richiudere anche con lo stesso testo:
+        # l'esperto ha riguardato il materiale e conferma.
+        if not self.modificato_dopo_la_firma() and not self.richiesta.riaperta:
             raise RefertoNonFirmabile('Il referto e\' identico all\'ultima versione firmata (testo e PDF '
                                       'dell\'esame): niente da rettificare.')
 
@@ -265,6 +267,7 @@ class Referto(models.Model):
             self.richiesta.registra('REFERTO_RETTIFICATO', utente, referto=self.id, versione=numero,
                                     motivo=motivo,
                                     **({'pdf_esame': self.pdf_esame_nome} if self.pdf_esame else {}))
+            self.richiesta.chiudi_riapertura(utente)
         self._genera_pdf(versione)
         return versione
 

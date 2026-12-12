@@ -1,0 +1,10 @@
+Gentile {{ richiedente.user.get_full_name }},
+
+{{ refertatore.nome_completo|default:"l'esperto" }} ha riaperto il caso {{ richiesta.codice }}: il {{ richiesta.lessico.documento }} che hai ricevuto e' in revisione e arrivera' una versione nuova che lo sostituisce. Il motivo e' scritto sulla pagina del caso.
+{% if con_file %}
+Puoi di nuovo caricare file sul caso: quando hai finito premi «Ho caricato le integrazioni» e l'esperto viene avvisato.
+{% endif %}
+  {{ link }}
+
+{% include "notifiche/_riservatezza.txt" %}
+VetWay Consulti

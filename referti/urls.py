@@ -10,6 +10,7 @@ urlpatterns = [
     path('caso/<int:pk>/salva/', views.salva_bozza, name='salva_bozza'),
     path('caso/<int:pk>/firma/', views.firma, name='firma'),
     path('caso/<int:pk>/rettifica/', views.rettifica, name='rettifica'),
+    path('caso/<int:pk>/riapri/', views.riapri, name='riapri'),
     path('caso/<int:pk>/anteprima/', views.anteprima, name='anteprima'),
     # Il PDF dell'esame dal software di chi referta (solo Holter).
     path('caso/<int:pk>/pdf-esame/', views.pdf_esame, name='pdf_esame'),

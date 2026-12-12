@@ -116,6 +116,12 @@ class Richiesta(models.Model):
         null=True, blank=True,
         help_text='Quando chi ha chiesto ha aperto il caso chiuso con la risposta: sotto, «Nuovo» nei suoi casi.')
     motivo_rifiuto = models.TextField(blank=True)
+    # Riapertura di un caso firmato (12/12/2026): NON e' uno stato. Il caso
+    # resta REFERTATA (prestazione, versioni e PDF non si toccano) e questi
+    # due campi dicono che l'esperto ci sta rimettendo mano; si svuotano
+    # alla firma della versione successiva (Referto.rettifica).
+    riaperta_il = models.DateTimeField(null=True, blank=True)
+    motivo_riapertura = models.TextField(blank=True)
 
     class Meta:
         verbose_name = 'Richiesta di consulto'
@@ -139,7 +145,14 @@ class Richiesta(models.Model):
 
     @property
     def tono_stato(self):
+        if self.riaperta:
+            return 'corso'
         return self.TONO_STATO.get(self.stato, '')
+
+    @property
+    def riaperta(self):
+        """Firmato e poi riaperto dall'esperto: in attesa della versione nuova."""
+        return self.stato == StatoRichiesta.REFERTATA and self.riaperta_il is not None
 
     @property
     def lessico(self):
@@ -155,6 +168,8 @@ class Richiesta(models.Model):
         parola col tipo di esame («Refertato» / «Consulto emesso»), gli altri
         sono l'etichetta di sempre. Nel database le etichette dei due stati
         sono neutre («Chiuso con/senza risposta»): servono solo a chi filtra."""
+        if self.riaperta:
+            return 'Riaperto'
         if self.stato == StatoRichiesta.REFERTATA:
             return self.lessico.emesso
         if self.stato == StatoRichiesta.NON_REFERTABILE:
@@ -368,8 +383,50 @@ class Richiesta(models.Model):
         # Anche INVIATA: un caso rilasciato con l'integrazione ancora aperta
         # (succedeva prima del 5/12/2026, TC-2026-0004) aspetta lo stesso i file.
         return self.modificabile or bool(
-            self.stato in (StatoRichiesta.PRESA_IN_CARICO, StatoRichiesta.INVIATA)
+            (self.stato in (StatoRichiesta.PRESA_IN_CARICO, StatoRichiesta.INVIATA) or self.riaperta)
             and self.integrazione_aperta())
+
+    # ── Riapertura di un caso firmato ────────────────────────────────
+
+    def riapri(self, motivo, utente=None, con_file=False):
+        """L'esperto riapre un caso che ha firmato (firmato per sbaglio, o
+        il materiale che aveva chiesto e' arrivato dopo). Il caso resta
+        REFERTATA: il referto firmato resta leggibile «in revisione» e la
+        firma successiva e' la versione n+1 (Referto.rettifica), senza una
+        prestazione nuova. Con `con_file` si apre anche un'integrazione,
+        cosi' chi ha chiesto puo' caricare. Ritorna l'integrazione o None."""
+        self._pretendi_stato(StatoRichiesta.REFERTATA)
+        if self.riaperta:
+            raise TransizioneNonValida(f'Il caso {self.codice} e\' gia\' riaperto.')
+        motivo = (motivo or '').strip()
+        if not motivo:
+            raise TransizioneNonValida('Scrivi perche\' riapri il caso: lo legge chi l\'ha chiesto.')
+        from django.db import transaction
+        with transaction.atomic():
+            self.riaperta_il = timezone.now()
+            self.motivo_riapertura = motivo
+            self.save(update_fields=['riaperta_il', 'motivo_riapertura'])
+            self.registra('RIAPERTA', utente, motivo=motivo, con_file=bool(con_file))
+            integrazione = None
+            if con_file:
+                integrazione = Integrazione.objects.create(richiesta=self, testo=motivo,
+                                                           chiesta_da=self.refertatore)
+            referto = getattr(self, 'referto', None)
+            if referto is not None and not (referto.motivo_rettifica or '').strip():
+                # Il motivo della versione nuova parte da qui: l'esperto lo puo' cambiare.
+                referto.motivo_rettifica = f'Caso riaperto: {motivo}'
+                referto.save(update_fields=['motivo_rettifica', 'aggiornato_il'])
+        return integrazione
+
+    def chiudi_riapertura(self, utente=None):
+        """Chiamata da Referto.rettifica(): la versione nuova chiude la
+        riapertura e le integrazioni rimaste aperte."""
+        if self.riaperta_il is None:
+            return False
+        self.riaperta_il = None
+        self.save(update_fields=['riaperta_il'])
+        self._chiudi_integrazioni_superate(utente)
+        return True
 
     def rilascia_presa_in_carico(self, utente=None, motivo=''):
         """Torna INVIATA: il refertatore resta indicato, ma il caso e' di

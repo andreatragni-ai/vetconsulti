@@ -20,6 +20,7 @@ class TipoInvio(models.TextChoices):
     CASO_ANNULLATO = 'CASO_ANNULLATO', 'Caso annullato dalla gestione'
     INTEGRAZIONE = 'INTEGRAZIONE', 'Integrazioni chieste (al richiedente)'
     INTEGRAZIONE_OK = 'INTEGRAZIONE_OK', 'Integrazioni arrivate (all\'esperto)'
+    CASO_RIAPERTO = 'CASO_RIAPERTO', 'Caso firmato riaperto dall\'esperto (al richiedente)'
     MESSAGGIO = 'MESSAGGIO', 'Nuovo messaggio nel filo del caso'
     ISCRIZIONE = 'ISCRIZIONE', 'Nuova iscrizione, da approvare (al gestore)'
     APPROVAZIONE = 'APPROVAZIONE', 'Profilo approvato (al richiedente)'

@@ -6,7 +6,23 @@ esperti (per riassegnare un caso declinato), puo_annullare, ore_risposta e
 scadenza (consulti.regole), integrazione_aperta (l'esperto
 ha chiesto altro materiale: finche' e' aperta il caricamento e' riaperto).
 {% endcomment %}
-{% if integrazione_aperta %}
+{% if richiesta.riaperta %}
+{# Caso firmato e poi riaperto dall'esperto (mockup riapri_il_caso, 12/12/2026). #}
+<div class="ovic-card scheda-avviso"><div class="card-header-ovic"><i class="bi bi-arrow-counterclockwise me-2"></i>Il caso e' stato riaperto</div><div class="card-body-ovic">
+  <p class="small text-muted mb-2">{{ richiesta.refertatore }} ha riaperto il caso il {{ richiesta.riaperta_il|date:"d/m/Y" }} e scrive:</p>
+  {% include "_dato.html" with label="Motivo" val=richiesta.motivo_riapertura multiline=True %}
+  {% if integrazione_aperta and e_richiedente %}
+  <div class="barra-azioni-testata mt-2 d-flex gap-2 flex-wrap">
+    <a class="btn-nuova" href="{% url 'consulti:passo_carica' richiesta.pk %}"><i class="bi bi-upload me-1"></i>Carica quello che serve</a>
+    <form method="post" action="{% url 'consulti:integrazioni_fatte' richiesta.pk %}"
+          data-conferma="Avvisare {{ richiesta.refertatore }} che le integrazioni sono complete? Dopo, i file tornano a non essere modificabili.">{% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-check2 me-1"></i>Ho caricato le integrazioni</button>
+    </form>
+  </div>
+  {% endif %}
+  <p class="form-text mt-2 mb-0">Il {{ richiesta.lessico.documento }} qui sotto e' <strong>in revisione</strong>: resta leggibile, ma arrivera' una versione nuova che lo sostituisce. Ti avvisiamo per email.</p>
+</div></div>
+{% elif integrazione_aperta %}
 <div class="ovic-card scheda-avviso"><div class="card-header-ovic"><i class="bi bi-plus-square me-2"></i>L'esperto ha bisogno di altro materiale</div><div class="card-body-ovic">
   <p class="small text-muted mb-2">{{ richiesta.refertatore }} ha preso in carico il caso{% if richiesta.con_riserva %} con riserva{% endif %} e chiede, il {{ integrazione_aperta.chiesta_il|date:"d/m/Y" }}:</p>
   {% include "_dato.html" with label="Cosa serve" val=integrazione_aperta.testo multiline=True %}

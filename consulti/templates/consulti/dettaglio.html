@@ -15,14 +15,15 @@ filo prendono da soli il nuovo aspetto (consulti.css), quindi le parti
 condivise con la refertazione non cambiano markup.
 {% endcomment %}
 <div class="pagina-stretta">
-<a class="torna-indietro" href="{% url 'consulti:mie_richieste' %}"><i class="bi bi-arrow-left"></i>I miei casi</a>
+<a class="torna-indietro" href="{% url 'consulti:mie_richieste' %}"><i class="bi bi-arrow-left"></i>{% if del_collega or request.user.richiedente.clinica_id %}Casi della clinica{% else %}I miei casi{% endif %}</a>
+{% if del_collega %}<p class="nota-collega"><i class="bi bi-people me-1" aria-hidden="true"></i>Caso chiesto da <strong>{{ richiesta.richiedente.user.get_full_name|default:richiesta.richiedente.user.username }}</strong>, della tua clinica{% if richiesta.clinica %} ({{ richiesta.clinica }}){% endif %}. Le email del caso arrivano a {{ richiesta.richiedente.user.first_name|default:"chi l'ha aperto" }}.</p>{% endif %}
 <div class="testa-caso">
   <span class="tondo-paziente grande" aria-hidden="true">{{ richiesta.titolo|first|upper }}</span>
   <div>
     <h1 class="caso-titolo">{{ richiesta.titolo }}</h1>
     <div class="sotto-titolo">
       <span class="codice-caso">{{ richiesta.codice }}</span>
-      <span class="pill-stato{% if richiesta.tono_stato %} pill-stato--{{ richiesta.tono_stato }}{% endif %}">{{ richiesta.get_stato_display }}</span>
+      <span class="pill-stato{% if richiesta.tono_stato %} pill-stato--{{ richiesta.tono_stato }}{% endif %}">{% if richiesta.riaperta %}Riaperto{% else %}{{ richiesta.get_stato_display }}{% endif %}</span>
       {% if richiesta.urgenza %}<span class="segnale-urgenza"><i class="bi bi-lightning-fill"></i>urgenza</span>{% endif %}
     </div>
   </div>

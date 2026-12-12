@@ -5,6 +5,15 @@ spunta. Le idee grosse hanno un file loro in `docs/`.
 
 ## Adesso
 
+- [2026-12-12] **Riapri il caso e casi della clinica (Andre, dopo il
+  collaudo di tutte le varianti)**: chi ha firmato puo' riaprire il caso
+  (motivo obbligatorio, a scelta riapre anche il caricamento dei file); la
+  firma dopo e' la versione 2 e la prestazione resta una. I casi gia'
+  partiti si vedono e si lavorano fra colleghi della stessa clinica
+  («Casi della clinica», filtro «Solo i miei», «chiesto da»). DA FARE con
+  Andre: Privacy e Termini non dicono ancora che i casi sono visibili a
+  tutta la clinica; la voce «I miei casi» nella barra in alto e' rimasta
+  cosi' anche per chi lavora in clinica.
 - [2026-12-12] **Firma, logo e testata del PDF (Andre)**: firma e logo
   dell'esperto con anteprima vera (prima «Attualmente: firme/...» portava a
   una pagina non trovata), ridotti da soli; il referto di ECG e Holter ha in

@@ -26,6 +26,7 @@ from accounts.models import Refertatore
 from . import anagrafica, caricamento, filo, percorso, regole, upload_chunk
 from .elenco_file import voci_in_ordine
 from .models import Allegato, Richiesta, StatoRichiesta, TransizioneNonValida
+from . import permessi
 from .permessi import caso_del_richiedente, e_refertatore_assegnato, registra_accesso_staff
 from .racconto import racconta
 
@@ -42,7 +43,7 @@ def _richieste_visibili(utente):
     filtro = Q(pk__in=[])
     richiedente = getattr(utente, 'richiedente', None)
     if richiedente is not None:
-        filtro |= Q(richiedente=richiedente)
+        filtro |= permessi.filtro_di_chi_chiede(richiedente)
     refertatore = getattr(utente, 'refertatore', None)
     if refertatore is not None:
         tipi = list(refertatore.competenze.filter(referente=True).values_list('tipo_esame', flat=True))
@@ -73,35 +74,44 @@ def mie_richieste(request):
     from .models import STATI_CHIUSI, Integrazione
 
     richiedente = getattr(request.user, 'richiedente', None)
+    di_clinica = bool(richiedente and richiedente.clinica_id and not request.user.is_staff)
+    solo_miei = di_clinica and bool(request.GET.get('miei'))
     if request.user.is_staff:
         richieste = _richieste_visibili(request.user)
     elif richiedente is not None:
-        richieste = _richieste_visibili(request.user).filter(richiedente=richiedente)
+        # In clinica si vedono i casi di tutti i colleghi; «Solo i miei» li toglie.
+        richieste = _richieste_visibili(request.user).filter(
+            Q(richiedente=richiedente) if solo_miei else permessi.filtro_di_chi_chiede(richiedente))
     elif hasattr(request.user, 'refertatore'):
         return redirect('consulti:casi_ricevuti')
     else:
         richieste = Richiesta.objects.none()
-    richieste = richieste.select_related('paziente', 'refertatore__user', 'clinica', 'richiedente', 'referto')
+    richieste = richieste.select_related('paziente', 'refertatore__user', 'clinica', 'richiedente__user', 'referto')
     puo_richiedere = bool(richiedente and richiedente.puo_richiedere)
 
     if request.GET.get('chiusi'):
         return render(request, 'consulti/casi_chiusi.html', {
             'richieste': richieste.filter(stato__in=STATI_CHIUSI).order_by('-chiusa_il', '-creata_il'),
+            'di_clinica': di_clinica, 'solo_miei': solo_miei,
         })
 
     aperte = Prefetch('integrazioni', to_attr='integrazioni_aperte',
                       queryset=Integrazione.objects.filter(evasa_il__isnull=True).order_by('-chiesta_il'))
-    in_attesa = list(richieste.exclude(stato__in=STATI_CHIUSI).prefetch_related(aperte))
+    # Un caso firmato e poi riaperto dall'esperto torna «in attesa».
+    riaperti = Q(stato=StatoRichiesta.REFERTATA, riaperta_il__isnull=False)
+    in_attesa = list(richieste.filter(~Q(stato__in=STATI_CHIUSI) | riaperti).prefetch_related(aperte))
     ordine = {StatoRichiesta.PRESA_IN_CARICO: 1, StatoRichiesta.INVIATA: 2, StatoRichiesta.BOZZA: 3}
     for r in in_attesa:
         r.integrazione = (r.integrazioni_aperte[0]
-                          if r.stato == StatoRichiesta.PRESA_IN_CARICO and r.integrazioni_aperte else None)
+                          if (r.stato == StatoRichiesta.PRESA_IN_CARICO or r.riaperta) and r.integrazioni_aperte
+                          else None)
         r.attesa_entro = regole.scadenza(r) if r.stato == StatoRichiesta.INVIATA else None
     in_attesa.sort(key=lambda r: (0 if r.integrazione else ordine.get(r.stato, 4), not r.urgenza,
                                   -r.creata_il.timestamp()))
 
     giorni = settings.CONSULTI_RECENTI_GIORNI
-    recenti = list(richieste.filter(stato__in=(StatoRichiesta.REFERTATA, StatoRichiesta.NON_REFERTABILE),
+    recenti = list(richieste.exclude(riaperti)
+                   .filter(stato__in=(StatoRichiesta.REFERTATA, StatoRichiesta.NON_REFERTABILE),
                                     chiusa_il__gte=timezone.now() - timedelta(days=giorni)).order_by('-chiusa_il'))
     # «N messaggi nuovi» accanto al paziente (TC3-06).
     filo.segna_non_letti(in_attesa + recenti, request.user)
@@ -111,6 +121,7 @@ def mie_richieste(request):
         'giorni_recenti': giorni,
         'ci_sono_chiusi': richieste.filter(stato__in=STATI_CHIUSI).exists(),
         'puo_richiedere': puo_richiedere,
+        'di_clinica': di_clinica, 'solo_miei': solo_miei,
     })
 
 
@@ -123,14 +134,15 @@ def dettaglio(request, pk):
     from referti.blocchi import classificazione_leggibile
 
     richiesta = _richiesta_o_404(request.user, pk)
-    e_richiedente = richiesta.richiedente.user_id == request.user.id
+    ha_aperto = permessi.ha_aperto(request.user, richiesta)
+    e_richiedente = permessi.e_richiedente(request.user, richiesta)
     if not e_richiedente and e_refertatore_assegnato(request.user, richiesta):
         return redirect('referti:refertazione', pk=pk)
     if e_richiedente and richiesta.modificabile:
         return redirect(percorso.url_passo(richiesta, percorso.passo_da_riprendere(richiesta)))
     registra_accesso_staff(request.user, richiesta, 'caso')
     voci_filo = filo.costruisci(richiesta, request.user, per_staff=request.user.is_staff)
-    if e_richiedente:
+    if ha_aperto:
         richiesta.segna_risposta_letta()      # toglie «Nuovo» in «I miei casi»
         filo.segna_letto(richiesta, request.user)
     intestatario = richiesta.intestatario()
@@ -149,6 +161,7 @@ def dettaglio(request, pk):
         'puo_scrivere': filo.puo_scrivere(request.user, richiesta),
         'scrivi_a': richiesta.refertatore.user.get_full_name() if richiesta.refertatore_id else '',
         'e_richiedente': e_richiedente,
+        'del_collega': e_richiedente and not ha_aperto,
         'ultima': ultima,
         'versioni': versioni,
         'classificazione_ultima': classificazione_leggibile(richiesta.tipo_esame, ultima.classificazione)
@@ -168,7 +181,7 @@ def dettaglio(request, pk):
 def _solo_richiedente_in_bozza(request, richiesta):
     """Chi ha chiesto, e solo quando il caso accetta file: in bozza sempre,
     dopo l'invio se l'esperto ha chiesto integrazioni (`apre_al_caricamento`)."""
-    if richiesta.richiedente.user_id != request.user.id:
+    if not permessi.e_richiedente(request.user, richiesta):
         raise Http404
     if not richiesta.apre_al_caricamento:
         raise TransizioneNonValida('La richiesta non e\' piu\' in bozza: gli allegati non si toccano.')
@@ -459,7 +472,7 @@ def scrivi_messaggio(request, pk):
 
     richiesta = get_object_or_404(Richiesta.objects.select_related('richiedente__user', 'refertatore__user'), pk=pk)
     del_consulente = e_refertatore_assegnato(request.user, richiesta)
-    if not (del_consulente or richiesta.richiedente.user_id == request.user.id):
+    if not (del_consulente or permessi.e_richiedente(request.user, richiesta)):
         raise Http404
     pagina = (reverse('referti:refertazione', args=[pk]) if del_consulente
               else reverse('consulti:dettaglio', args=[pk])) + '#messaggi'

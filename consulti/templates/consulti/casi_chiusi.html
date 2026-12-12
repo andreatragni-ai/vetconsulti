@@ -7,7 +7,7 @@ l'aspetto del redesign (mockup 4 approvato da Andre l'11/12/2026): lo stesso
 elenco di «I miei casi» (.tbl-casi), che su telefono diventa schede.
 {% endcomment %}
 <div class="pagina-stretta">
-<a class="torna-indietro" href="{% url 'consulti:mie_richieste' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i>I miei casi</a>
+<a class="torna-indietro" href="{% url 'consulti:mie_richieste' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i>{% if di_clinica %}Casi della clinica{% else %}I miei casi{% endif %}</a>
 <div class="testa-pagina testa-elenco">
   <h1>Casi chiusi</h1>
   {% if richieste %}<span class="conta">{{ richieste|length }} cas{{ richieste|length|pluralize:"o,i" }}</span>{% endif %}
@@ -19,7 +19,7 @@ elenco di «I miei casi» (.tbl-casi), che su telefono diventa schede.
   {% for r in richieste %}
     {% url 'consulti:dettaglio' r.pk as url_caso %}
     <tr class="riga-cliccabile" onclick="window.location='{{ url_caso }}'">
-      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso tondo=1 %}</td>
+      <td class="c-paziente">{% include "consulti/_cella_paziente.html" with url_caso=url_caso tondo=1 chi_chiede=di_clinica %}</td>
       <td class="c-esame">{{ r.get_tipo_esame_display }}</td>
       <td class="c-intestatario">{{ r.intestatario.denominazione }}{% if not r.clinica_id %} <span class="tenue">(lib. prof.)</span>{% endif %}</td>
       <td class="c-consulente">{{ r.refertatore|default:"—" }}</td>

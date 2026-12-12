@@ -208,7 +208,14 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   parte `inviata_incompleta`). L'esperto puo' accettare **con riserva** chiedendo integrazioni
   (`Integrazione`, `consulti/tests_integrazioni.py`); se poi firma o chiude
   «non refertabile» senza aspettarla, la richiesta si chiude da sola
-  (`INTEGRAZIONE_SUPERATA`, 12/12/2026). Finche' c'e'
+  (`INTEGRAZIONE_SUPERATA`, 12/12/2026). **Riapertura (Andre, 12/12/2026)**:
+  chi ha firmato puo' riaprire il caso con un motivo (`Richiesta.riapri`,
+  `referti:riapri`). NON e' uno stato: il caso resta REFERTATA con
+  `riaperta_il` pieno, il referto firmato resta leggibile «in revisione»,
+  la firma dopo e' la versione n+1 (`Referto.rettifica`, che qui accetta
+  anche un testo identico) e chiude la riapertura; la prestazione resta
+  una. Con la spunta si apre un'integrazione e il caso riaccetta file.
+  Test: `referti/tests_riapertura.py`. Finche' c'e'
   un'integrazione aperta — e solo allora — il caso gia' inviato riaccetta
   file: e' `Richiesta.apre_al_caricamento`, non `modificabile`. «Urgente» e'
   solo un segnale dal 7/12/2026 (TC3-02): il caso va in cima alla lista del
@@ -231,7 +238,11 @@ Senza librerie il test del PDF vero salta con un messaggio che lo dice.
   mai serviti come statici (FileResponse in dev, X-Accel-Redirect in prod).
   `?inline=1` li mostra nel visore (iframe della stessa origine, SAMEORIGIN).
 - `consulti/permessi.py`: solo il refertatore assegnato agisce, il
-  richiedente sul suo caso, lo staff legge e lascia ACCESSO_STAFF (anche dalla
+  richiedente sul suo caso (e, dal 12/12/2026, i colleghi della stessa
+  clinica su ogni caso gia' partito: `e_richiedente` = `ha_aperto` o
+  `collega_di_clinica`; bozze escluse, email solo a chi ha aperto il caso,
+  liberi professionisti mai; elenchi con `filtro_di_chi_chiede`. Test:
+  `consulti/tests_clinica.py`), lo staff legge e lascia ACCESSO_STAFF (anche dalla
   scheda del caso in Gestione, dal 12/12/2026), gli altri 404.
   Eccezione voluta (13/09/2026): dalla Gestione lo staff affida un caso a
   un altro esperto o lo annulla, con motivo obbligatorio, audit ed email

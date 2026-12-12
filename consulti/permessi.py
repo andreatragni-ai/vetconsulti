@@ -5,6 +5,11 @@ Chi puo' fare cosa su un caso. Una regola in un posto solo:
   referta, firma, rettifica);
 - **richiedente**: il suo caso; annulla solo prima della presa in carico,
   riassegna un caso declinato;
+- **collega della stessa clinica** (Andre, 12/12/2026): come chi ha chiesto,
+  su ogni caso GIA' PARTITO della sua clinica — legge, carica integrazioni,
+  scrive, riassegna, annulla. Le bozze restano di chi le scrive, le email
+  vanno solo a chi ha aperto il caso, e l'audit dice chi ha fatto cosa. Il
+  libero professionista non ha colleghi;
 - **staff**: vede tutto; ogni volta che apre un caso che non e' suo resta
   un EventoAudit ACCESSO_STAFF. Sui casi agisce SOLO dalla Gestione e solo
   nelle emergenze (gestione/views.py: affidare a un altro esperto,
@@ -29,8 +34,33 @@ def e_refertatore_assegnato(utente, richiesta):
     return ref is not None and richiesta.refertatore_id == ref.id
 
 
-def e_richiedente(utente, richiesta):
+def ha_aperto(utente, richiesta):
+    """Proprio la persona che ha aperto il caso (riceve le email, toglie «Nuovo»)."""
     return richiesta.richiedente.user_id == utente.id
+
+
+def collega_di_clinica(utente, richiesta):
+    """Un altro veterinario della stessa clinica, su un caso gia' partito."""
+    richiedente = getattr(utente, 'richiedente', None)
+    return bool(richiedente is not None and richiedente.clinica_id
+                and richiesta.clinica_id == richiedente.clinica_id
+                and richiesta.stato != 'BOZZA' and not ha_aperto(utente, richiesta))
+
+
+def e_richiedente(utente, richiesta):
+    """Dalla parte di chi chiede: chi ha aperto il caso o un collega della clinica."""
+    return ha_aperto(utente, richiesta) or collega_di_clinica(utente, richiesta)
+
+
+def filtro_di_chi_chiede(richiedente):
+    """Il Q dei casi che un richiedente vede: i suoi e, se lavora in una
+    clinica, quelli gia' partiti dei colleghi. La stessa regola di
+    `e_richiedente`, per gli elenchi."""
+    from django.db.models import Q
+    filtro = Q(richiedente=richiedente)
+    if richiedente.clinica_id:
+        filtro |= Q(clinica_id=richiedente.clinica_id) & ~Q(stato='BOZZA')
+    return filtro
 
 
 def caso_del_refertatore(utente, pk):
@@ -48,9 +78,12 @@ def caso_del_refertatore(utente, pk):
 
 def caso_del_richiedente(utente, pk):
     try:
-        return Richiesta.objects.select_related('refertatore__user').get(pk=pk, richiedente__user=utente)
+        richiesta = Richiesta.objects.select_related('refertatore__user', 'richiedente').get(pk=pk)
     except Richiesta.DoesNotExist:
         raise Http404
+    if not e_richiedente(utente, richiesta):
+        raise Http404
+    return richiesta
 
 
 def registra_accesso_staff(utente, richiesta, pagina):

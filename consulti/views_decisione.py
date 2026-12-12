@@ -14,6 +14,7 @@ PRESA_IN_CARICO e i tempi continuano a correre: la riserva non li ferma,
 perche' fermarli vorrebbe dire che un caso puo' restare appeso per sempre.
 """
 
+from django.db.models import Q
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
@@ -59,9 +60,10 @@ def casi_ricevuti(request):
     from .models import Integrazione
     aperte = Prefetch('integrazioni', to_attr='integrazioni_aperte',
                       queryset=Integrazione.objects.filter(evasa_il__isnull=True))
-    aperti = list(base.filter(stato__in=STATI_DA_LAVORARE).prefetch_related(aperte)
-                  .order_by('-urgenza', 'inviata_il'))
-    chiusi = list(base.exclude(stato__in=STATI_DA_LAVORARE).order_by('-chiusa_il')[:50])
+    # Un caso firmato e poi riaperto torna fra quelli da lavorare.
+    da_lavorare = Q(stato__in=STATI_DA_LAVORARE) | Q(stato=StatoRichiesta.REFERTATA, riaperta_il__isnull=False)
+    aperti = list(base.filter(da_lavorare).prefetch_related(aperte).order_by('-urgenza', 'inviata_il'))
+    chiusi = list(base.exclude(da_lavorare).order_by('-chiusa_il')[:50])
     from . import filo
     filo.segna_non_letti(aperti + chiusi, request.user)     # «N messaggi nuovi» (TC3-06)
     return render(request, 'consulti/casi_ricevuti.html', {

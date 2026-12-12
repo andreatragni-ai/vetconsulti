@@ -61,7 +61,7 @@ def _sezione(pagina, titolo):
 
 def test_in_alto_nuovo_caso_e_il_menu_dice_i_miei_casi(loggato):
     pagina = _dash(loggato)
-    assert '<h1>I miei casi</h1>' in pagina
+    assert '<h1>Casi della clinica</h1>' in pagina      # chi lavora in una clinica (12/12/2026)
     assert f'btn-principale" href="{reverse("consulti:nuova")}"' in pagina
     assert 'I miei casi' in pagina.split('<nav')[1] and 'Nuovo caso' in pagina.split('<nav')[1]
     assert 'Le mie richieste' not in pagina and 'Nuova richiesta' not in pagina

@@ -359,3 +359,17 @@ def test_persone_e_prezzi_hanno_l_aspetto_del_redesign(client, caso_in_carico, m
     assert pagine['refertatore'].count('class="riga-leva"') == 3 and 'class="competenza"' in pagine['refertatore']
     assert 'class="prezzo-grande"' in pagine['listino']
     assert 'class="barra-mese"' in pagine['prestazioni']
+
+
+def test_la_pillola_etichetta_non_esce_dall_elenco_degli_esperti():
+    """La pillola «etichetta» (Gestione, Esperti) vale solo dentro
+    `.etichette`: scritta senza contenitore prendeva anche il testo dei passi
+    di «Nuovo caso», bianco su chiaro e quindi illeggibile nel passo attuale
+    (12/12/2026), e il tasto «Detta»."""
+    import re
+
+    from django.conf import settings
+
+    css = (settings.BASE_DIR / 'static/consulti/css/consulti.css').read_text()
+    assert '.etichette .etichetta {' in css
+    assert not re.search(r'^\.etichetta\s*\{', css, flags=re.M)

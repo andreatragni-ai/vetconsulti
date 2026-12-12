@@ -2041,7 +2041,9 @@ body:has(.pagina-stretta) .gestione-sezioni-dentro { max-width: calc(var(--cx-la
 .pagina-gestione .sconto .motivo { width: 12rem; }
 .pagina-gestione .sconto .btn-secondario { min-height: 38px; }
 .etichette { display: flex; flex-wrap: wrap; gap: .35rem; }
-.etichetta { padding: .12rem .6rem; border-radius: 999px; white-space: nowrap; font-size: .8rem; font-weight: 500; background: var(--cx-riga); color: var(--cx-testo-2); }
+/* Solo dentro .etichette: «etichetta» e' anche il nome del testo dei passi
+   di «Nuovo caso» e del tasto «Detta», che non devono prendere la pillola. */
+.etichette .etichetta { padding: .12rem .6rem; border-radius: 999px; white-space: nowrap; font-size: .8rem; font-weight: 500; background: var(--cx-riga); color: var(--cx-testo-2); }
 
 .pagina-stretta.pagina-nuovo-esperto { max-width: 640px; }
 .pagina-gestione .griglia-campi { grid-template-columns: repeat(2, minmax(0, 1fr)); }

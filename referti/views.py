@@ -232,10 +232,12 @@ def _referto_per_pdf_esame(request, pk):
     richiesta = caso_del_refertatore(request.user, pk)
     if richiesta.tipo_esame != TipoEsame.HOLTER:
         raise Http404
-    referto = Referto.objects.filter(richiesta=richiesta).first()
-    if richiesta.stato not in STATI_CON_EDITOR or referto is None:
-        return richiesta, referto, (f'Il caso e\' «{richiesta.stato_leggibile}»: '
-                                    f'il PDF dell\'esame non si cambia.')
+    if richiesta.stato not in STATI_CON_EDITOR:
+        return richiesta, Referto.objects.filter(richiesta=richiesta).first(), (
+            f'Il caso e\' «{richiesta.stato_leggibile}»: il PDF dell\'esame non si cambia.')
+    # Come salva_bozza: la copia di lavoro nasce qui se non c'e' ancora (prima
+    # rispondeva «il PDF non si cambia» a un caso appena preso in carico).
+    referto, _ = Referto.objects.get_or_create(richiesta=richiesta)
     return richiesta, referto, None
 
 

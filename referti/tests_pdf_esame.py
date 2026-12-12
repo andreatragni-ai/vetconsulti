@@ -91,6 +91,16 @@ def test_allegare_non_firma_e_il_pdf_si_riapre(ref_loggato, holter, settings):
     assert aperto.status_code == 200 and b''.join(aperto.streaming_content) == PDF
 
 
+def test_si_allega_anche_senza_copia_di_lavoro(ref_loggato, holter):
+    """Collaudo del 12/12/2026: un caso appena preso in carico, senza che la
+    pagina di refertazione avesse ancora creato la copia di lavoro, rispondeva
+    «il PDF dell'esame non si cambia». Ora la copia nasce qui, come in salva_bozza."""
+    Referto.objects.filter(richiesta=holter).delete()
+    risp = _allega(ref_loggato, holter)
+    assert 'il PDF dell' not in risp.content.decode().split('data-pdf-esame-stato')[-1]
+    assert _referto(holter).pdf_esame
+
+
 def test_senza_htmx_si_torna_alla_pagina(ref_loggato, holter):
     risposta = _allega(ref_loggato, holter, htmx=False)
     assert risposta.status_code == 302 and risposta.url.endswith('#pdf-esame')
